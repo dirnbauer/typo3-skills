@@ -35,11 +35,11 @@ def main():
     table += "\n\n### Upstream repositories\n\n" + "\n".join(f"- {s}" for s in sorted({s for _, _, o, s in skills if s and o != 'webconsulting'})) + "\n\n"
     text = text[:start] + table + text[end:]
     text = re.sub(r"\b\d+ skills, plus an always-on", f"{total} skills, plus an always-on", text)
-    text = re.sub(r"\*\*\d+ `typo3-\*` skills and \d+ existing\s+supporting skills\*\*",
-                  f"**{typo3_count} `typo3-*` skills and {total - typo3_count} existing supporting skills**", text)
+    text = re.sub(r"\*\*\d+ `typo3-\*` skills and \d+ (?:existing\s+)?supporting skills\*\*",
+                  f"**{typo3_count} `typo3-*` skills and {total - typo3_count} supporting skills**", text)
     text = re.sub(r"\*\*\d+ explicitly selected Netresearch repositories\*\*",
                   f"**{len(lock['skills'])} explicitly selected Netresearch repositories**", text)
-    text = re.sub(r"\d+ of the \d+ are(?: not authored by webconsulting and are )?vendored",
+    text = re.sub(r"\d+ of the \d+ are (?:not authored by webconsulting and are )?vendored",
                   f"{vendor_count} of the {total} are vendored", text)
     readme.write_text(text)
     agents = ROOT / "AGENTS.md"
