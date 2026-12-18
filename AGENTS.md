@@ -3,7 +3,7 @@
 The one guide for any coding agent working with this collection: which skill to load for a task,
 what never changes between skills, and how to maintain the collection itself.
 
-**61 skills** · TYPO3 **14.3 LTS** target · PHP **8.4** standard (8.5 where it resolves) ·
+**69 skills** · TYPO3 **14.3 LTS** target · PHP **8.4** standard (8.5 where it resolves) ·
 Claude Code, Codex, Cursor, Gemini CLI, Windsurf, Copilot, ChatGPT plugin
 
 ## How to use a skill
@@ -50,6 +50,10 @@ Combine skills instead of merging them: `typo3-rector` + `typo3-testing` is the 
 | Auto-fix TypoScript, FlexForm, Fluid, YAML, XLIFF files | `typo3-fractor` | `typo3-rector` |
 | Roll one change out across many extensions | `typo3-batch` | `typo3-rector` |
 | Look up how a v14 API, event or ViewFactory call looks | `typo3-v14-reference` | `typo3-upgrade-run` |
+| Create or reseed a lab showcase page with existing Desiderio elements | `typo3-desiderio-content` | `typo3-content-blocks` |
+| Edit existing news, documents or website prose | `typo3-copyedit-news`, `typo3-copyedit-document` or `typo3-copyedit-website` by destination | `typo3-news-tags` |
+| Announce an event or write an attendee recap | `typo3-event-entry` before, `typo3-event-report` after | — |
+| Prepare formal minutes or a thematic activity update | `typo3-meeting-minutes` by agenda, `typo3-unit-report` by outcome | — |
 | Model a content element, record or page type | `typo3-content-blocks` | `typo3-shadcn-content-elements` (styling) |
 | Write records from PHP, imports, CLI migrations | `typo3-datahandler` | `postgres-best-practices` |
 | Set up editor permissions or backend groups | `typo3-backend-rights` | `typo3-security` |
@@ -113,6 +117,19 @@ overlay; see [VENDORED.md](VENDORED.md).
 | `typo3-news-tags` | webconsulting | Bulk tag generation and assignment for EXT:news |
 | `typo3-ckeditor5` | **Netresearch** (vendored) | Use when developing CKEditor 5 custom plugins for TYPO3 v12+ (v14.3 LTS bundles CKE5 v47; v13 shipped 41-42)… |
 | `typo3-typoscript-ref` | **Netresearch** (vendored) | Use when writing, editing, reviewing or debugging TypoScript, TSconfig or Fluid templates in TYPO3 projects (v14.3… |
+
+### Writing and editing
+
+| Skill | Owner | Use it for |
+|---|---|---|
+| `typo3-copyedit-news` | webconsulting | Review a TYPO3 News submission and flag questions for the author. |
+| `typo3-copyedit-document` | webconsulting | Fit a brochure, presentation or proposal to its audience and space. |
+| `typo3-copyedit-website` | webconsulting | Edit website copy and check that each page serves its readers. |
+| `typo3-event-entry` | webconsulting | Turn an organizer’s page into a calendar entry with verified details. |
+| `typo3-event-report` | webconsulting | Write a first-person event report from an attendee’s notes. |
+| `typo3-meeting-minutes` | webconsulting | Prepare public minutes while protecting confidential agenda items. |
+| `typo3-unit-report` | webconsulting | Explain a unit’s progress and trace each outcome to a source. |
+| `typo3-desiderio-content` | webconsulting | Create a Desiderio page and restore its translations after seeding. |
 
 ### Quality, testing and release
 
@@ -218,7 +235,7 @@ inventory come from `./install.sh --generate-only`. Edit the generators in `inst
 ```
 
 A generated eval is a **draft**, a hand-written one **proposed**, and only a **reviewed** case
-signed by a person counts as coverage. Current: 41/41 collection-maintained skills have suites, 5/41 have human-reviewed coverage, and 41 suites include proposed cases awaiting signature.
+signed by a person counts as coverage. Current: 49/49 collection-maintained skills have suites, 5/49 have human-reviewed coverage, and 49 suites include proposed cases awaiting signature.
 
 **Publication boundary.** Push only to `gitlab.webconsulting.at` or `github.com/dirnbauer`
 repositories, and only when asked. Verify the effective push URLs first with the

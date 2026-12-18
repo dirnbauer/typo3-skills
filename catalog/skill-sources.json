@@ -269,6 +269,60 @@
     "pass_3": []
   },
   {
+    "directory": "typo3-copyedit-document",
+    "skill_name": "typo3-copyedit-document",
+    "description": "Copyedits TYPO3 brochures, flyers, slide decks, letters and proposals. Use when tightening printed copy, checking version claims and the sender\u2019s tone or fitting text to a document layout or page limit.",
+    "source_owner": "webconsulting",
+    "source_url": "https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/CopyeditDocument.html",
+    "file_path": "skills/typo3-copyedit-document/SKILL.md",
+    "line_count": 70,
+    "frontmatter_keys": [
+      "name",
+      "description",
+      "license",
+      "metadata"
+    ],
+    "pass_1": [],
+    "pass_2": [],
+    "pass_3": []
+  },
+  {
+    "directory": "typo3-copyedit-news",
+    "skill_name": "typo3-copyedit-news",
+    "description": "Reviews submitted TYPO3 News articles for publication suitability. Use when copyediting a news story, checking its headline, lead or byline, or assessing author eligibility and promotional claims.",
+    "source_owner": "webconsulting",
+    "source_url": "https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/CopyeditArticle.html",
+    "file_path": "skills/typo3-copyedit-news/SKILL.md",
+    "line_count": 70,
+    "frontmatter_keys": [
+      "name",
+      "description",
+      "license",
+      "metadata"
+    ],
+    "pass_1": [],
+    "pass_2": [],
+    "pass_3": []
+  },
+  {
+    "directory": "typo3-copyedit-website",
+    "skill_name": "typo3-copyedit-website",
+    "description": "Copyedits evergreen website copy for TYPO3 and lab audiences. Use when rewriting landing page text, checking site placement, improving headings, navigation wording or calls to action.",
+    "source_owner": "webconsulting",
+    "source_url": "https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/CopyeditWebsiteContent.html",
+    "file_path": "skills/typo3-copyedit-website/SKILL.md",
+    "line_count": 72,
+    "frontmatter_keys": [
+      "name",
+      "description",
+      "license",
+      "metadata"
+    ],
+    "pass_1": [],
+    "pass_2": [],
+    "pass_3": []
+  },
+  {
     "directory": "typo3-core-contributions",
     "skill_name": "typo3-core-contributions",
     "description": "Use when contributing to TYPO3 Core \u2014 Forge issues, Gerrit patches, cherry-picks, CI debugging \u2014 or when working on **git.typo3.org**, the t3o site GitLab (`services/t3o-sites/**`: extensions.typo3.org/ter, common/t3olayout, anubis): merge requests, issues, work items, labels, pipelines. Core `main` is v15-in-progress (PHP 8.4/8.5); v14.3 LTS fixes land on branch `14.3` via cherry-pick. Triggers on: forge.typo3.org, review.typo3.org, git.typo3.org, t3o-sites, core patch, Gerrit review, TYPO3 Core contribution, TER website, t3olayout.",
@@ -320,6 +374,24 @@
     "pass_3": []
   },
   {
+    "directory": "typo3-desiderio-content",
+    "skill_name": "typo3-desiderio-content",
+    "description": "Creates and updates Desiderio lab pages from durable content sources. Use when adding showcase sections, seeding a TYPO3 v14.3 demo page, editing a content payload or restoring multilingual lab copy after a scoped reseed.",
+    "source_owner": "webconsulting",
+    "source_url": "https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/Index.html",
+    "file_path": "skills/typo3-desiderio-content/SKILL.md",
+    "line_count": 111,
+    "frontmatter_keys": [
+      "name",
+      "description",
+      "license",
+      "metadata"
+    ],
+    "pass_1": [],
+    "pass_2": [],
+    "pass_3": []
+  },
+  {
     "directory": "typo3-design-system-page",
     "skill_name": "typo3-design-system-page",
     "description": "Builds and maintains an accessible design-system overview inside a chosen TYPO3 installation: audit the rendered site and brand assets, document message, conditional contrast evidence, semantic colors and ramps, typography, foundations, components, imagery, and facts, then generate design.md, tokens.json, and a downloadable one-page PDF with a text-free AI visual. Use for living style guides, brand portals, design token documentation, corporate design pages, or design-system downloads. Insert content only after the user creates the target TYPO3 page and supplies its UID. Content Block schemas belong to typo3-content-blocks; product help centers belong to webconsulting-create-documentation.",
@@ -351,6 +423,42 @@
       "compatibility",
       "metadata",
       "allowed-tools"
+    ],
+    "pass_1": [],
+    "pass_2": [],
+    "pass_3": []
+  },
+  {
+    "directory": "typo3-event-entry",
+    "skill_name": "typo3-event-entry",
+    "description": "Drafts upcoming TYPO3 calendar listings. Use when announcing a user group meetup, camp or third-party event from an organizer URL, including registration, venue, dates and logo rights.",
+    "source_owner": "webconsulting",
+    "source_url": "https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/EventEntries.html",
+    "file_path": "skills/typo3-event-entry/SKILL.md",
+    "line_count": 73,
+    "frontmatter_keys": [
+      "name",
+      "description",
+      "license",
+      "metadata"
+    ],
+    "pass_1": [],
+    "pass_2": [],
+    "pass_3": []
+  },
+  {
+    "directory": "typo3-event-report",
+    "skill_name": "typo3-event-report",
+    "description": "Writes retrospective TYPO3 event reports in an attendee\u2019s voice. Use when turning an interview, trip notes or conference highlights into a first-person recap after a camp or conference.",
+    "source_owner": "webconsulting",
+    "source_url": "https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/EventReport.html",
+    "file_path": "skills/typo3-event-report/SKILL.md",
+    "line_count": 69,
+    "frontmatter_keys": [
+      "name",
+      "description",
+      "license",
+      "metadata"
     ],
     "pass_1": [],
     "pass_2": [],
@@ -468,6 +576,24 @@
       "description",
       "metadata",
       "license"
+    ],
+    "pass_1": [],
+    "pass_2": [],
+    "pass_3": []
+  },
+  {
+    "directory": "typo3-meeting-minutes",
+    "skill_name": "typo3-meeting-minutes",
+    "description": "Prepares public TYPO3 meeting minutes from classified agendas and protocols. Use when redacting board minutes, summarizing resolutions or separating confidential agenda items from public outcomes.",
+    "source_owner": "webconsulting",
+    "source_url": "https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/MeetingMinutes.html",
+    "file_path": "skills/typo3-meeting-minutes/SKILL.md",
+    "line_count": 78,
+    "frontmatter_keys": [
+      "name",
+      "description",
+      "license",
+      "metadata"
     ],
     "pass_1": [],
     "pass_2": [],
@@ -788,6 +914,24 @@
     "pass_1": [
       "description contains < or >, which upload validators reject as XML"
     ],
+    "pass_2": [],
+    "pass_3": []
+  },
+  {
+    "directory": "typo3-unit-report",
+    "skill_name": "typo3-unit-report",
+    "description": "Drafts TYPO3 unit reports and working group activity updates. Use when synthesizing a reporting period from commits, announcements and previous reports for coordinator review.",
+    "source_owner": "webconsulting",
+    "source_url": "https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/UnitReport.html",
+    "file_path": "skills/typo3-unit-report/SKILL.md",
+    "line_count": 74,
+    "frontmatter_keys": [
+      "name",
+      "description",
+      "license",
+      "metadata"
+    ],
+    "pass_1": [],
     "pass_2": [],
     "pass_3": []
   },

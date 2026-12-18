@@ -2,12 +2,12 @@
   "schema": 1,
   "tool": "skill-doctor@0.1.0",
   "integrity": "sha512-80daQIGVLbKxjlGBc9ZBQXaKgz54vYayT1UsFV43j65ResKSjzLrNcY63r+1HhSBms4SeuXlDKAsSRlL8cvnRg==",
-  "checkedAt": "2026-11-01T14:42:35.795Z",
-  "skills": 61,
-  "diagnostics": 1014,
+  "checkedAt": "2026-12-18T10:08:32.077Z",
+  "skills": 69,
+  "diagnostics": 1110,
   "byRule": {
-    "evals.invalid-schema": 511,
-    "evals.missing-expected-output": 423,
+    "evals.invalid-schema": 559,
+    "evals.missing-expected-output": 471,
     "skill.description-missing-trigger-guidance": 1,
     "skill.invalid-frontmatter-description": 2,
     "skill.missing-mentioned-resource": 10,
@@ -16,7 +16,7 @@
   },
   "byDisposition": {
     "inspect-owned": 1,
-    "native-schema-check-required": 931,
+    "native-schema-check-required": 1027,
     "upstream-advisory": 12,
     "verified-command-with-arguments": 5,
     "verified-sibling-reference": 65

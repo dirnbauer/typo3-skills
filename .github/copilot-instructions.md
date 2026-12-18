@@ -1,6 +1,6 @@
 # TYPO3 Agent Skills
 
-61 Agent Skills for TYPO3 v14 development, upgrades and operations.
+69 Agent Skills for TYPO3 v14 development, upgrades and operations.
 [AGENTS.md](../AGENTS.md) is the full guide: task routing, the skill catalogue, session profiles, maintenance
 rules and acknowledgements. Read it when choosing a skill.
 

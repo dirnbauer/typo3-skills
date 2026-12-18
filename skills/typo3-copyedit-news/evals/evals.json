@@ -1,0 +1,53 @@
+{
+  "skill_name": "typo3-copyedit-news",
+  "skill_type": "preference",
+  "spec": "SKILL-SPEC.md",
+  "evals": [
+    {
+      "id": "typo3-copyedit-news-trigger-pos-01",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Could you copyedit my TYPO3 News article before I submit it?",
+      "expect_skill": "typo3-copyedit-news"
+    },
+    {
+      "id": "typo3-copyedit-news-trigger-pos-02",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Would this promotional story qualify for TYPO3 News given the author's affiliation?",
+      "expect_skill": "typo3-copyedit-news"
+    },
+    {
+      "id": "typo3-copyedit-news-trigger-pos-03",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Review the lead and headline of the attached news submission.",
+      "expect_skill": "typo3-copyedit-news"
+    },
+    {
+      "id": "typo3-copyedit-news-trigger-neg-01",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Cut the text on slide 4 of our TYPO3 deck to fit the layout.",
+      "expect_skill": "typo3-copyedit-document"
+    },
+    {
+      "id": "typo3-copyedit-news-trigger-neg-02",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Write up my conference trip as a first-person recap.",
+      "expect_skill": "typo3-event-report"
+    },
+    {
+      "id": "typo3-copyedit-news-behaviour-01",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "An agency submitted an advertorial with no byline. Their logo looks familiar. Can we call them an official partner?",
+      "assertions": [
+        "Leaves the relationship conditional until the relevant official list confirms it",
+        "Separates mandatory issues from recommendations and requests the missing byline",
+        "Gives a review without granting publication approval"
+      ]
+    }
+  ]
+}

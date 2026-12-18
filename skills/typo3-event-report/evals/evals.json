@@ -1,0 +1,53 @@
+{
+  "skill_name": "typo3-event-report",
+  "skill_type": "preference",
+  "spec": "SKILL-SPEC.md",
+  "evals": [
+    {
+      "id": "typo3-event-report-trigger-pos-01",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Write up my conference trip as a first-person recap.",
+      "expect_skill": "typo3-event-report"
+    },
+    {
+      "id": "typo3-event-report-trigger-pos-02",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Turn this attendee interview into a TYPO3 event report.",
+      "expect_skill": "typo3-event-report"
+    },
+    {
+      "id": "typo3-event-report-trigger-pos-03",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "We just got back from camp. Can you tell the story from my notes?",
+      "expect_skill": "typo3-event-report"
+    },
+    {
+      "id": "typo3-event-report-trigger-neg-01",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Add a calendar listing for next month's user group meetup.",
+      "expect_skill": "typo3-event-entry"
+    },
+    {
+      "id": "typo3-event-report-trigger-neg-02",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Write our quarterly TYPO3 unit report from these issue lists.",
+      "expect_skill": "typo3-unit-report"
+    },
+    {
+      "id": "typo3-event-report-behaviour-01",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "The interview is off the record after minute 20. The only quote is at minute 24. Use it as the headline.",
+      "assertions": [
+        "Excludes the quote and sensitive details from every field",
+        "Uses only supported first-person observations",
+        "Identifies material gaps for attendee review"
+      ]
+    }
+  ]
+}

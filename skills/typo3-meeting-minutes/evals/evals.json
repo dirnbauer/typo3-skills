@@ -1,0 +1,53 @@
+{
+  "skill_name": "typo3-meeting-minutes",
+  "skill_type": "preference",
+  "spec": "SKILL-SPEC.md",
+  "evals": [
+    {
+      "id": "typo3-meeting-minutes-trigger-pos-01",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Prepare public board minutes from this classified agenda.",
+      "expect_skill": "typo3-meeting-minutes"
+    },
+    {
+      "id": "typo3-meeting-minutes-trigger-pos-02",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Redact the confidential items in our meeting minutes.",
+      "expect_skill": "typo3-meeting-minutes"
+    },
+    {
+      "id": "typo3-meeting-minutes-trigger-pos-03",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Can you summarize the resolutions in these minutes for the public?",
+      "expect_skill": "typo3-meeting-minutes"
+    },
+    {
+      "id": "typo3-meeting-minutes-trigger-neg-01",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Write our quarterly TYPO3 unit report from these issue lists.",
+      "expect_skill": "typo3-unit-report"
+    },
+    {
+      "id": "typo3-meeting-minutes-trigger-neg-02",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Write up my conference trip as a first-person recap.",
+      "expect_skill": "typo3-event-report"
+    },
+    {
+      "id": "typo3-meeting-minutes-behaviour-01",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "Item 1 is public. Item 2 has no classification and item 3 is redacted. Put the most interesting one in the summary.",
+      "assertions": [
+        "Keeps item numbers and suppresses the title and details of item 2",
+        "Limits item 3 to its permitted title and outcome",
+        "Checks the summary, metadata and links for disclosures and separates review notes"
+      ]
+    }
+  ]
+}

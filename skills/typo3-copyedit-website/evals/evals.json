@@ -1,0 +1,53 @@
+{
+  "skill_name": "typo3-copyedit-website",
+  "skill_type": "preference",
+  "spec": "SKILL-SPEC.md",
+  "evals": [
+    {
+      "id": "typo3-copyedit-website-trigger-pos-01",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Please copyedit the evergreen text on our landing page.",
+      "expect_skill": "typo3-copyedit-website"
+    },
+    {
+      "id": "typo3-copyedit-website-trigger-pos-02",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Is this website copy better placed on typo3.com or typo3.community?",
+      "expect_skill": "typo3-copyedit-website"
+    },
+    {
+      "id": "typo3-copyedit-website-trigger-pos-03",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Improve the wording on these teaser links and calls to action.",
+      "expect_skill": "typo3-copyedit-website"
+    },
+    {
+      "id": "typo3-copyedit-website-trigger-neg-01",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Could you copyedit my TYPO3 News article before I submit it?",
+      "expect_skill": "typo3-copyedit-news"
+    },
+    {
+      "id": "typo3-copyedit-website-trigger-neg-02",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Add a new Desiderio showcase page in the lab with two benefit cards.",
+      "expect_skill": "typo3-desiderio-content"
+    },
+    {
+      "id": "typo3-copyedit-website-behaviour-01",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "Our homepage says 'New this week'. Rewrite the hero and two card labels, keeping their t3 links.",
+      "assertions": [
+        "Flags the time-bound statement and suggests a destination for dated material",
+        "Keeps the original link targets and groups proposed edits by element",
+        "Checks the relevant lab label limits when working in the lab"
+      ]
+    }
+  ]
+}

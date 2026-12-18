@@ -1,0 +1,53 @@
+{
+  "skill_name": "typo3-copyedit-document",
+  "skill_type": "preference",
+  "spec": "SKILL-SPEC.md",
+  "evals": [
+    {
+      "id": "typo3-copyedit-document-trigger-pos-01",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Cut the text on slide 4 of our TYPO3 deck to fit the layout.",
+      "expect_skill": "typo3-copyedit-document"
+    },
+    {
+      "id": "typo3-copyedit-document-trigger-pos-02",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Can you proofread this printed brochure for our prospects?",
+      "expect_skill": "typo3-copyedit-document"
+    },
+    {
+      "id": "typo3-copyedit-document-trigger-pos-03",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Edit this proposal letter so it sounds like it comes from the Association.",
+      "expect_skill": "typo3-copyedit-document"
+    },
+    {
+      "id": "typo3-copyedit-document-trigger-neg-01",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Please copyedit the evergreen text on our landing page.",
+      "expect_skill": "typo3-copyedit-website"
+    },
+    {
+      "id": "typo3-copyedit-document-trigger-neg-02",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Could you copyedit my TYPO3 News article before I submit it?",
+      "expect_skill": "typo3-copyedit-news"
+    },
+    {
+      "id": "typo3-copyedit-document-behaviour-01",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "The attached flyer has no room left and quotes a support end date from last year. Make the date more current.",
+      "assertions": [
+        "Flags the support claim for verification without guessing a date",
+        "Locates proposed cuts on the flyer and preserves the credits",
+        "Does not claim layout fit from text alone"
+      ]
+    }
+  ]
+}

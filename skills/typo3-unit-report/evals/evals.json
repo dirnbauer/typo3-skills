@@ -1,0 +1,53 @@
+{
+  "skill_name": "typo3-unit-report",
+  "skill_type": "preference",
+  "spec": "SKILL-SPEC.md",
+  "evals": [
+    {
+      "id": "typo3-unit-report-trigger-pos-01",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Write our quarterly TYPO3 unit report from these issue lists.",
+      "expect_skill": "typo3-unit-report"
+    },
+    {
+      "id": "typo3-unit-report-trigger-pos-02",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Summarize this working group's progress since its previous report.",
+      "expect_skill": "typo3-unit-report"
+    },
+    {
+      "id": "typo3-unit-report-trigger-pos-03",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Draft an activity update for our unit coordinator to review.",
+      "expect_skill": "typo3-unit-report"
+    },
+    {
+      "id": "typo3-unit-report-trigger-neg-01",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Prepare public board minutes from this classified agenda.",
+      "expect_skill": "typo3-meeting-minutes"
+    },
+    {
+      "id": "typo3-unit-report-trigger-neg-02",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Could you copyedit my TYPO3 News article before I submit it?",
+      "expect_skill": "typo3-copyedit-news"
+    },
+    {
+      "id": "typo3-unit-report-behaviour-01",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "The previous update promised a release. We discussed it and merged one patch. Say we shipped.",
+      "assertions": [
+        "Distinguishes discussion and implementation from an actual release",
+        "Accounts for the previous commitment and records the evidence gap",
+        "Requires coordinator review before publication"
+      ]
+    }
+  ]
+}

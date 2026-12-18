@@ -7,7 +7,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 2. Source attribution and provenance drift
 3. Repository optimization gaps
 
-- Skills audited: 61
+- Skills audited: 69
 - Total findings: 22
 - Skills with pass 1 findings: 2
 - Skills with pass 2 findings: 13
@@ -259,6 +259,54 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 **Pass 3: Optimization**
 - No pass 3 issues found.
 
+## `typo3-copyedit-document`
+
+- Source owner: webconsulting
+- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/CopyeditDocument.html
+- Frontmatter name: typo3-copyedit-document
+- SKILL.md lines: 70
+
+**Pass 1: Structure**
+- No pass 1 issues found.
+
+**Pass 2: Source**
+- No pass 2 issues found.
+
+**Pass 3: Optimization**
+- No pass 3 issues found.
+
+## `typo3-copyedit-news`
+
+- Source owner: webconsulting
+- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/CopyeditArticle.html
+- Frontmatter name: typo3-copyedit-news
+- SKILL.md lines: 70
+
+**Pass 1: Structure**
+- No pass 1 issues found.
+
+**Pass 2: Source**
+- No pass 2 issues found.
+
+**Pass 3: Optimization**
+- No pass 3 issues found.
+
+## `typo3-copyedit-website`
+
+- Source owner: webconsulting
+- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/CopyeditWebsiteContent.html
+- Frontmatter name: typo3-copyedit-website
+- SKILL.md lines: 72
+
+**Pass 1: Structure**
+- No pass 1 issues found.
+
+**Pass 2: Source**
+- No pass 2 issues found.
+
+**Pass 3: Optimization**
+- No pass 3 issues found.
+
 ## `typo3-core-contributions`
 
 - Source owner: Netresearch
@@ -307,6 +355,22 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 **Pass 3: Optimization**
 - No pass 3 issues found.
 
+## `typo3-desiderio-content`
+
+- Source owner: webconsulting
+- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/Index.html
+- Frontmatter name: typo3-desiderio-content
+- SKILL.md lines: 111
+
+**Pass 1: Structure**
+- No pass 1 issues found.
+
+**Pass 2: Source**
+- No pass 2 issues found.
+
+**Pass 3: Optimization**
+- No pass 3 issues found.
+
 ## `typo3-design-system-page`
 
 - Source owner: webconsulting
@@ -329,6 +393,38 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source URL: https://github.com/netresearch/typo3-docs-skill
 - Frontmatter name: typo3-docs
 - SKILL.md lines: 124
+
+**Pass 1: Structure**
+- No pass 1 issues found.
+
+**Pass 2: Source**
+- No pass 2 issues found.
+
+**Pass 3: Optimization**
+- No pass 3 issues found.
+
+## `typo3-event-entry`
+
+- Source owner: webconsulting
+- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/EventEntries.html
+- Frontmatter name: typo3-event-entry
+- SKILL.md lines: 73
+
+**Pass 1: Structure**
+- No pass 1 issues found.
+
+**Pass 2: Source**
+- No pass 2 issues found.
+
+**Pass 3: Optimization**
+- No pass 3 issues found.
+
+## `typo3-event-report`
+
+- Source owner: webconsulting
+- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/EventReport.html
+- Frontmatter name: typo3-event-report
+- SKILL.md lines: 69
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -427,6 +523,22 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-jev
 - SKILL.md lines: 97
+
+**Pass 1: Structure**
+- No pass 1 issues found.
+
+**Pass 2: Source**
+- No pass 2 issues found.
+
+**Pass 3: Optimization**
+- No pass 3 issues found.
+
+## `typo3-meeting-minutes`
+
+- Source owner: webconsulting
+- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/MeetingMinutes.html
+- Frontmatter name: typo3-meeting-minutes
+- SKILL.md lines: 78
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -705,6 +817,22 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 **Pass 1: Structure**
 - description contains < or >, which upload validators reject as XML
+
+**Pass 2: Source**
+- No pass 2 issues found.
+
+**Pass 3: Optimization**
+- No pass 3 issues found.
+
+## `typo3-unit-report`
+
+- Source owner: webconsulting
+- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/UnitReport.html
+- Frontmatter name: typo3-unit-report
+- SKILL.md lines: 74
+
+**Pass 1: Structure**
+- No pass 1 issues found.
 
 **Pass 2: Source**
 - No pass 2 issues found.

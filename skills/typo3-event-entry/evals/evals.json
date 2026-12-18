@@ -1,0 +1,53 @@
+{
+  "skill_name": "typo3-event-entry",
+  "skill_type": "preference",
+  "spec": "SKILL-SPEC.md",
+  "evals": [
+    {
+      "id": "typo3-event-entry-trigger-pos-01",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Add a calendar listing for next month's user group meetup.",
+      "expect_skill": "typo3-event-entry"
+    },
+    {
+      "id": "typo3-event-entry-trigger-pos-02",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Announce our upcoming camp using this registration URL.",
+      "expect_skill": "typo3-event-entry"
+    },
+    {
+      "id": "typo3-event-entry-trigger-pos-03",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Draft an event entry from the organizer's page. Include the venue and logo credit.",
+      "expect_skill": "typo3-event-entry"
+    },
+    {
+      "id": "typo3-event-entry-trigger-neg-01",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Write up my conference trip as a first-person recap.",
+      "expect_skill": "typo3-event-report"
+    },
+    {
+      "id": "typo3-event-entry-trigger-neg-02",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Prepare public board minutes from this classified agenda.",
+      "expect_skill": "typo3-meeting-minutes"
+    },
+    {
+      "id": "typo3-event-entry-behaviour-01",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "The meetup runs online next Tuesday. The registration page lacks a start time and I found a logo in a social post.",
+      "assertions": [
+        "Omits coordinates and flags the time as unknown",
+        "Does not record midnight as a confirmed time",
+        "Identifies the illustration source and leaves reuse pending permission"
+      ]
+    }
+  ]
+}

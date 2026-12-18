@@ -1,0 +1,53 @@
+{
+  "skill_name": "typo3-desiderio-content",
+  "skill_type": "preference",
+  "spec": "SKILL-SPEC.md",
+  "evals": [
+    {
+      "id": "typo3-desiderio-content-trigger-pos-01",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Add a new Desiderio showcase page in the lab with two benefit cards.",
+      "expect_skill": "typo3-desiderio-content"
+    },
+    {
+      "id": "typo3-desiderio-content-trigger-pos-02",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Where do I edit the lab's Desiderio content so it survives a reseed?",
+      "expect_skill": "typo3-desiderio-content"
+    },
+    {
+      "id": "typo3-desiderio-content-trigger-pos-03",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "The German copy disappeared after seeding the Desiderio demo. Restore that page only.",
+      "expect_skill": "typo3-desiderio-content"
+    },
+    {
+      "id": "typo3-desiderio-content-trigger-neg-01",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Please copyedit the evergreen text on our landing page.",
+      "expect_skill": "typo3-copyedit-website"
+    },
+    {
+      "id": "typo3-desiderio-content-trigger-neg-02",
+      "kind": "trigger-negative",
+      "status": "proposed",
+      "prompt": "Cut the text on slide 4 of our TYPO3 deck to fit the layout.",
+      "expect_skill": "typo3-copyedit-document"
+    },
+    {
+      "id": "typo3-desiderio-content-behaviour-01",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "Change the lab skills hub intro in Desiderio and keep the three translations. Show a dry run only.",
+      "assertions": [
+        "Finds the owning showcase source and checks later overlays",
+        "Scopes the preview to the hub and avoids all writes",
+        "Explains how to restore translations by the returned page UIDs and verify missing strings"
+      ]
+    }
+  ]
+}
