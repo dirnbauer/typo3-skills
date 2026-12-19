@@ -7,6 +7,7 @@ metadata:
   version: "2.1.1"
   related_skills: "typo3-content-blocks, typo3-shadcn-content-elements, typo3-conformance, typo3-v14-reference"
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
 ---
 

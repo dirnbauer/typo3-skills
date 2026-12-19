@@ -4,8 +4,9 @@ description: "Writes and fixes accessible markup patterns for TYPO3 v14: skip li
 metadata:
   skill_type: preference
   version: "1.0.0"
-  origin: "webconsulting"
   compatibility: "TYPO3 14.x"
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # TYPO3 Accessibility (WCAG 2.2 AA)

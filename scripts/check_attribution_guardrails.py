@@ -33,7 +33,7 @@ REQUIRED_SKILL_SNIPPETS = (
 
 def check_readme_origin_table(readme_text: str, skill_name: str) -> list[str]:
     pattern = re.compile(
-        rf"^\| `{re.escape(skill_name)}` \| .* \| Lufox \|$",
+        rf"^\| `{re.escape(skill_name)}` \| .* \| Lufox \| [^|]* \|$",
         re.MULTILINE,
     )
     if pattern.search(readme_text):
@@ -43,7 +43,7 @@ def check_readme_origin_table(readme_text: str, skill_name: str) -> list[str]:
 
 def check_readme_origin_owner(readme_text: str, skill_name: str, owner: str) -> list[str]:
     pattern = re.compile(
-        rf"^\| `{re.escape(skill_name)}` \| .* \| {re.escape(owner)} \|$",
+        rf"^\| `{re.escape(skill_name)}` \| .* \| {re.escape(owner)} \| [^|]* \|$",
         re.MULTILINE,
     )
     if pattern.search(readme_text):

@@ -5,6 +5,7 @@ metadata:
   skill_type: capability
   version: "1.0.0"
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # Austrian Impressum Requirements

@@ -9,6 +9,8 @@ description: >-
   site, resolves Composer constraints, captures Baseline A, or performs migration work.
 metadata:
   skill_type: preference
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 ---
 
 # TYPO3 upgrade intake

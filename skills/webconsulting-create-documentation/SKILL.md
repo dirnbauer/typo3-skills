@@ -4,6 +4,7 @@ description: "Creates product documentation systems with help pages, AI-generate
 metadata:
   skill_type: preference
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # webconsulting — Create Documentation

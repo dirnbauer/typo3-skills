@@ -7,6 +7,7 @@ metadata:
   version: "1.0.0"
   related_skills: "typo3-content-blocks, typo3-datahandler, typo3-scheduler-jobs, typo3-seo"
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # Apache Solr for TYPO3

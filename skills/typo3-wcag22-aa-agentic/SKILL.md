@@ -8,8 +8,9 @@ compatibility: >-
   DDEV/staging URLs and CI.
 metadata:
   skill_type: preference
-  author: webconsulting accessibility workflow
   version: "1.0.0"
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 ---
 
 # TYPO3 WCAG 2.2 AA Agentic Accessibility Skill

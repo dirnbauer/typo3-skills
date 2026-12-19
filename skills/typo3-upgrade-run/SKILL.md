@@ -11,6 +11,8 @@ description: >-
   outcome edges, resource locks, and bounded retries. Never deploys to staging or live.
 metadata:
   skill_type: preference
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 ---
 
 # TYPO3 14.3 upgrade run

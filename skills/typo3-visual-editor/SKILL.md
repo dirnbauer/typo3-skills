@@ -4,6 +4,7 @@ description: "Lets TYPO3 editors click into a page and type directly on the fron
 metadata:
   skill_type: preference
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
 ---
 

@@ -6,6 +6,7 @@ metadata:
   skill_type: capability
   version: "1.5.0"
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # TYPO3 v14 Icon Modernizer

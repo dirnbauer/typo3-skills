@@ -9,6 +9,9 @@ description: >-
   typo3-structured-data.
 metadata:
   skill_type: preference
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
+  based_on: "webmcp-skill by the webmcp contributors (MIT)"
 license: "MIT / CC-BY-SA-4.0; adapted sources retain their original licences"
 ---
 

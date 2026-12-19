@@ -6,7 +6,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/architecture-decision-records/SKILL.md",
-    "line_count": 92,
+    "line_count": 94,
     "frontmatter_keys": [
       "name",
       "metadata",
@@ -47,7 +47,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/legal-impressum/SKILL.md",
-    "line_count": 417,
+    "line_count": 418,
     "frontmatter_keys": [
       "name",
       "description",
@@ -129,7 +129,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/security-incident-reporting/SKILL.md",
-    "line_count": 401,
+    "line_count": 403,
     "frontmatter_keys": [
       "name",
       "description",
@@ -185,7 +185,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-accessibility/SKILL.md",
-    "line_count": 322,
+    "line_count": 323,
     "frontmatter_keys": [
       "name",
       "description",
@@ -203,7 +203,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-backend-rights/SKILL.md",
-    "line_count": 208,
+    "line_count": 210,
     "frontmatter_keys": [
       "name",
       "metadata",
@@ -220,7 +220,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-batch/SKILL.md",
-    "line_count": 342,
+    "line_count": 344,
     "frontmatter_keys": [
       "name",
       "description",
@@ -280,7 +280,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-content-blocks/SKILL.md",
-    "line_count": 270,
+    "line_count": 271,
     "frontmatter_keys": [
       "name",
       "description",
@@ -299,7 +299,7 @@
     "source_owner": "TYPO3 Association",
     "source_url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditDocument.rst",
     "file_path": "skills/typo3-copyedit-document/SKILL.md",
-    "line_count": 74,
+    "line_count": 75,
     "frontmatter_keys": [
       "name",
       "description",
@@ -317,7 +317,7 @@
     "source_owner": "TYPO3 Association",
     "source_url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditArticle.rst",
     "file_path": "skills/typo3-copyedit-news/SKILL.md",
-    "line_count": 74,
+    "line_count": 75,
     "frontmatter_keys": [
       "name",
       "description",
@@ -335,7 +335,7 @@
     "source_owner": "TYPO3 Association",
     "source_url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditWebsiteContent.rst",
     "file_path": "skills/typo3-copyedit-website/SKILL.md",
-    "line_count": 76,
+    "line_count": 77,
     "frontmatter_keys": [
       "name",
       "description",
@@ -374,7 +374,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-datahandler/SKILL.md",
-    "line_count": 344,
+    "line_count": 345,
     "frontmatter_keys": [
       "name",
       "description",
@@ -411,9 +411,9 @@
     "skill_name": "typo3-desiderio-content",
     "description": "Creates and updates Desiderio lab pages from durable content sources. Use when adding showcase sections, seeding a TYPO3 v14.3 demo page, editing a content payload or restoring multilingual lab copy after a scoped reseed.",
     "source_owner": "webconsulting",
-    "source_url": "https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/Index.html",
+    "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-desiderio-content/SKILL.md",
-    "line_count": 111,
+    "line_count": 112,
     "frontmatter_keys": [
       "name",
       "description",
@@ -431,7 +431,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-design-system-page/SKILL.md",
-    "line_count": 162,
+    "line_count": 164,
     "frontmatter_keys": [
       "name",
       "metadata",
@@ -472,7 +472,7 @@
     "source_owner": "TYPO3 Association",
     "source_url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/EventEntries.rst",
     "file_path": "skills/typo3-event-entry/SKILL.md",
-    "line_count": 77,
+    "line_count": 78,
     "frontmatter_keys": [
       "name",
       "description",
@@ -490,7 +490,7 @@
     "source_owner": "TYPO3 Association",
     "source_url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/EventReport.rst",
     "file_path": "skills/typo3-event-report/SKILL.md",
-    "line_count": 73,
+    "line_count": 74,
     "frontmatter_keys": [
       "name",
       "description",
@@ -529,7 +529,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-fractor/SKILL.md",
-    "line_count": 325,
+    "line_count": 326,
     "frontmatter_keys": [
       "name",
       "description",
@@ -548,7 +548,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-icon14/SKILL.md",
-    "line_count": 285,
+    "line_count": 286,
     "frontmatter_keys": [
       "name",
       "description",
@@ -565,9 +565,9 @@
     "skill_name": "typo3-idea-extension-blog",
     "description": "Evaluates whether an outside idea is worth building as a TYPO3 extension, checks whether someone has already done it, builds the extension, and writes it up as the companion German webconsulting.at MDX article for our site. Use when the user shares a link, product, article, paper or concept and asks whether it could become a TYPO3 extension, whether it is worth doing at all, or whether prior art exists - and when they want a GitHub-ready implementation plus a publication-ready blog post.",
     "source_owner": "webconsulting",
-    "source_url": "https://github.com/dirnbauer/webconsulting-skills",
+    "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-idea-extension-blog/SKILL.md",
-    "line_count": 244,
+    "line_count": 245,
     "frontmatter_keys": [
       "name",
       "description",
@@ -576,10 +576,7 @@
       "license"
     ],
     "pass_1": [],
-    "pass_2": [
-      "expected upstream source is not explicitly attributed inside SKILL.md",
-      "repo-level source override exists but the skill body does not mention it"
-    ],
+    "pass_2": [],
     "pass_3": []
   },
   {
@@ -587,9 +584,9 @@
     "skill_name": "typo3-initial-release",
     "description": "Prepares the first public 1.0.0 release of a TYPO3 14.3+ extension. Use for initial TER upload or Packagist publication readiness, composer.json release metadata, PHP/TYPO3 CI matrix verification, changelog, release notes and tagging an unreleased package. Coordinates the final release review and publication checklist; an ordinary conformance audit or whole-site migration is outside this workflow. Publishing requires explicit authorization.",
     "source_owner": "webconsulting",
-    "source_url": "https://github.com/dirnbauer/webconsulting-skills",
+    "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-initial-release/SKILL.md",
-    "line_count": 186,
+    "line_count": 187,
     "frontmatter_keys": [
       "name",
       "description",
@@ -597,10 +594,7 @@
       "license"
     ],
     "pass_1": [],
-    "pass_2": [
-      "expected upstream source is not explicitly attributed inside SKILL.md",
-      "repo-level source override exists but the skill body does not mention it"
-    ],
+    "pass_2": [],
     "pass_3": []
   },
   {
@@ -610,7 +604,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-jev/SKILL.md",
-    "line_count": 97,
+    "line_count": 98,
     "frontmatter_keys": [
       "name",
       "description",
@@ -628,7 +622,7 @@
     "source_owner": "TYPO3 Association",
     "source_url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/MeetingMinutes.rst",
     "file_path": "skills/typo3-meeting-minutes/SKILL.md",
-    "line_count": 82,
+    "line_count": 83,
     "frontmatter_keys": [
       "name",
       "description",
@@ -644,9 +638,9 @@
     "skill_name": "typo3-news-tags",
     "description": "Bulk-generates thematic tags for georgringer/news (EXT:news) and assigns them to existing news records via keyword matching. Use when tagging large news corpora, defining a generic tag catalogue, building a Symfony console command for tag assignment, working with tx_news_domain_model_tag / tx_news_domain_model_news_tag_mm, or installing b13/tag as a generic site-wide tagging capability alongside news tags. Also use when, after a TYPO3 14.3 update, news detail pages answer 404 or lose their categories in a translated language (fallbackType strict), to count the news per language before and after.",
     "source_owner": "webconsulting",
-    "source_url": "https://github.com/dirnbauer/webconsulting-skills",
+    "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-news-tags/SKILL.md",
-    "line_count": 116,
+    "line_count": 117,
     "frontmatter_keys": [
       "name",
       "description",
@@ -655,10 +649,7 @@
       "license"
     ],
     "pass_1": [],
-    "pass_2": [
-      "expected upstream source is not explicitly attributed inside SKILL.md",
-      "repo-level source override exists but the skill body does not mention it"
-    ],
+    "pass_2": [],
     "pass_3": []
   },
   {
@@ -668,7 +659,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-playwright/SKILL.md",
-    "line_count": 119,
+    "line_count": 121,
     "frontmatter_keys": [
       "name",
       "description",
@@ -685,7 +676,7 @@
     "source_owner": "webconsulting",
     "source_url": null,
     "file_path": "skills/typo3-powermail/SKILL.md",
-    "line_count": 114,
+    "line_count": 115,
     "frontmatter_keys": [
       "name",
       "description",
@@ -725,7 +716,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-records-list-types/SKILL.md",
-    "line_count": 267,
+    "line_count": 268,
     "frontmatter_keys": [
       "name",
       "description",
@@ -743,7 +734,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-rector/SKILL.md",
-    "line_count": 161,
+    "line_count": 162,
     "frontmatter_keys": [
       "name",
       "description",
@@ -762,7 +753,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-scheduler-jobs/SKILL.md",
-    "line_count": 174,
+    "line_count": 176,
     "frontmatter_keys": [
       "name",
       "metadata",
@@ -779,7 +770,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-security/SKILL.md",
-    "line_count": 442,
+    "line_count": 443,
     "frontmatter_keys": [
       "name",
       "description",
@@ -798,7 +789,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-seo/SKILL.md",
-    "line_count": 320,
+    "line_count": 321,
     "frontmatter_keys": [
       "name",
       "description",
@@ -815,9 +806,9 @@
     "skill_name": "typo3-shadcn-content-elements",
     "description": "Produces, audits, and overhauls TYPO3 Content Blocks content elements styled with shadcn/ui presets, semantic tokens, Fluid atoms, backend previews, icons, and seed data. Use when the user asks to create, restyle, review, seed, iconize, or preview TYPO3 Content Blocks with shadcn/ui, Tailwind v4 tokens, no-hardcoded-style rules, or local registry presets.",
     "source_owner": "webconsulting",
-    "source_url": "https://github.com/dirnbauer/webconsulting-skills",
+    "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-shadcn-content-elements/SKILL.md",
-    "line_count": 155,
+    "line_count": 156,
     "frontmatter_keys": [
       "name",
       "description",
@@ -826,10 +817,7 @@
       "license"
     ],
     "pass_1": [],
-    "pass_2": [
-      "expected upstream source is not explicitly attributed inside SKILL.md",
-      "repo-level source override exists but the skill body does not mention it"
-    ],
+    "pass_2": [],
     "pass_3": []
   },
   {
@@ -879,7 +867,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-solr/SKILL.md",
-    "line_count": 390,
+    "line_count": 391,
     "frontmatter_keys": [
       "name",
       "description",
@@ -898,7 +886,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-structured-data/SKILL.md",
-    "line_count": 146,
+    "line_count": 149,
     "frontmatter_keys": [
       "name",
       "description",
@@ -934,9 +922,9 @@
     "skill_name": "typo3-translations",
     "description": "Fixes TYPO3 labels and localization: label files (locallang.xlf, labels.xlf) in XLIFF 1.2 and 2.0, singular and plural forms through ICU MessageFormat, LLL references, translation domains and Content Blocks labels. Use when an untranslated key appears on screen in place of its text, when trans-unit ids end up duplicated after merging two branches, when keys are missing, or when relocating localization files to the v14 directory conventions.",
     "source_owner": "webconsulting",
-    "source_url": "https://github.com/dirnbauer/webconsulting-skills",
+    "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-translations/SKILL.md",
-    "line_count": 366,
+    "line_count": 367,
     "frontmatter_keys": [
       "name",
       "description",
@@ -945,10 +933,7 @@
       "license"
     ],
     "pass_1": [],
-    "pass_2": [
-      "expected upstream source is not explicitly attributed inside SKILL.md",
-      "repo-level source override exists but the skill body does not mention it"
-    ],
+    "pass_2": [],
     "pass_3": []
   },
   {
@@ -979,7 +964,7 @@
     "source_owner": "TYPO3 Association",
     "source_url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/UnitReport.rst",
     "file_path": "skills/typo3-unit-report/SKILL.md",
-    "line_count": 78,
+    "line_count": 79,
     "frontmatter_keys": [
       "name",
       "description",
@@ -997,7 +982,7 @@
     "source_owner": "webconsulting",
     "source_url": null,
     "file_path": "skills/typo3-upgrade-baseline/SKILL.md",
-    "line_count": 99,
+    "line_count": 101,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1016,7 +1001,7 @@
     "source_owner": "webconsulting",
     "source_url": null,
     "file_path": "skills/typo3-upgrade-closure/SKILL.md",
-    "line_count": 143,
+    "line_count": 145,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1056,7 +1041,7 @@
     "source_owner": "webconsulting",
     "source_url": null,
     "file_path": "skills/typo3-upgrade-intake/SKILL.md",
-    "line_count": 186,
+    "line_count": 188,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1075,7 +1060,7 @@
     "source_owner": "webconsulting",
     "source_url": null,
     "file_path": "skills/typo3-upgrade-migration/SKILL.md",
-    "line_count": 136,
+    "line_count": 138,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1094,7 +1079,7 @@
     "source_owner": "webconsulting",
     "source_url": null,
     "file_path": "skills/typo3-upgrade-retrospective/SKILL.md",
-    "line_count": 93,
+    "line_count": 95,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1113,7 +1098,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-upgrade-run/SKILL.md",
-    "line_count": 396,
+    "line_count": 398,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1130,7 +1115,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-v14-reference/SKILL.md",
-    "line_count": 396,
+    "line_count": 397,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1147,9 +1132,9 @@
     "skill_name": "typo3-visual-editor",
     "description": "Lets TYPO3 editors click into a page and type directly on the frontend instead of opening backend forms, using FriendsOfTYPO3 Visual Editor. Use when installing, configuring, removing or migrating a sitepackage for inline frontend editing, when opening part of a template for in-place editing, when migrating colPos to PAGEVIEW content areas, or when working with f:render.text, f:render.contentArea, f:mark.contentArea, record transformation or template readiness in TYPO3 13/14.",
     "source_owner": "webconsulting",
-    "source_url": "https://github.com/dirnbauer/webconsulting-skills",
+    "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-visual-editor/SKILL.md",
-    "line_count": 381,
+    "line_count": 382,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1157,10 +1142,7 @@
       "license"
     ],
     "pass_1": [],
-    "pass_2": [
-      "expected upstream source is not explicitly attributed inside SKILL.md",
-      "repo-level source override exists but the skill body does not mention it"
-    ],
+    "pass_2": [],
     "pass_3": []
   },
   {
@@ -1188,9 +1170,9 @@
     "skill_name": "typo3-wcag22-aa-agentic",
     "description": "Runs automated accessibility audits against a live TYPO3 URL with Playwright and axe-core, maps every violation back to the Fluid template that produced it, installs a CI baseline so a pull request fails on new violations, drives the mandatory manual review for what scanners cannot see, and drafts the Erklaerung zur Barrierefreiheit / accessibility statement for EAA, EN 301 549 and DACH legal profiles. Use when there is a staging or DDEV site to scan, a violation report to produce, a CI gate to install, or a legal statement to file for WCAG 2.2 AA. For the correct markup itself: typo3-accessibility.",
     "source_owner": "webconsulting",
-    "source_url": "https://github.com/dirnbauer/webconsulting-skills",
+    "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-wcag22-aa-agentic/SKILL.md",
-    "line_count": 384,
+    "line_count": 385,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1199,10 +1181,7 @@
       "metadata"
     ],
     "pass_1": [],
-    "pass_2": [
-      "expected upstream source is not explicitly attributed inside SKILL.md",
-      "repo-level source override exists but the skill body does not mention it"
-    ],
+    "pass_2": [],
     "pass_3": []
   },
   {
@@ -1212,7 +1191,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-webcomponents/SKILL.md",
-    "line_count": 84,
+    "line_count": 87,
     "frontmatter_keys": [
       "name",
       "metadata",
@@ -1229,7 +1208,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-webmcp/SKILL.md",
-    "line_count": 168,
+    "line_count": 171,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1247,7 +1226,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-workspaces/SKILL.md",
-    "line_count": 364,
+    "line_count": 365,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1298,7 +1277,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/webconsulting-branding/SKILL.md",
-    "line_count": 416,
+    "line_count": 417,
     "frontmatter_keys": [
       "name",
       "description",
@@ -1317,7 +1296,7 @@
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/webconsulting-create-documentation/SKILL.md",
-    "line_count": 302,
+    "line_count": 303,
     "frontmatter_keys": [
       "name",
       "description",

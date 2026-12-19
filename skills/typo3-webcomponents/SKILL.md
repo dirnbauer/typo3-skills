@@ -2,6 +2,9 @@
 name: typo3-webcomponents
 metadata:
   skill_type: preference
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
+  based_on: "Camp Vienna talk and lit_demo by ochorocho"
 description: "Builds, reviews, or migrates TYPO3 v14 backend Web Components with Lit, ES module import maps, AssetCollector/f:asset.module, backend modules, FormEngine/Form Editor integrations, AJAX routes, and reusable TYPO3 backend components. Use whenever the user mentions TYPO3 backend JavaScript, Web Components, Lit, LitElement, custom elements, @typo3/* modules, JavaScriptModules.php, backend module UI, Form Editor stage components, Camp Vienna Lit examples, component performance, or whether TYPO3 backend Web Components should be used in the frontend."
 ---
 

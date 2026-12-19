@@ -56,6 +56,10 @@ claude.ai upload and the Skills API, and other clients ignore them.
 - `name`: equals the directory; `a-z0-9-`, at most 64 chars; never contains `claude` or `anthropic`.
 - `description`: at most 1024 chars; no `<`, `>` or XML.
 - `metadata`: strings only. `skill_type` is `capability` or `preference` (SKILL-SPEC S1).
+- Authorship in `metadata`: own skills set `origin: "webconsulting"` and
+  `author: "webconsulting.at / Kurt Dirnbauer"`, plus `based_on` naming the author and work they
+  adapt. Adapted skills set `origin` and `author` to the upstream owner and authors, with
+  `source_url`, `source_license` and `adapted_by`. The README origins table reads these keys.
 - `compatibility`: at most 500 chars.
 
 ## 4. Description

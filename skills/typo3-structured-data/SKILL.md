@@ -10,6 +10,9 @@ description: >-
   canonical, hreflang, and meta-tag work belongs to typo3-seo.
 metadata:
   skill_type: preference
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
+  based_on: "schema skill by Corey Haines (MIT); brotkrueml/schema by Chris Müller"
 license: "MIT / CC-BY-SA-4.0; adapted sources retain their original licences"
 ---
 

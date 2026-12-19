@@ -5,10 +5,11 @@ license: "CC-BY-SA-4.0"
 metadata:
   skill_type: preference
   version: "1.0.0"
-  origin: "webconsulting"
-  author: "webconsulting.at / Kurt Dirnbauer"
-  source_author: "Mathias Bolt Lesniak, TYPO3 Project Contributors"
+  origin: "TYPO3 Association"
+  author: "Mathias Bolt Lesniak with Felicity Brand"
+  source_url: "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditDocument.rst"
   source_license: "CC-BY-4.0"
+  adapted_by: "webconsulting.at / Kurt Dirnbauer"
 ---
 
 # AI-Assisted Copyediting of Documents

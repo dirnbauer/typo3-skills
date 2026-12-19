@@ -7,6 +7,7 @@ metadata:
   version: "1.0.0"
   related_skills: "typo3-v14-reference, typo3-testing, webconsulting-create-documentation"
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
 ---
 

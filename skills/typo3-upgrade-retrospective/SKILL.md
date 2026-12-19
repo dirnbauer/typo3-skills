@@ -11,6 +11,8 @@ description: >-
   history or edits skills unless explicitly requested.
 metadata:
   skill_type: preference
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 ---
 
 # TYPO3 upgrade retrospective

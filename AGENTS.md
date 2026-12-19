@@ -256,6 +256,12 @@ it down first. We are genuinely grateful, and we want their authorship to stay v
 are kept byte-identical, their licences and source revisions are pinned in `vendor-lock.json`, and
 every one of their skills carries a credit block in its overlay.
 
+Thank you to the **TYPO3 Association** and to **Mathias Bolt Lesniak** with **Felicity Brand**, whose
+AI-assisted writing prompts are the seven `typo3-copyedit-*`, `typo3-event-*`, `typo3-meeting-minutes`
+and `typo3-unit-report` skills. Thanks also to **Boris Cherny**, **Corey Haines**, **Chris Müller**, the
+**webmcp contributors** and **ochorocho**, whose work `typo3-batch`, `typo3-structured-data`,
+`typo3-webmcp` and `typo3-webcomponents` adapt.
+
 Thanks also to **Anthropic** for `typo3-simplify` and the Agent Skills format and authoring guidance
 this collection follows; to **Supabase**, **Vercel**, **ehmo** and **Cursor** for the skills vendored
 from them; to **Philipp Schmid** for *Don't Ship Skills Without Evals*, which shaped

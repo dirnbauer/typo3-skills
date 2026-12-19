@@ -9,6 +9,8 @@ description: >-
   intake, baseline, final parity, deployment, or an unbounded repeat-until-green cycle.
 metadata:
   skill_type: preference
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 ---
 
 # TYPO3 upgrade migration node

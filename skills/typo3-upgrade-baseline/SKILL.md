@@ -9,6 +9,8 @@ description: >-
   upgrades code, fixes site regressions, weakens thresholds, or replaces the baseline.
 metadata:
   skill_type: preference
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 ---
 
 # TYPO3 upgrade baseline

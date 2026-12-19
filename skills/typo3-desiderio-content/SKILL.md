@@ -7,8 +7,7 @@ metadata:
   version: "1.0.0"
   origin: "webconsulting"
   author: "webconsulting.at / Kurt Dirnbauer"
-  source_author: "Mathias Bolt Lesniak, TYPO3 Project Contributors"
-  source_license: "CC-BY-4.0"
+  based_on: "TYPO3 AI-assisted writing workflows by Mathias Bolt Lesniak (CC BY 4.0)"
 ---
 
 # Create content in the TYPO3 lab with Desiderio
@@ -99,12 +98,14 @@ For a translation-only fix, update the memory and run scoped translation directl
 
 ## Credits and copyright
 
-Adapted from [AI-Assisted Writing](https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/Index.html)
+This webconsulting workflow builds on [AI-Assisted Writing](https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/Index.html)
 in the *TYPO3 Content and Marketing Guide*. Thank you to **Mathias Bolt Lesniak**
-for the [original writing workflows](https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/058a85e3372998f590a80fa3caf68654a135cbb7/Documentation/Content/AiAssistedWriting/Index.rst)
+for the [original writing workflows](https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/058a85e3372998f590a80fa3caf68654a135cbb7/Documentation/Content/AiAssistedWriting/Index.rst),
+to **Felicity Brand** (Open Strategy Partners) for developing and testing them with him,
 and to the TYPO3 Content Group and Marketing Team for their editorial work.
 Original guide © TYPO3 Project Contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The original lab workflow above connects the guide’s editorial review to Desiderio seeds and translations.
-[Skill adaptation](https://github.com/dirnbauer/typo3-skills/tree/main/skills/typo3-desiderio-content)
+Original repository: https://github.com/dirnbauer/typo3-skills
+[Skill source](https://github.com/dirnbauer/typo3-skills/tree/main/skills/typo3-desiderio-content)
 © 2026 webconsulting.at / Kurt Dirnbauer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

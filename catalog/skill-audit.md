@@ -8,9 +8,9 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 3. Repository optimization gaps
 
 - Skills audited: 69
-- Total findings: 38
+- Total findings: 24
 - Skills with pass 1 findings: 16
-- Skills with pass 2 findings: 13
+- Skills with pass 2 findings: 6
 - Skills with pass 3 findings: 0
 
 ## High-Signal Repo Findings
@@ -24,7 +24,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: architecture-decision-records
-- SKILL.md lines: 92
+- SKILL.md lines: 94
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -56,7 +56,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: legal-impressum
-- SKILL.md lines: 417
+- SKILL.md lines: 418
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -120,7 +120,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: security-incident-reporting
-- SKILL.md lines: 401
+- SKILL.md lines: 403
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -168,7 +168,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-accessibility
-- SKILL.md lines: 322
+- SKILL.md lines: 323
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -184,7 +184,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-backend-rights
-- SKILL.md lines: 208
+- SKILL.md lines: 210
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -200,7 +200,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-batch
-- SKILL.md lines: 342
+- SKILL.md lines: 344
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -248,7 +248,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-content-blocks
-- SKILL.md lines: 270
+- SKILL.md lines: 271
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -264,7 +264,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: TYPO3 Association
 - Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditDocument.rst
 - Frontmatter name: typo3-copyedit-document
-- SKILL.md lines: 74
+- SKILL.md lines: 75
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -280,7 +280,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: TYPO3 Association
 - Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditArticle.rst
 - Frontmatter name: typo3-copyedit-news
-- SKILL.md lines: 74
+- SKILL.md lines: 75
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -296,7 +296,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: TYPO3 Association
 - Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditWebsiteContent.rst
 - Frontmatter name: typo3-copyedit-website
-- SKILL.md lines: 76
+- SKILL.md lines: 77
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -328,7 +328,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-datahandler
-- SKILL.md lines: 344
+- SKILL.md lines: 345
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -358,9 +358,9 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 ## `typo3-desiderio-content`
 
 - Source owner: webconsulting
-- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/Index.html
+- Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-desiderio-content
-- SKILL.md lines: 111
+- SKILL.md lines: 112
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -376,7 +376,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-design-system-page
-- SKILL.md lines: 162
+- SKILL.md lines: 164
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -408,7 +408,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: TYPO3 Association
 - Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/EventEntries.rst
 - Frontmatter name: typo3-event-entry
-- SKILL.md lines: 77
+- SKILL.md lines: 78
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -424,7 +424,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: TYPO3 Association
 - Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/EventReport.rst
 - Frontmatter name: typo3-event-report
-- SKILL.md lines: 73
+- SKILL.md lines: 74
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -457,7 +457,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-fractor
-- SKILL.md lines: 325
+- SKILL.md lines: 326
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -473,7 +473,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-icon14
-- SKILL.md lines: 285
+- SKILL.md lines: 286
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -487,16 +487,15 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 ## `typo3-idea-extension-blog`
 
 - Source owner: webconsulting
-- Source URL: https://github.com/dirnbauer/webconsulting-skills
+- Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-idea-extension-blog
-- SKILL.md lines: 244
+- SKILL.md lines: 245
 
 **Pass 1: Structure**
 - No pass 1 issues found.
 
 **Pass 2: Source**
-- expected upstream source is not explicitly attributed inside SKILL.md
-- repo-level source override exists but the skill body does not mention it
+- No pass 2 issues found.
 
 **Pass 3: Optimization**
 - No pass 3 issues found.
@@ -504,16 +503,15 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 ## `typo3-initial-release`
 
 - Source owner: webconsulting
-- Source URL: https://github.com/dirnbauer/webconsulting-skills
+- Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-initial-release
-- SKILL.md lines: 186
+- SKILL.md lines: 187
 
 **Pass 1: Structure**
 - No pass 1 issues found.
 
 **Pass 2: Source**
-- expected upstream source is not explicitly attributed inside SKILL.md
-- repo-level source override exists but the skill body does not mention it
+- No pass 2 issues found.
 
 **Pass 3: Optimization**
 - No pass 3 issues found.
@@ -523,7 +521,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-jev
-- SKILL.md lines: 97
+- SKILL.md lines: 98
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -539,7 +537,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: TYPO3 Association
 - Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/MeetingMinutes.rst
 - Frontmatter name: typo3-meeting-minutes
-- SKILL.md lines: 82
+- SKILL.md lines: 83
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -553,16 +551,15 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 ## `typo3-news-tags`
 
 - Source owner: webconsulting
-- Source URL: https://github.com/dirnbauer/webconsulting-skills
+- Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-news-tags
-- SKILL.md lines: 116
+- SKILL.md lines: 117
 
 **Pass 1: Structure**
 - No pass 1 issues found.
 
 **Pass 2: Source**
-- expected upstream source is not explicitly attributed inside SKILL.md
-- repo-level source override exists but the skill body does not mention it
+- No pass 2 issues found.
 
 **Pass 3: Optimization**
 - No pass 3 issues found.
@@ -572,7 +569,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-playwright
-- SKILL.md lines: 119
+- SKILL.md lines: 121
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -588,7 +585,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: webconsulting-original / no external upstream recorded
 - Frontmatter name: typo3-powermail
-- SKILL.md lines: 114
+- SKILL.md lines: 115
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -620,7 +617,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-records-list-types
-- SKILL.md lines: 267
+- SKILL.md lines: 268
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -636,7 +633,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-rector
-- SKILL.md lines: 161
+- SKILL.md lines: 162
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -652,7 +649,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-scheduler-jobs
-- SKILL.md lines: 174
+- SKILL.md lines: 176
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -668,7 +665,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-security
-- SKILL.md lines: 442
+- SKILL.md lines: 443
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -684,7 +681,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-seo
-- SKILL.md lines: 320
+- SKILL.md lines: 321
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -698,16 +695,15 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 ## `typo3-shadcn-content-elements`
 
 - Source owner: webconsulting
-- Source URL: https://github.com/dirnbauer/webconsulting-skills
+- Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-shadcn-content-elements
-- SKILL.md lines: 155
+- SKILL.md lines: 156
 
 **Pass 1: Structure**
 - No pass 1 issues found.
 
 **Pass 2: Source**
-- expected upstream source is not explicitly attributed inside SKILL.md
-- repo-level source override exists but the skill body does not mention it
+- No pass 2 issues found.
 
 **Pass 3: Optimization**
 - No pass 3 issues found.
@@ -749,7 +745,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-solr
-- SKILL.md lines: 390
+- SKILL.md lines: 391
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -765,7 +761,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-structured-data
-- SKILL.md lines: 146
+- SKILL.md lines: 149
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -795,16 +791,15 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 ## `typo3-translations`
 
 - Source owner: webconsulting
-- Source URL: https://github.com/dirnbauer/webconsulting-skills
+- Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-translations
-- SKILL.md lines: 366
+- SKILL.md lines: 367
 
 **Pass 1: Structure**
 - No pass 1 issues found.
 
 **Pass 2: Source**
-- expected upstream source is not explicitly attributed inside SKILL.md
-- repo-level source override exists but the skill body does not mention it
+- No pass 2 issues found.
 
 **Pass 3: Optimization**
 - No pass 3 issues found.
@@ -831,7 +826,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: TYPO3 Association
 - Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/UnitReport.rst
 - Frontmatter name: typo3-unit-report
-- SKILL.md lines: 78
+- SKILL.md lines: 79
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -847,7 +842,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: webconsulting-original / no external upstream recorded
 - Frontmatter name: typo3-upgrade-baseline
-- SKILL.md lines: 99
+- SKILL.md lines: 101
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -863,7 +858,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: webconsulting-original / no external upstream recorded
 - Frontmatter name: typo3-upgrade-closure
-- SKILL.md lines: 143
+- SKILL.md lines: 145
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -895,7 +890,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: webconsulting-original / no external upstream recorded
 - Frontmatter name: typo3-upgrade-intake
-- SKILL.md lines: 186
+- SKILL.md lines: 188
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -911,7 +906,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: webconsulting-original / no external upstream recorded
 - Frontmatter name: typo3-upgrade-migration
-- SKILL.md lines: 136
+- SKILL.md lines: 138
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -927,7 +922,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: webconsulting-original / no external upstream recorded
 - Frontmatter name: typo3-upgrade-retrospective
-- SKILL.md lines: 93
+- SKILL.md lines: 95
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -943,7 +938,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-upgrade-run
-- SKILL.md lines: 396
+- SKILL.md lines: 398
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -959,7 +954,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-v14-reference
-- SKILL.md lines: 396
+- SKILL.md lines: 397
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -973,16 +968,15 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 ## `typo3-visual-editor`
 
 - Source owner: webconsulting
-- Source URL: https://github.com/dirnbauer/webconsulting-skills
+- Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-visual-editor
-- SKILL.md lines: 381
+- SKILL.md lines: 382
 
 **Pass 1: Structure**
 - No pass 1 issues found.
 
 **Pass 2: Source**
-- expected upstream source is not explicitly attributed inside SKILL.md
-- repo-level source override exists but the skill body does not mention it
+- No pass 2 issues found.
 
 **Pass 3: Optimization**
 - No pass 3 issues found.
@@ -1006,16 +1000,15 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 ## `typo3-wcag22-aa-agentic`
 
 - Source owner: webconsulting
-- Source URL: https://github.com/dirnbauer/webconsulting-skills
+- Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-wcag22-aa-agentic
-- SKILL.md lines: 384
+- SKILL.md lines: 385
 
 **Pass 1: Structure**
 - No pass 1 issues found.
 
 **Pass 2: Source**
-- expected upstream source is not explicitly attributed inside SKILL.md
-- repo-level source override exists but the skill body does not mention it
+- No pass 2 issues found.
 
 **Pass 3: Optimization**
 - No pass 3 issues found.
@@ -1025,7 +1018,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-webcomponents
-- SKILL.md lines: 84
+- SKILL.md lines: 87
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -1041,7 +1034,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-webmcp
-- SKILL.md lines: 168
+- SKILL.md lines: 171
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -1057,7 +1050,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-workspaces
-- SKILL.md lines: 364
+- SKILL.md lines: 365
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -1105,7 +1098,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: webconsulting-branding
-- SKILL.md lines: 416
+- SKILL.md lines: 417
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -1121,7 +1114,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: webconsulting-create-documentation
-- SKILL.md lines: 302
+- SKILL.md lines: 303
 
 **Pass 1: Structure**
 - No pass 1 issues found.

@@ -6,6 +6,7 @@ metadata:
   skill_type: preference
   version: "2.3.0"
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # TYPO3 Rector Upgrade Patterns

@@ -4,6 +4,7 @@ description: "Builds and debugs Powermail 13+ contact and enquiry forms in TYPO3
 metadata:
   skill_type: preference
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # TYPO3 Powermail and Powermail Conditions

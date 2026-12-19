@@ -12,15 +12,31 @@ def summary(text, limit):
     return text[:limit].rsplit(" ", 1)[0].rstrip(",;:.—-") + "…"
 
 
+def credit(fm, owner):
+    """Author column: who wrote the skill and whose work it adapts, from metadata."""
+    meta = fm.get("metadata") if isinstance(fm.get("metadata"), dict) else {}
+    author = meta.get("author", "")
+    if meta.get("adapted_by"):
+        return f"{author}; adapted by webconsulting"
+    if owner == "Lufox":
+        return "Lufox Digital GmbH"
+    if owner == "webconsulting":
+        author = author.split(" / ")[-1] or "Kurt Dirnbauer"
+        return f"{author}, based on {meta['based_on']}" if meta.get("based_on") else author
+    return author or owner
+
+
 def main():
     lock = json.loads((ROOT / "vendor-lock.json").read_text())
     skills = []
+    credits = {}
     for file in sorted(SKILLS_DIR.glob("*/SKILL.md")):
         text = file.read_text()
         fm = parse_frontmatter(split_frontmatter(text)[0])
         owner, source, _ = discover_source_info(file.parent.name, text)
         description = str(fm.get("description", "")).replace("|", "/").replace("\n", " ")
         skills.append((file.parent.name, description, owner, source))
+        credits[file.parent.name] = credit(fm, owner).replace("|", "/")
     total = len(skills)
     typo3_count = sum(n.startswith('typo3-') for n, _, _, _ in skills)
     vendor_text = (ROOT / "VENDORED.md").read_text()
@@ -30,8 +46,8 @@ def main():
     text = readme.read_text()
     start = text.index("| Skill | What it does | Owner |")
     end = text.index("## Credits", start)
-    table = "| Skill | What it does | Owner |\n|---|---|---|\n"
-    table += "\n".join(f"| `{n}` | {summary(d, 115)} | {o} |" for n, d, o, _ in skills)
+    table = "| Skill | What it does | Owner | Author and sources |\n|---|---|---|---|\n"
+    table += "\n".join(f"| `{n}` | {summary(d, 90)} | {o} | {credits[n]} |" for n, d, o, _ in skills)
     table += "\n\n### Upstream repositories\n\n" + "\n".join(f"- {s}" for s in sorted({s for _, _, o, s in skills if s and o != 'webconsulting'})) + "\n\n"
     text = text[:start] + table + text[end:]
     text = re.sub(r"\b\d+ skills, plus an always-on", f"{total} skills, plus an always-on", text)

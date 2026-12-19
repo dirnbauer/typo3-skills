@@ -7,6 +7,7 @@ metadata:
   version: "1.5.0"
   related_skills: "typo3-shadcn-content-elements, typo3-vite"
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # TYPO3 Content Blocks Development

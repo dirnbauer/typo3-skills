@@ -9,9 +9,12 @@ See the individual license files for full terms.
 
 THIRD-PARTY LICENSES
 
-This repository contains skills adapted from upstream open-source projects.
+This repository contains skills vendored or adapted from other authors.
 Each retains its original copyright and license terms as noted below
-and in each skill's SKILL.md file.
+and in each skill's SKILL.md file. VENDORED.md pins the vendored sources.
+
+Vendored, kept byte-identical
+-----------------------------
 
 Lufox Digital GmbH, formerly Netresearch DTT GmbH (16 skills)
   Skills: enterprise-readiness, php-modernization, security-audit, typo3-a11y,
@@ -25,83 +28,61 @@ Lufox Digital GmbH, formerly Netresearch DTT GmbH (16 skills)
            stays GPL-2.0-or-later (see its LICENSE-GPL-2.0)
   Source: https://github.com/lufox-digital
 
+Anthropic (1 skill)
+  Skill: typo3-simplify
+  Copyright (c) Anthropic
+  License: Apache-2.0
+  Source: https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier
+
 Supabase (1 skill)
   Skill: postgres-best-practices
   Copyright (c) Supabase
+  License: MIT
   Source: https://github.com/supabase/agent-skills
 
-Vercel, Inc. (3 skills)
-  Skills: react-best-practices, web-design-guidelines, find-skills
+Vercel, Inc. (1 skill)
+  Skill: web-design-guidelines
   Copyright (c) Vercel, Inc.
-  License: MIT
-  Source: https://github.com/vercel-labs/agent-skills,
-          https://github.com/vercel-labs/skills
+  License: as published upstream; the repository has no licence file
+  Source: https://github.com/vercel-labs/agent-skills
 
-Anthropic (3 skills)
-  Skills: frontend-design, skill-creator (Apache-2.0)
-          document-processing (source-available, not open source)
-  Copyright (c) Anthropic
-  License: Apache-2.0 (frontend-design, skill-creator)
-           Source-available (document-processing — see Anthropic's README for terms)
-  Source: https://github.com/anthropics/skills
-
-Firecrawl (1 skill)
-  Skill: firecrawl
-  Copyright (c) Firecrawl / Mendable, Inc.
-  License: ISC (CLI); note: the Firecrawl platform is AGPL-3.0
-  Source: https://github.com/firecrawl/cli
-
-Remotion (1 skill)
-  Skill: remotion-best-practices
-  License: Custom (free for individuals / <=3 employees; company license required)
-  Note: Skill documents usage patterns only; no Remotion source code included
-  Source: https://github.com/remotion-dev/skills
-
-platform-design-skills / ehmo (8 skills)
-  Skills: android-design, ios-design, ipados-design, macos-design,
-          tvos-design, visionos-design, watchos-design, web-platform-design
+ehmo, platform-design-skills (1 skill)
+  Skill: web-platform-design
   Copyright (c) platform-design-skills
   License: MIT
   Source: https://github.com/ehmo/platform-design-skills
 
-AITYTech (4 skills)
-  Skills: cro-funnel, programmatic-seo, launch-strategy, ab-testing
-  Copyright (c) AITYTech
+Cursor (1 skill)
+  Skill: thermo-nuclear-code-quality-review
+  Copyright (c) Cursor
   License: MIT
-  Source: https://github.com/aitytech/agentkits-marketing
+  Source: https://github.com/cursor/plugins
 
-Corey Haines (1 skill)
-  Skill: marketing-skills
+Adapted and maintained in this collection
+-----------------------------------------
+
+TYPO3 Association, TYPO3 Content and Marketing Guide (7 skills)
+  Skills: typo3-copyedit-document, typo3-copyedit-news, typo3-copyedit-website,
+          typo3-event-entry, typo3-event-report, typo3-meeting-minutes,
+          typo3-unit-report
+  Original prompts by Mathias Bolt Lesniak with Felicity Brand
+  Original guide (c) TYPO3 Project Contributors, CC-BY-4.0
+  Adaptation (c) 2026 webconsulting.at / Kurt Dirnbauer, CC-BY-SA-4.0
+  Source: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing
+
+Boris Cherny, Anthropic: Claude Code /batch skill
+  Adapted in: typo3-batch
+  Copyright (c) Anthropic
+  License: MIT
+
+Corey Haines: schema skill
+  Adapted in: typo3-structured-data
   Copyright (c) Corey Haines
-  Source: https://github.com/coreyhaines31/marketingskills
-
-Stevy Smith (1 skill)
-  Skill: og-image
-  Copyright (c) Stevy Smith
-  Source: https://github.com/stevysmith/og-image-skill
-
-Giuseppe Trisciuoglio (1 skill)
-  Skill: shadcn-ui
-  Copyright (c) Giuseppe Trisciuoglio
-  Source: https://github.com/giuseppe-trisciuoglio/developer-kit
-
-Softaworks (1 skill)
-  Skill: agent-md-refactor
-  Copyright (c) Softaworks
-  Source: https://github.com/softaworks/agent-toolkit
-
-Matt Pocock (1 skill)
-  Skill: grill-me
-  Copyright (c) 2026 Matt Pocock
   License: MIT
-  Source: https://github.com/mattpocock/skills/tree/main/grill-me
+  Source: https://github.com/coreyhaines31/marketingskills/tree/main/skills/schema
 
-GitHub (1 skill)
-  Skill: refactor
-  Copyright (c) GitHub
-  Source: https://github.com/github/awesome-copilot
-
-sickn33 (1 skill)
-  Skill: refactor-clean
-  Copyright (c) sickn33
-  Source: https://github.com/sickn33/antigravity-awesome-skills
+webmcp contributors: webmcp-skill
+  Adapted in: typo3-webmcp
+  Copyright (c) 2026 webmcp contributors
+  License: MIT
+  Source: https://github.com/Blackie360/webmcp-skill

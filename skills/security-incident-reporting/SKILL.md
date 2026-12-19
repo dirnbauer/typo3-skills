@@ -5,6 +5,8 @@ metadata:
   skill_type: capability
   version: "1.0.0"
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
+  based_on: "Handbuch für Advanced Security Incident Reporting, NIST SP 800-61 and SANS"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # Security Incident Reporting

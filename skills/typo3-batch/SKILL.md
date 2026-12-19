@@ -6,6 +6,8 @@ metadata:
   skill_type: preference
   version: "1.1.0"
   origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
+  based_on: "Claude Code /batch skill by Boris Cherny (Anthropic), MIT"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # TYPO3 Batch Operations

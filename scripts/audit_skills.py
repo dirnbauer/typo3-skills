@@ -59,10 +59,7 @@ SOURCE_MAP: dict[str, dict[str, str | bool | None]] = {
         "url": "https://github.com/aitytech/agentkits-marketing",
     },
     "deepfake-detection": {"owner": "webconsulting", "url": None},
-    "typo3-wcag22-aa-agentic": {
-        "owner": "webconsulting",
-        "url": "https://github.com/dirnbauer/webconsulting-skills",
-    },
+    "typo3-wcag22-aa-agentic": {"owner": "webconsulting", "url": None},
     "document-processing": {
         "owner": "Anthropic",
         "url": "https://github.com/anthropics/skills/tree/main/skills/document-processing",
@@ -409,10 +406,7 @@ SOURCE_MAP: dict[str, dict[str, str | bool | None]] = {
         "url": "https://github.com/lufox-digital/typo3-conformance-skill",
     },
     "typo3-content-blocks": {"owner": "webconsulting", "url": None},
-    "typo3-shadcn-content-elements": {
-        "owner": "webconsulting",
-        "url": "https://github.com/dirnbauer/webconsulting-skills",
-    },
+    "typo3-shadcn-content-elements": {"owner": "webconsulting", "url": None},
     "typo3-core-contributions": {
         "owner": "Lufox",
         "url": "https://github.com/lufox-digital/typo3-core-contributions-skill",
@@ -467,18 +461,9 @@ SOURCE_MAP: dict[str, dict[str, str | bool | None]] = {
     },
     "typo3-fractor": {"owner": "webconsulting", "url": None},
     "typo3-icon14": {"owner": "webconsulting", "url": None},
-    "typo3-idea-extension-blog": {
-        "owner": "webconsulting",
-        "url": "https://github.com/dirnbauer/webconsulting-skills",
-    },
-    "typo3-initial-release": {
-        "owner": "webconsulting",
-        "url": "https://github.com/dirnbauer/webconsulting-skills",
-    },
-    "typo3-news-tags": {
-        "owner": "webconsulting",
-        "url": "https://github.com/dirnbauer/webconsulting-skills",
-    },
+    "typo3-idea-extension-blog": {"owner": "webconsulting", "url": None},
+    "typo3-initial-release": {"owner": "webconsulting", "url": None},
+    "typo3-news-tags": {"owner": "webconsulting", "url": None},
     "typo3-powermail": {"owner": "webconsulting", "url": None},
     "typo3-records-list-types": {"owner": "webconsulting", "url": None},
     "typo3-rector": {"owner": "webconsulting", "url": None},
@@ -495,14 +480,8 @@ SOURCE_MAP: dict[str, dict[str, str | bool | None]] = {
         "owner": "Lufox",
         "url": "https://github.com/lufox-digital/typo3-testing-skill",
     },
-    "typo3-translations": {
-        "owner": "webconsulting",
-        "url": "https://github.com/dirnbauer/webconsulting-skills",
-    },
-    "typo3-visual-editor": {
-        "owner": "webconsulting",
-        "url": "https://github.com/dirnbauer/webconsulting-skills",
-    },
+    "typo3-translations": {"owner": "webconsulting", "url": None},
+    "typo3-visual-editor": {"owner": "webconsulting", "url": None},
     "typo3-webcomponents": {"owner": "webconsulting", "url": None},
     "typo3-vite": {
         "owner": "Lufox",

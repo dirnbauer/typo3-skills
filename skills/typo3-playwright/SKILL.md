@@ -9,6 +9,8 @@ description: >-
   choose a pixel tolerance, run a WCAG programme, or deploy.
 metadata:
   skill_type: capability
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 ---
 
 # TYPO3 browser journeys

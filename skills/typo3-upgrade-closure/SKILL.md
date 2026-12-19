@@ -10,6 +10,8 @@ description: >-
   main migration, rebaselines, accepts unexplained differences, or deploys.
 metadata:
   skill_type: preference
+  origin: "webconsulting"
+  author: "webconsulting.at / Kurt Dirnbauer"
 ---
 
 # TYPO3 upgrade closure
