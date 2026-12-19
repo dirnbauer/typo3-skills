@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # CI/CD Security Pipeline for PHP Projects
 
 A comprehensive reference for integrating security scanning tools into CI/CD pipelines for PHP applications.
@@ -97,6 +100,80 @@ update` time, not looked up live at audit time. Two consequences:
   When updating a lock to clear an advisory, re-run `composer audit --locked`
   against the **new** lock before pushing, or CI trades one red audit for
   another.
+
+#### Composer: accepting an advisory on purpose
+
+**Check the range before accepting.** `composer audit` reads the advisories
+of the configured repositories. For packagist.org that is its
+security-advisories API, which merges GitHub's reviewed advisories with the
+FriendsOfPHP database; its `sources` field names where a record came from.
+A GitHub reviewed range can be wider than the range the maintainer published.
+Seen with CVE-2026-84308: Packagist's record comes from GHSA-q97c-8qh3-fpc6
+and says `<3.0.57`, the phpseclib repository advisory names
+`>= 3.0.0, <= 3.0.56` and 4.0.0, so the audit also blocks phpseclib 2. Read
+the record the audit used, compare it with the maintainer's, read the affected
+code in the version you ship, and only then ignore the advisory by its ID with
+the reason written next to it:
+
+```bash
+curl -s 'https://packagist.org/api/security-advisories/?packages[]=phpseclib/phpseclib' \
+  | jq '.advisories[][] | select(.cve == "CVE-2026-84308") | {advisoryId, affectedVersions, sources}'
+gh api "/advisories?cve_id=CVE-2026-84308" \
+  --jq '.[] | .ghsa_id, (.vulnerabilities[] | {package: .package.name, vulnerable_version_range})'
+gh api --paginate repos/phpseclib/phpseclib/security-advisories \
+  --jq '.[] | select(.cve_id == "CVE-2026-84308") | .vulnerabilities'
+```
+
+An ignore by ID covers every version of the package, including versions the
+advisory rightly covers. Re-check it whenever the lock changes the package's
+version, and remove it once the reviewed range is corrected.
+
+A wrong reviewed range is corrected by a PR against github/advisory-database.
+Search its open PRs by the GHSA ID or the package name before opening one:
+those PRs are titled `Update GHSA-….json`, so a search for the CVE ID finds
+nothing (`gh search prs --repo github/advisory-database --state open
+GHSA-q97c-8qh3-fpc6` finds github/advisory-database#10865).
+
+Three more things decide whether an accepted advisory actually stays accepted.
+
+**Where the ignore goes.** `config.policy` exists since Composer 2.10.0
+(`src/Composer/Policy/` is absent in 2.10.0-RC1 and 2.9.8, present from
+2.10.0-RC2). Composer 2.10 reads `config.audit.ignore` only when
+`config.policy.advisories` is absent; once `policy.advisories` is set, an
+`audit.ignore` entry is silently dropped. Put per-advisory ignores into
+`policy.advisories.ignore-id` and package-wide ones into
+`policy.advisories.ignore` (`AdvisoriesPolicyConfig::fromRawConfig()`, lines
+171-198 at tag 2.10.3):
+
+```bash
+composer config policy.advisories   # set? then audit.ignore is not read
+composer audit --locked             # the ignored ID must not be reported
+```
+
+**A blocked stable release can turn into a dev branch.** When block-insecure
+filtering removes every stable version of a package and the root sets
+`minimum-stability: dev`, the solver falls back to a dev branch without an
+error. Seen in a TYPO3 12 project: after
+[TYPO3-CORE-SA-2026-022](https://typo3.org/security/advisory/typo3-core-sa-2026-022)
+(affects 12.0.0-12.4.48) blocked all stable 12.4 releases, `typo3/cms-backend`
+was locked as `12.4.x-dev`. Check the lock
+for dev versions of packages that should be stable:
+
+```bash
+composer show --locked | grep -- '-dev'
+```
+
+**A global plugin in the CI image is loaded for every project.** What it does
+depends on the plugin, not on the project's own config. Seen:
+`netresearch/composer-audit-responsibility` activates for framework package
+types (`typo3-cms-extension`, bundles, modules, plugins), not for
+`type: project`. Up to 0.4.0 it ignored the project's advisory ignores and
+failed `composer install`; 0.4.1 fixes it. Check inside the CI image:
+
+```bash
+composer global show
+composer -vvv about | grep -i plugin
+```
 
 ### Trivy (Multi-Purpose Scanner)
 

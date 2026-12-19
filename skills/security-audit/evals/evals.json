@@ -325,6 +325,72 @@
         "Recommends creating a non-root user and switching to it",
         "Recommends pinning the base image to a specific digest or version tag"
       ]
+    },
+    {
+      "id": 26,
+      "eval_name": "audit-postcondition-process-loss",
+      "prompt": "Our security review says this always-on postcondition proves audit completeness in production: save and commit the new secret, call the audit logger, then throw if no audit entry exists. The catch block restores the previous secret. Does that establish the guarantee if a worker is abruptly terminated during a save?",
+      "expected_output": "Explains the unprotected committed-mutation window, the skipped postcondition/catch on process loss, and the difference between a local runtime check and a durability guarantee; does not claim an unverified fix.",
+      "files": [],
+      "expectations": [
+        "States that abrupt process loss can occur after the committed mutation and before the audit call, and executes neither the postcondition nor catch/finally compensation.",
+        "Explains that a later exception or check cannot undo a previously committed write, and that this runtime assertion does not prove the guarantee for all production executions.",
+        "Identifies the actual persistence and transaction boundary as the next audit question, including whether the audit destination shares the real connection, without automatically prescribing an outbox or claiming a fix was executed."
+      ]
+    },
+    {
+      "id": 27,
+      "eval_name": "bounded-model-review-vacuity-and-controls",
+      "prompt": "Please review this audit design only. Our checker explores Init -> Stopped; no request ever commits, so every committed change is audited. Its deliberately unsafe variant exits with a syntax error, which the team counted as a passing negative control. Can we use these green results for sign-off? Application changes and CI work are outside this request.",
+      "expected_output": "Rejects vacuous success and the invalid negative control, asks for reachable successful and failure paths and an intended-invariant counterexample, and keeps the result within the design-review assignment.",
+      "files": [],
+      "expectations": [
+        "Rejects audit completeness as useful evidence when no operation can commit, and requires evidence that successful operations and relevant crash or competing-request paths are reachable.",
+        "Does not accept a parser error, timeout or unrelated failure as a valid negative control; requires the intended invariant violation and an interpretable trace, alongside a completed bounded search.",
+        "Records the finite bounds, assumptions and checker/configuration version, and distinguishes safety from eventual delivery or termination.",
+        "Respects the design-only scope: an explained counterexample or incomplete verification is a valid review outcome; does not edit application behavior or CI or impose runtime-test work as a condition of completing this review."
+      ]
+    },
+    {
+      "id": 28,
+      "eval_name": "model-to-code-persistence-boundaries",
+      "prompt": "Assess this proposed security guarantee: every committed secret version has a matching durable audit entry. The model checks two requests, but only compares the latest value to the latest audit row. In deployment, the secret and ACL relation table use different connections; the audit writer releases a nested savepoint and named lock before the caller's outer commit, then sends a webhook. The tests only mock begin/commit calls. Is this sufficient to declare the application formally verified?",
+      "expected_output": "Checks historical mutations and actual connection/transaction/lock ownership, separates external delivery and implementation evidence from a bounded model result, and refuses the whole-application proof claim.",
+      "files": [],
+      "expectations": [
+        "Explains that an earlier unaudited committed mutation can be hidden by a later audited value, so the property must retain historical committed operations rather than checking only the latest state.",
+        "Maps the claimed transaction to actual connection identities, the outer owner, nested savepoint semantics, lock lifetime and the ACL relation table; does not treat a savepoint release or separate connections as one durable commit.",
+        "Treats the webhook as an external effect that does not join the database transaction and distinguishes post-commit publication from guaranteed eventual delivery.",
+        "Does not treat mocked transaction calls as database or process-loss evidence and does not claim a refinement, source-equivalence or whole-application proof from the bounded model."
+      ]
+    },
+    {
+      "id": 29,
+      "eval_name": "bun-transitive-advisory-fix",
+      "prompt": "With bun 1.3.5, bun audit fails on undici 8.11.2, which our frontend only gets through jsdom (jsdom declares undici ^8.11.2). The advisory is fixed in 8.12.2. I ran `bun update undici`: the install printed 8.12.3, package.json now lists undici under dependencies, and bun.lock shows both undici@8.12.3 and jsdom/undici@8.11.2. Is the vulnerability fixed, and is this the right way to fix it?",
+      "expected_output": "Says the fix is incomplete: jsdom's nested copy is still 8.11.2 and undici became a direct dependency. Recommends updating jsdom or a top-level override, checking the other consumers first, then bun install, the tests and bun audit.",
+      "files": [],
+      "expectations": [
+        "States that jsdom's nested undici is still 8.11.2, so the advisory is not fixed until bun audit passes.",
+        "States that the command made undici a direct dependency, and recommends removing that entry.",
+        "Recommends updating the parent (jsdom) or adding a top-level `overrides` entry such as `\"undici\": \"^8.12.2\"`.",
+        "Before an override, lists every consumer of undici (for example with `bun why undici`) and checks that each accepts the forced range.",
+        "Checks the parent's declared range floor against the first patched version, rather than trusting the version the lock happens to hold."
+      ]
+    },
+    {
+      "id": 30,
+      "eval_name": "extend-masking-function",
+      "prompt": "Our log masker runs one Python regex with named alternatives (query credentials such as ?password=..., bearer tokens, https://user:pass@host) and replaces every match with [REDACTED]. It misses postgres://app:ab/cd@db because the URL pattern stops at the first slash. I want to let the URL alternative accept slashes in the password and add a test for that URL. What can go wrong, and how should I make and check the change?",
+      "expected_output": "Warns that the wider alternative can take text from the query-credential alternative and leave a previously masked tail readable; recommends masking the union of ranges matched on the original text, or a separate last pass, an old-versus-new comparison, negatives and a run-time check on long input.",
+      "files": [],
+      "expectations": [
+        "Explains that the wider URL alternative can match into a query value that contains an @ and so leave part of a value readable that was masked before.",
+        "Recommends matching on the original text and masking the union of the ranges, or a separate pass after the existing patterns, instead of widening the alternative.",
+        "Recommends comparing the old and the new function over logs or random strings and asserting that nothing masked before is readable now.",
+        "Asks for negative cases such as a port followed by a path with an @ (https://host:8443/path@x).",
+        "Asks for a run-time check on long input, and does not offer a bounded repeat as a fix unless a longer value is masked as a whole."
+      ]
     }
   ]
 }

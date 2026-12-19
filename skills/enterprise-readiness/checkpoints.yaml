@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
+
 # Example checkpoints.yaml for enterprise-readiness skill
 # Copy this to your skill repo root as checkpoints.yaml
 
@@ -10,7 +13,7 @@ mechanical:
   #   (a) a dedicated .github/workflows/security.yml file (the historical
   #       layout that the previous checkpoints required); or
   #   (b) a job in any workflow that delegates to the netresearch reusable
-  #       workflow (uses: netresearch/{typo3-ci-workflows,.github}/.github/
+  #       workflow (uses: lufox-digital/{typo3-ci-workflows,.github}/.github/
   #       workflows/security.yml). Quoting after `uses:` is optional in YAML.
   # `command` is used so we can express the OR cleanly across file existence
   # and content patterns. Empty stderr is suppressed; exit 0 = pass.
@@ -30,24 +33,88 @@ mechanical:
   # or any rejected metachar; the pipeline's first token is `cat` (allowed).
   - id: ER-01
     type: command
-    pattern: "cat <(find .github/workflows/security.yml -type f -print 2>/dev/null) <(grep -RlE 'uses:[[:space:]]+\"?netresearch/(typo3-ci-workflows|[.]github)/[.]github/workflows/security[.]yml' .github/workflows/ 2>/dev/null) | grep -q ."
+    pattern: "cat <(find .github/workflows/security.yml -type f -print 2>/dev/null) <(grep -RlE 'uses:[[:space:]]+\"?lufox-digital/(typo3-ci-workflows|[.]github)/[.]github/workflows/security[.]yml' .github/workflows/ 2>/dev/null) | grep -q ."
     severity: error
     desc: "A security workflow must exist — either as .github/workflows/security.yml or as a reusable-workflow job"
 
   - id: ER-02
     requires: composer.json
     type: command
-    pattern: "grep -RqE '(composer[[:space:]]+audit|uses:[[:space:]]+\"?netresearch/(typo3-ci-workflows|[.]github)/[.]github/workflows/security[.]yml)' .github/workflows/ 2>/dev/null"
+    pattern: "grep -RqE '(composer[[:space:]]+audit|uses:[[:space:]]+\"?lufox-digital/(typo3-ci-workflows|[.]github)/[.]github/workflows/security[.]yml)' .github/workflows/ 2>/dev/null"
     severity: error
     desc: "A workflow should run composer audit (directly or by delegating to a security reusable workflow)"
 
   - id: ER-03
     type: command
-    pattern: "grep -RqE '(sbom|cyclonedx|syft|uses:[[:space:]]+\"?netresearch/(typo3-ci-workflows|[.]github)/[.]github/workflows/security[.]yml)' .github/workflows/ 2>/dev/null"
+    pattern: "grep -RqE '(sbom|cyclonedx|syft|uses:[[:space:]]+\"?lufox-digital/(typo3-ci-workflows|[.]github)/[.]github/workflows/security[.]yml)' .github/workflows/ 2>/dev/null"
     severity: warning
     desc: "A workflow should generate SBOM (directly via cyclonedx/syft or by delegating to a security reusable workflow)"
 
   # === BADGE CHECKS ===
+  # Predicts: BadgeApp silently ignores malformed or inert repository proposals.
+  # Calibration: retire if upstream replaces repository proposal ingestion.
+  # Inlined: the runner executes inside the assessed project, not this skill.
+  # Presence/applicability and criterion semantics belong to ER-75 below.
+  - id: ER-74
+    requires: .bestpractices.json
+    type: script
+    command: |
+      python3 - <<'PY'
+      # BEGIN ER-74 Python
+      import json
+      from pathlib import Path
+      import re
+      import sys
+      from urllib.parse import urlsplit
+
+      def unique(pairs):
+          result = {}
+          for key, value in pairs:
+              if key in result:
+                  raise ValueError("Duplicate JSON key: " + key)
+              result[key] = value
+          return result
+
+      def https_evidence(text):
+          for token in re.findall(r"https://[^\s<>\"'\[\]()]+", text):
+              try:
+                  if urlsplit(token).hostname:
+                      return True
+              except ValueError:
+                  continue
+          return False
+
+      try:
+          raw = Path(".bestpractices.json").read_bytes()
+          if len(raw) > 100000:
+              raise ValueError("File exceeds BadgeApp's 100000-byte limit")
+          data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+          if not isinstance(data, dict) or not data:
+              raise ValueError("Expected a nonempty JSON object")
+          for key, value in data.items():
+              match = re.fullmatch(r"([A-Za-z][A-Za-z0-9_]*)_(status|justification)", key)
+              if not match or not isinstance(value, str):
+                  raise ValueError("Expected criterion fields with string values: " + key)
+              value.encode("utf-8")
+              criterion, kind = match.groups()
+              other = "justification" if kind == "status" else "status"
+              if criterion + "_" + other not in data:
+                  raise ValueError("Unpaired criterion field: " + key)
+              if kind == "status" and value.strip().lower() not in ("met", "unmet", "n/a"):
+                  raise ValueError("Use Met, Unmet or N/A; omit unknowns: " + key)
+              if kind == "justification" and (not value.strip() or len(value) > 8192 or not https_evidence(value)):
+                  raise ValueError("Justification needs HTTPS evidence and at most 8192 characters: " + key)
+      except (OSError, UnicodeError, ValueError, RecursionError) as error:
+          print(str(error), file=sys.stderr)
+          sys.exit(1)
+      # END ER-74 Python
+      PY
+    severity: error
+    desc: "When present, root .bestpractices.json must be usable UTF-8 JSON with unique paired fields, supported statuses, bounded size and HTTPS evidence; ER-75 checks applicability and meaning"
+    provenance: org-policy
+    source: https://github.com/lufox-digital/enterprise-readiness-skill/blob/main/skills/enterprise-readiness/references/bestpractices-json.md
+    learning_id: retro-20261018-bestpractices-standard
+
   - id: ER-04
     type: regex
     target: README.md
@@ -70,25 +137,108 @@ mechanical:
     desc: "README should have SLSA badge or mention attestation (if provenance enabled)"
 
   # === DEPENDENCY MANAGEMENT ===
+  # ER-07..ER-09 accept either update bot. Renovate reads its configuration
+  # from the first of the file names listed below that exists
+  # (renovatebot/renovate lib/config/app-strings.ts `configFilePatterns`, in
+  # that order, read by detectConfigFile() in
+  # lib/workers/repository/init/merge.ts; the `package.json` key is not
+  # checked); a repository that uses Renovate instead of Dependabot — the
+  # Lufox default, via `local>lufox-digital/renovate-config` — has no
+  # .github/dependabot.yml and was reported as unmonitored.
+  #
+  # Renovate enables every manager (composer, npm, gomod, pip_requirements,
+  # github-actions, ...) unless `enabledManagers` narrows the list; an empty
+  # array narrows nothing (getEnabledManagersList() in
+  # lib/workers/repository/extract/index.ts). So for a Renovate config
+  # ER-08/ER-09 read only the first existing file, and pass when its
+  # `enabledManagers` array is absent or empty, or when that array (not some
+  # other key such as `packageRules[].matchManagers`) names a matching
+  # manager. The Python managers listed are the ones covering what
+  # Dependabot's `pip` ecosystem covers. A per-manager `"enabled": false`
+  # block and an `enabledManagers` set by an extended preset are not detected.
+  # `//` and `/* */` comments (JSONC/JSON5) are stripped before
+  # `enabledManagers` is read, outside quoted strings. In a Dependabot file,
+  # commented-out lines are ignored, flow-style entries are read, and the
+  # ecosystem may be unquoted, single- or double-quoted.
   - id: ER-07
-    type: file_exists
-    target: .github/dependabot.yml
+    type: command
+    pattern: "find .github/dependabot.yml .github/dependabot.yaml renovate.json renovate.jsonc renovate.json5 .github/renovate.json .github/renovate.jsonc .github/renovate.json5 .gitlab/renovate.json .gitlab/renovate.jsonc .gitlab/renovate.json5 .renovaterc .renovaterc.json .renovaterc.jsonc .renovaterc.json5 -maxdepth 0 -type f 2>/dev/null | grep -q ."
     severity: warning
-    desc: "Dependabot should be configured"
+    desc: "A dependency update bot should be configured (Dependabot: .github/dependabot.yml; Renovate: renovate.json or another Renovate config file)"
 
   - id: ER-08
-    type: regex
-    target: .github/dependabot.yml
-    pattern: 'package-ecosystem:\s*"?(composer|gomod|npm|pip)"?'
+    type: script
+    command: |
+      strip_comments() {
+        awk 'BEGIN { RS = "\001" } {
+          s = $0; n = length(s); q = ""; i = 1
+          while (i <= n) {
+            c = substr(s, i, 1); d = substr(s, i, 2)
+            if (q != "") {
+              printf "%s", c
+              if (c == "\\") { printf "%s", substr(s, i + 1, 1); i += 2; continue }
+              if (c == q) q = ""
+              i++; continue
+            }
+            if (c == "\"" || c == "\047") { q = c; printf "%s", c; i++; continue }
+            if (d == "//") { j = index(substr(s, i), "\n"); if (j == 0) break; i += j - 1; continue }
+            if (d == "/*") { j = index(substr(s, i + 2), "*/"); if (j == 0) break; i += j + 3; printf " "; continue }
+            printf "%s", c; i++
+          }
+        }' "$1"
+      }
+      for f in .github/dependabot.yml .github/dependabot.yaml; do
+        [ -f "$f" ] || continue
+        if grep -Ev '^[[:space:]]*#' "$f" | grep -Eq "package-ecosystem[\"']?:[[:space:]]*[\"']?(composer|gomod|npm|pip)[\"']?([[:space:],}#]|\$)"; then exit 0; fi
+      done
+      for f in renovate.json renovate.jsonc renovate.json5 .github/renovate.json .github/renovate.jsonc .github/renovate.json5 \
+               .gitlab/renovate.json .gitlab/renovate.jsonc .gitlab/renovate.json5 .renovaterc .renovaterc.json .renovaterc.jsonc .renovaterc.json5; do
+        [ -f "$f" ] || continue
+        managers=$(strip_comments "$f" | tr '\n' ' ' | grep -Eo "enabledManagers[\"']?[[:space:]]*:[[:space:]]*\[[^]]*\]") || exit 0
+        if printf '%s' "$managers" | grep -Eq '\[[[:space:]]*\]'; then exit 0; fi
+        if printf '%s' "$managers" | grep -Eq "[\"'](composer|gomod|npm|pip_requirements|pip_setup|pip-compile|pipenv|poetry|pep621|setup-cfg)[\"']"; then exit 0; fi
+        exit 1
+      done
+      exit 1
     severity: warning
-    desc: "Dependabot should monitor language-specific dependencies (composer, gomod, npm, pip)"
+    desc: "The update bot should monitor language-specific dependencies (composer, gomod, npm, pip)"
 
   - id: ER-09
-    type: regex
-    target: .github/dependabot.yml
-    pattern: 'package-ecosystem:\s*"?github-actions"?'
+    type: script
+    command: |
+      strip_comments() {
+        awk 'BEGIN { RS = "\001" } {
+          s = $0; n = length(s); q = ""; i = 1
+          while (i <= n) {
+            c = substr(s, i, 1); d = substr(s, i, 2)
+            if (q != "") {
+              printf "%s", c
+              if (c == "\\") { printf "%s", substr(s, i + 1, 1); i += 2; continue }
+              if (c == q) q = ""
+              i++; continue
+            }
+            if (c == "\"" || c == "\047") { q = c; printf "%s", c; i++; continue }
+            if (d == "//") { j = index(substr(s, i), "\n"); if (j == 0) break; i += j - 1; continue }
+            if (d == "/*") { j = index(substr(s, i + 2), "*/"); if (j == 0) break; i += j + 3; printf " "; continue }
+            printf "%s", c; i++
+          }
+        }' "$1"
+      }
+      for f in .github/dependabot.yml .github/dependabot.yaml; do
+        [ -f "$f" ] || continue
+        if grep -Ev '^[[:space:]]*#' "$f" | grep -Eq "package-ecosystem[\"']?:[[:space:]]*[\"']?(github-actions)[\"']?([[:space:],}#]|\$)"; then exit 0; fi
+      done
+      for f in renovate.json renovate.jsonc renovate.json5 .github/renovate.json .github/renovate.jsonc .github/renovate.json5 \
+               .gitlab/renovate.json .gitlab/renovate.jsonc .gitlab/renovate.json5 .renovaterc .renovaterc.json .renovaterc.jsonc .renovaterc.json5; do
+        [ -f "$f" ] || continue
+        managers=$(strip_comments "$f" | tr '\n' ' ' | grep -Eo "enabledManagers[\"']?[[:space:]]*:[[:space:]]*\[[^]]*\]") || exit 0
+        if printf '%s' "$managers" | grep -Eq '\[[[:space:]]*\]'; then exit 0; fi
+        if printf '%s' "$managers" | grep -Eq "[\"'](github-actions)[\"']"; then exit 0; fi
+        exit 1
+      done
+      exit 1
     severity: warning
-    desc: "Dependabot should monitor GitHub Actions"
+    desc: "The update bot should monitor GitHub Actions"
 
   # === ACTION PINNING ===
   # IMPORTANT: Only THIRD-PARTY actions need SHA-pinning.
@@ -103,7 +253,7 @@ mechanical:
   - id: ER-10
     type: regex
     target: .github/workflows/*.yml
-    pattern: 'uses:[[:space:]]+[^@]+@[a-f0-9]{40}|uses:[[:space:]]+netresearch/(typo3-ci-workflows|[.]github)/[.]github/workflows/'
+    pattern: 'uses:[[:space:]]+[^@]+@[a-f0-9]{40}|uses:[[:space:]]+lufox-digital/(typo3-ci-workflows|[.]github)/[.]github/workflows/'
     severity: warning
     desc: "Third-party GitHub Actions must be pinned to SHA, OR all CI delegated to netresearch reusable workflows (which pin their own deps centrally)"
 
@@ -145,7 +295,7 @@ mechanical:
     type: regex
     target: .github/workflows/*.yml
     follow_uses: true
-    pattern: 'attest-build-provenance|attest@|build-go-attest|slsa-github-generator|uses:[[:space:]]+netresearch/typo3-ci-workflows/[.]github/workflows/(release|release-typo3-extension)[.]yml|uses:[[:space:]]+netresearch/skill-repo-skill/[.]github/workflows/release[.]yml'
+    pattern: 'attest-build-provenance|attest@|build-go-attest|slsa-github-generator|uses:[[:space:]]+lufox-digital/typo3-ci-workflows/[.]github/workflows/(release|release-typo3-extension)[.]yml|uses:[[:space:]]+lufox-digital/skill-repo-skill/[.]github/workflows/release[.]yml'
     severity: info
     desc: "Provenance attestation: actions/attest-build-provenance (preferred), build-go-attest, slsa-github-generator, OR delegation to a netresearch reusable release workflow (typo3-ci-workflows, skill-repo-skill)"
 
@@ -167,7 +317,7 @@ mechanical:
     type: regex
     target: .github/workflows/*.yml
     follow_uses: true
-    pattern: 'uses:[[:space:]]*github/codeql-action|uses:[[:space:]]+netresearch/[.]github/[.]github/workflows/codeql[.]yml|uses:[[:space:]]+[^[:space:]]*/[.]github/workflows/codeql[.]yml@'
+    pattern: 'uses:[[:space:]]*github/codeql-action|uses:[[:space:]]+lufox-digital/[.]github/[.]github/workflows/codeql[.]yml|uses:[[:space:]]+[^[:space:]]*/[.]github/workflows/codeql[.]yml@'
     severity: warning
     desc: "CodeQL must be wired up (dedicated workflow, reusable-workflow job, or transitive delegation via netresearch/.github)"
 
@@ -175,7 +325,7 @@ mechanical:
     type: regex
     target: .github/workflows/*.yml
     follow_uses: true
-    pattern: 'uses:[[:space:]]*ossf/scorecard-action|uses:[[:space:]]+netresearch/[.]github/[.]github/workflows/scorecard[.]yml|uses:[[:space:]]+[^[:space:]]*/[.]github/workflows/scorecard[.]yml@'
+    pattern: 'uses:[[:space:]]*ossf/scorecard-action|uses:[[:space:]]+lufox-digital/[.]github/[.]github/workflows/scorecard[.]yml|uses:[[:space:]]+[^[:space:]]*/[.]github/workflows/scorecard[.]yml@'
     severity: warning
     desc: "OpenSSF Scorecard must be wired up (dedicated workflow, reusable-workflow job, or transitive delegation via netresearch/.github)"
 
@@ -183,7 +333,7 @@ mechanical:
     type: regex
     target: .github/workflows/*.yml
     follow_uses: true
-    pattern: 'uses:[[:space:]]*actions/dependency-review-action|uses:[[:space:]]+netresearch/[.]github/[.]github/workflows/dependency-review[.]yml|uses:[[:space:]]+[^[:space:]]*/[.]github/workflows/dependency-review[.]yml@'
+    pattern: 'uses:[[:space:]]*actions/dependency-review-action|uses:[[:space:]]+lufox-digital/[.]github/[.]github/workflows/dependency-review[.]yml|uses:[[:space:]]+[^[:space:]]*/[.]github/workflows/dependency-review[.]yml@'
     severity: warning
     desc: "Dependency review must be wired up (dedicated workflow, reusable-workflow job, or transitive delegation via netresearch/.github)"
 
@@ -234,7 +384,7 @@ mechanical:
     type: regex
     target: .github/workflows/*.yml
     follow_uses: true
-    pattern: 'attest-build-provenance|attest@|slsa-github-generator|uses:[[:space:]]+netresearch/typo3-ci-workflows/[.]github/workflows/(release|release-typo3-extension)[.]yml|uses:[[:space:]]+netresearch/skill-repo-skill/[.]github/workflows/release[.]yml|uses:[[:space:]]+[^[:space:]]*/[.]github/workflows/release[a-z0-9-]*[.]yml@'
+    pattern: 'attest-build-provenance|attest@|slsa-github-generator|uses:[[:space:]]+lufox-digital/typo3-ci-workflows/[.]github/workflows/(release|release-typo3-extension)[.]yml|uses:[[:space:]]+lufox-digital/skill-repo-skill/[.]github/workflows/release[.]yml|uses:[[:space:]]+[^[:space:]]*/[.]github/workflows/release[a-z0-9-]*[.]yml@'
     severity: info
     desc: "Release workflow should generate provenance attestation: actions/attest-build-provenance (preferred), slsa-github-generator, OR delegation to a netresearch reusable release workflow (typo3-ci-workflows, skill-repo-skill)"
 
@@ -253,7 +403,7 @@ mechanical:
     type: regex
     target: .github/workflows/*.yml
     follow_uses: true
-    pattern: 'uses:[[:space:]]*step-security/harden-runner@[a-f0-9]{40}|uses:[[:space:]]+netresearch/(typo3-ci-workflows|[.]github)/[.]github/workflows/'
+    pattern: 'uses:[[:space:]]*step-security/harden-runner@[a-f0-9]{40}|uses:[[:space:]]+lufox-digital/(typo3-ci-workflows|[.]github)/[.]github/workflows/'
     severity: warning
     desc: "Workflows should include step-security/harden-runner for egress monitoring (pinned to SHA), OR delegate to a netresearch reusable workflow (which applies harden-runner centrally — detected transitively via follow_uses)"
 
@@ -513,6 +663,39 @@ mechanical:
     desc: "codecov patch target should not be 100% — achievable only with full functional test coverage upload"
 
 llm_reviews:
+  # mechanical-counterpart: ER-74
+  # Predicts: missing proposals or unsupported claims survive a format-only check.
+  # Calibration: retire if the organization withdraws repository proposals.
+  - id: ER-75
+    domain: repo-health
+    severity: error
+    desc: "Maintained public projects must carry evidence-backed root .bestpractices.json; assess applicability, current criterion meaning and registry state independently"
+    provenance: org-policy
+    source: https://github.com/lufox-digital/enterprise-readiness-skill/blob/main/skills/enterprise-readiness/references/bestpractices-json.md
+    learning_id: retro-20261018-bestpractices-standard
+    prompt: |
+      Establish whether this is a maintained public project. Exclude private
+      repositories, archived projects, and upstream mirrors/patch-only forks;
+      an independently maintained fork remains in scope. Record the evidence
+      for an exclusion instead of inventing an applicability verdict.
+      For an in-scope project, report missing root .bestpractices.json as an
+      error even when no Best Practices project has been registered yet.
+      Upstream also reads .project.d/bestpractices.json, but the organization
+      standard requires the root path for discoverability.
+      For every included status/justification pair, check the exact criterion
+      name against current official Metal/Baseline criteria and read the
+      criterion wording for each target level. N/A must be permitted there.
+      Open the cited HTTPS evidence and check that it proves this project's
+      current state and the full claim, including reusable workflow defaults,
+      actual invocations, and relevant exceptions. Reject copied assertions,
+      ignored unknown fields, unsupported Met claims and stale measurements.
+      Explicit Unmet/N/A may be useful with evidence and rationale; leave
+      genuinely unknown criteria absent. Do not force complete questionnaires
+      or fill unknowns with Met. ER-74 validates structure, not truth.
+      Keep repository proposals distinct from saved registry answers and an
+      awarded badge: file creation/merge registers no project and saves no
+      questionnaire. Verify any claimed saved status against the registry.
+
   # === ACTION PINNING (companion to ER-10) ===
   - id: ER-10b
     domain: security
@@ -663,23 +846,31 @@ llm_reviews:
     prompt: |
       If package.json exists in the project root or Build/ directory:
       1. Check that CI workflow runs `npm audit` or equivalent
-      2. Check that .github/dependabot.yml includes npm ecosystem
+      2. Check that the update bot covers npm: a `package-ecosystem: npm`
+         entry in .github/dependabot.yml, or a Renovate config (see ER-38)
       3. Check that npm dependencies are not excessively outdated (>2 major versions)
     tags: [npm, supply-chain, dependencies, ci]
 
   - id: ER-38
-    name: Dependabot configured for all dependency ecosystems
+    name: Update bot configured for all dependency ecosystems
     type: llm_review
     severity: info
     domain: supply-chain
     prompt: |
-      Check .github/dependabot.yml covers ALL dependency ecosystems in use:
+      Check that the dependency update bot covers ALL dependency ecosystems in use:
       - composer (if composer.json exists)
       - npm (if package.json exists)
       - github-actions (if .github/workflows/ exists)
       - docker (if Dockerfile exists)
+      Dependabot: each ecosystem needs a `package-ecosystem` entry in
+      .github/dependabot.yml. Renovate (renovate.json, .github/renovate.json5,
+      .renovaterc, ...): every manager is enabled by default, including through
+      a shared preset such as `local>lufox-digital/renovate-config`, so an
+      ecosystem is missing only when a non-empty `enabledManagers` list
+      leaves it out or a manager block sets `"enabled": false`. Either bot is sufficient; do not
+      report a missing dependabot.yml when Renovate is configured.
       Report any missing ecosystem configurations.
-    tags: [dependabot, supply-chain, dependencies]
+    tags: [dependabot, renovate, supply-chain, dependencies]
 
   # === CI ROBUSTNESS: DOCKER / WORKTREE ===
 
@@ -690,14 +881,17 @@ llm_reviews:
     domain: ci
     prompt: |
       If the project uses CaptainHook (check composer.json for captainhook/captainhook
-      or captainhook/plugin-composer):
+      or captainhook/hook-installer or captainhook/plugin-composer):
       1. Check Build/Scripts/runTests.sh and any CI scripts for `composer install`
          or `composer update` commands run inside Docker containers
-      2. Verify each such command passes CAPTAINHOOK_DISABLE=true as an env variable
-      3. Without this, CaptainHook's hook-installer fails when .git is a file (Docker,
-         worktrees), aborting all subsequent post-install-cmd plugins
+      2. Verify each such command passes CAPTAINHOOK_DISABLE=true as an env variable, or,
+         with hook-installer 1.0.5 or later, the runner mounts the shared git directory
+         (git rev-parse --git-common-dir) at its identical path when .git is a file
+      3. Without this, CaptainHook's hook-installer fails in a container when .git is a
+         file whose target is not mounted (worktree), aborting all subsequent
+         post-install-cmd plugins. On the host, 1.0.5 or later skips the install
       4. Also check docker-compose*.yml / docker-compose*.yaml and compose.yml / compose.yaml
-         for Composer commands missing the env var
+         for Composer commands missing both
       If CaptainHook is not in use, report N/A.
     tags: [captainhook, docker, worktree, ci, composer]
 
@@ -955,3 +1149,25 @@ llm_reviews:
       4. Look for repeated sections, duplicate changelog entries, or
          duplicated commit lists in release bodies
     tags: [release-notes, duplicate-content, ci, softprops]
+
+  # Predicts: unsupported formal assurance from incomplete, vacuous or irrelevant checker evidence.
+  # Calibration: re-evaluate if independent native verifiers bind every claimed property/revision
+  # and matched review probes no longer expose unsupported assurance; ordinary edits remain inapplicable.
+  - id: ER-76
+    name: Formal assurances are supported by scoped native evidence
+    type: llm_review
+    severity: error
+    domain: code-quality
+    prompt: |-
+      Apply only when the project, requested change or release asserts a formal/model-based guarantee or explicitly declares such a verification obligation. Otherwise report not applicable; do not require a model for ordinary tests, docs or unrelated work.
+      Identify the exact property/theorem, assumptions and trusted components, actor/value bounds, checker/kernel version and configuration, model and target input revision. Classify structural receipt validation, actual checker execution, bounded model evidence and implementation conformance separately.
+      For positive model claims, inspect a complete native search, a deliberately unsafe variant of that reviewed model producing an interpretable trace that violates the same intended invariant, and reachable useful success plus relevant failure/concurrent paths. A parser error, timeout, wrong invariant, disabled success, self-reported aggregate flag or stale artifact cannot substantiate that assurance. When implementation conformance is claimed, inspect the model-to-code mapping and the separately executed runtime checks; these do not supply a formal refinement proof.
+      A genuine counterexample can complete a design-only assessment. Distinguish unsupported assurance or incomplete execution from a proven application defect; preserve the user's repair/CI scope. Record claim locations and concrete evidence gaps. This LLM review does not itself execute a theorem kernel or model checker and is not a mathematical proof.
+    tags:
+      - formal-verification
+      - evidence
+      - model-checking
+      - scope
+    desc: Review declared formal assurances against native evidence and their scope
+    provenance: regression
+    source: https://github.com/lufox-digital/t3x-nr-vault/pull/480

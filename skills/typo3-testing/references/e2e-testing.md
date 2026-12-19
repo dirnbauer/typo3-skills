@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # E2E Testing with Playwright
 
 TYPO3 Core uses **Playwright** exclusively for end-to-end and accessibility testing. This is the modern standard for browser-based testing in TYPO3 extensions.
@@ -273,9 +276,11 @@ test.describe('My Extension Backend Module', () => {
     const contentFrame = backend.contentFrame;
     await contentFrame.getByLabel('Title').fill('Test Title');
     await contentFrame.getByLabel('Description').fill('Test Description');
-    await contentFrame.getByRole('button', { name: 'Save' }).click();
 
-    await backend.waitForModuleResponse(/module\/web\/myextension/);
+    // Register the wait before the click, so a fast response is not missed
+    const saved = backend.waitForModuleResponse(/module\/web\/myextension/);
+    await contentFrame.getByRole('button', { name: 'Save' }).click();
+    await saved;
     await expect(contentFrame.locator('.alert-success')).toBeVisible();
   });
 });
@@ -543,6 +548,133 @@ await expect(frame.locator('#my-panel')).toBeVisible();
 Before concluding "the module doesn't render," dump `page.frames()` — you'll see
 the shell plus the `?token=` module frame. Assert inside the latter.
 
+**A translated page's `slug` has no language prefix**
+
+The `slug` stored on a translated page record does not contain the site
+language's `base` path: a translation served at `/de/kontakt` stores
+`/kontakt`. `SlugHelper` builds slugs without the language base. `SiteMatcher`
+matches the language base and hands only the rest of the path to
+`PageRouter`, which looks it up among the pages of that one language; when
+generating, `PageRouter` puts `SiteLanguage::getBase()` back in front
+(cms-core 13.4.37 and 14.3.10). A `page.goto()` on the stored slug alone
+therefore does not reach the translation. Build the URL from that language's
+resolved base (`SiteLanguage::getBase()`): in `config/sites/*/config.yaml` a
+language `base` without a host is appended to the site `base`, a matching
+`baseVariants` entry replaces either, and a language base may also be a full
+URL on another host. In a functional test or a PHP probe, let TYPO3 generate
+it:
+
+```php
+// $pageUid: the default-language page, i.e. the translation's l10n_parent
+$uri = $site->getRouter()->generateUri($pageUid, ['_language' => $languageId]);
+```
+
+**A save is finished when its response is in, not when the page is idle**
+
+`page.waitForLoadState('networkidle')` resolves at once on a page that has
+already been idle, so after a click on Save it often returns before the form
+POST is even sent. A `page.goto()` or `page.reload()` right after it aborts the
+POST (`net::ERR_ABORTED`), and the record is stored only if the server received
+the request first; a read right after it sees the form as it was before the
+save. A fixed `waitForTimeout()` only makes that rarer. In
+netresearch/t3x-rte_ckeditor_image#929 the reload then showed the old image
+width about once in 45 suite runs. FormEngine posts to `/typo3/record/edit`
+(the route in 12.4, 13.4 and 14.3) and answers with a redirect, so wait for
+that response, and start waiting before the click so a fast answer cannot be
+missed:
+
+```typescript
+// Wrong - may return before the POST is sent; the goto can abort it
+await frame.locator('button[name="_savedok"]').click();
+await page.waitForLoadState('networkidle');
+await page.goto(editUrl);
+
+// Right - register the wait first, then click, then await it
+const saved = page.waitForResponse(
+  (r) => r.request().method() === 'POST' && r.url().includes('/typo3/record/edit'),
+);
+await frame.locator('button[name="_savedok"]').click();
+expect((await saved).status()).toBeLessThan(400);
+```
+
+The same order applies to every `waitForResponse()`: a wait started after the
+action can miss a response that already arrived and then times out.
+
+**The maintenance modules ask for the password again, in the top document**
+
+In TYPO3 12.4, 13.4 and 14.3 the four maintenance modules (Maintenance,
+Settings, Upgrade, Environment) open a sudo-mode dialog before they render.
+In 12 and 13 they sit under *Admin Tools* (`tools_toolsmaintenance`,
+`tools_toolssettings`, `tools_toolsupgrade`, `tools_toolsenvironment`); in 14
+under *System* (`system_maintenance`, `system_settings`, `system_upgrade`,
+`system_environment`, with the old identifiers as aliases), per
+`typo3/sysext/install/Configuration/Backend/Modules.php`. They require a system
+maintainer; in Development context, or when no system maintainers are
+configured, every admin counts as one. The dialog is a modal in
+the **top** document, not inside `#typo3-contentIframe`, so a test that waits
+for the module frame times out behind it. In
+`Build/Sources/TypeScript/backend/security/element/sudo-mode.ts` (same
+selectors in v12.4.45, v13.4.35 and v14.3.7) the modal carries the class
+`modal-sudo-mode-verification`, the form `#verify-sudo-mode` with the field
+`#password`, and a button named `verify`; the modal has no shadow root.
+
+The dialog appears asynchronously, so wait for either the dialog or an element
+the module renders before deciding, and fill it from the same variable as the
+login. `locator.or()` cannot combine a top-document locator with one inside a
+frame ("Frame locators are not allowed inside composite locators"), so race the
+two waits:
+
+While the dialog is open, the module frame shows a sudo-mode placeholder page
+(template `SudoMode/Module` in EXT:backend, no `h1`). Pick a marker that only the real module
+renders; a marker the placeholder also shows wins the race and leaves the
+dialog open.
+
+```typescript
+// moduleMarker: an element the test expects in the module, e.g.
+// page.frameLocator('#typo3-contentIframe').getByRole('heading', { name: 'Maintenance' })
+async function passSudoMode(page: Page, moduleMarker: Locator): Promise<void> {
+  const sudo = page.locator('.modal-sudo-mode-verification');
+  const first = await Promise.race([
+    sudo.waitFor().then(() => 'sudo'),
+    moduleMarker.waitFor().then(() => 'module'),
+  ]);
+  if (first === 'sudo') {
+    await sudo.locator('#password').fill(process.env.PLAYWRIGHT_ADMIN_PASSWORD ?? '');
+    await sudo.locator('button[name="verify"]').click();
+    await expect(sudo).toBeHidden();
+    await moduleMarker.waitFor();
+  }
+}
+```
+
+**Saving a backend user or group field asks for the password too**
+
+Since 12.4.31 and 13.4.12, and in every 14 release, the same dialog opens when a
+save changes a protected field of `be_users` or `be_groups` that has no active
+grant: each field with `authenticationContext` in its TCA, for example
+`password`, `email`, `admin` or `usergroup`. The check is a DataHandler hook
+(`typo3/sysext/backend/Classes/Hooks/DataHandlerAuthenticationContext.php`), so
+it applies to every backend user, also to one who changes the own password in
+*User Settings* (seen on 14.3.14). The record is not written until the dialog is
+confirmed. Enter the password that is valid before the change. A confirmation
+grants the field for a limited time, so a second change of `email` in that time
+saves without the dialog; let the spec handle both cases instead of always
+waiting for the dialog. The grant for `password` is valid for one save (`once`),
+so the next password change asks again. Keep `button[name="verify"]` as the
+selector: the button label follows the backend language of the user. Assert the
+result, for example a login with the new password; a click on *Save* alone
+proves nothing.
+
+**A full-page screenshot stops at the module frame**
+
+`page.screenshot({ fullPage: true })` measures the outer shell, whose height is
+the viewport; module content below it is not captured. Raise the viewport height
+instead, to at least the module document's height
+(`page.frameLocator('#typo3-contentIframe').locator('html').evaluate((el) => el.scrollHeight)`
+plus the header above the frame). The screenshot rules and the
+recipe live in the `typo3-docs` skill (`references/screenshots.md`); checking a
+change by hand on a running instance is `live-instance-verification.md`.
+
 **Fields in a non-active settings tab are attached, not visible**
 
 In tabbed backend forms (e.g. the User Settings / Setup module), every tab pane
@@ -760,6 +892,45 @@ it can be driven deterministically — a unit test over the limiter service — 
 keep the e2e assertion to what only this level sees, that the endpoint holds its
 contract under a burst instead of answering 500.
 
+## Session Backends: Run Login Specs on Redis Too
+
+Core's session backends do not answer a write to a missing record alike.
+`RedisSessionBackend::update()` throws `SessionNotUpdatedException` when the
+record does not exist; the database backend accepts the call. Code that writes
+session data before Core has created the session (an authentication service, a
+PSR-14 listener or a middleware during login) therefore passes every spec on the
+database and answers HTTP 500 on an instance with Redis sessions.
+netresearch/t3x-nr-passkeys-be shipped that in v1.0.3.
+
+An extension that touches the session during login, logout or MFA runs its E2E
+suite against both backends:
+
+- Use a PHP image with the `redis` extension. Without it the backend throws a
+  `RuntimeException` on every request and every spec fails for another reason.
+- Start Redis or Valkey in the run's own network and check that it answers
+  before the suite starts; stop the run if it does not.
+- Point the instance at it in `config/system/additional.php` (`BE` for backend
+  login; set `FE` the same way for frontend login):
+
+  ```php
+  $GLOBALS['TYPO3_CONF_VARS']['SYS']['session']['BE'] = [
+      'backend' => \TYPO3\CMS\Core\Session\Backend\RedisSessionBackend::class,
+      'options' => ['hostname' => 'valkey-e2e', 'port' => 6379, 'database' => 0],
+  ];
+  ```
+
+- With the shared `e2e.yml` of netresearch/typo3-ci-workflows in `setup-script`
+  mode, set `setup-variants: '["", "redis"]'` and read `E2E_VARIANT` in
+  `Build/Scripts/runTests.conf`. Without `setup-script` nothing reads that file,
+  and the `redis` job runs on the database and is green. Refuse an unknown
+  variant in the setup script. Complete example in netresearch/t3x-nr-passkeys-be:
+  [`.github/workflows/e2e.yml`](https://github.com/lufox-digital/t3x-nr-passkeys-be/blob/main/.github/workflows/e2e.yml),
+  [`Build/Scripts/ci-e2e.sh`](https://github.com/lufox-digital/t3x-nr-passkeys-be/blob/main/Build/Scripts/ci-e2e.sh) and
+  `e2e_start_session_store()` in [`Build/Scripts/runTests.conf`](https://github.com/lufox-digital/t3x-nr-passkeys-be/blob/main/Build/Scripts/runTests.conf).
+- Prove the variant: put the early write back and see the login spec fail on
+  Redis with `SessionNotUpdatedException` and pass on the database (netresearch/t3x-nr-passkeys-be#210: 2 of 2 on
+  each side).
+
 ## E2E Testing for AJAX Endpoints
 
 Backend modules often use AJAX routes for dynamic functionality. Test these endpoints thoroughly:
@@ -796,13 +967,15 @@ test.describe('AJAX Endpoint Testing', () => {
   test('handles validation errors from AJAX', async ({ page, backend }) => {
     await backend.gotoModule('web_myextension_wizard');
 
+    // Wait for the error response, registered before the submit
+    const responsePromise = page.waitForResponse(
+      (r) => r.url().includes('/ajax/myext/wizard/validate')
+    );
+
     // Submit without required fields
     await backend.contentFrame.getByRole('button', { name: 'Next' }).click();
 
-    // Wait for error response
-    const response = await page.waitForResponse(
-      (r) => r.url().includes('/ajax/myext/wizard/validate')
-    );
+    const response = await responsePromise;
     const json = await response.json();
 
     expect(json.success).toBe(false);
@@ -890,14 +1063,15 @@ test('completes multi-step wizard', async ({ page, backend }) => {
   // Step 1: Provider
   await backend.contentFrame.getByLabel('Provider Name').fill('OpenAI Prod');
   await backend.contentFrame.getByLabel('API Key').fill('sk-test-key');
+
+  // Wait for test to complete (registered before the click)
+  const tested = page.waitForResponse((r) =>
+    r.url().includes('/ajax/myext/wizard/test-connection')
+  );
   await backend.contentFrame
     .getByRole('button', { name: 'Test Connection' })
     .click();
-
-  // Wait for test to complete
-  await page.waitForResponse((r) =>
-    r.url().includes('/ajax/myext/wizard/test-connection')
-  );
+  await tested;
   await backend.contentFrame.getByRole('button', { name: 'Next' }).click();
 
   // Step 2: Model (verify we advanced)
@@ -908,13 +1082,14 @@ test('completes multi-step wizard', async ({ page, backend }) => {
   // Step 3: Configuration
   await expect(backend.contentFrame.locator('h2')).toContainText('Step 3');
   await backend.contentFrame.getByLabel('Temperature').fill('0.7');
-  await backend.contentFrame.getByRole('button', { name: 'Finish' }).click();
 
-  // Verify completion
-  const saveResponse = await page.waitForResponse(
+  // Verify completion (wait registered before the click)
+  const saveResponsePromise = page.waitForResponse(
     (r) =>
       r.url().includes('/ajax/myext/wizard/save') && r.status() === 200
   );
+  await backend.contentFrame.getByRole('button', { name: 'Finish' }).click();
+  const saveResponse = await saveResponsePromise;
   const result = await saveResponse.json();
   expect(result.success).toBe(true);
 
@@ -937,13 +1112,14 @@ test('toggles record active state via AJAX', async ({ page, backend }) => {
     .locator('tr')
     .first()
     .getByRole('button', { name: 'Toggle' });
-  await toggleButton.click();
 
-  // Verify AJAX call succeeded
-  const response = await page.waitForResponse(
+  // Verify AJAX call succeeded (wait registered before the click)
+  const responsePromise = page.waitForResponse(
     (r) =>
       r.url().includes('/ajax/myext/toggle') && r.status() === 200
   );
+  await toggleButton.click();
+  const response = await responsePromise;
   const json = await response.json();
   expect(json.success).toBe(true);
 
@@ -1002,6 +1178,162 @@ test('handles AJAX timeout gracefully', async ({ page, backend }) => {
   await expect(page.locator('.alert-warning')).toContainText('timed out');
 });
 ```
+
+## Ad-hoc Browser Check Without Playwright (CDP Fallback)
+
+Use this when Playwright is not installed and cannot be added right now
+(npm blocked by a proxy, one-off verification on a developer machine) and a
+real browser run is still needed, for example a form whose submission depends
+on client-side JavaScript or server-side state. Which tool fits, what the
+report carries, and rule 4 (read only on shared or production instances;
+creating records needs the human's go first) are in
+`live-instance-verification.md`; the submit example below writes a record and
+sends a mail.
+
+**Why not curl:** a scripted POST to an EXT:form form has to reproduce
+`__state`, `__trustedProperties`, the session cookie (the honeypot field has a
+random name stored in the session) and every value the page's JavaScript fills
+in. A missing `__state` makes the form framework re-render page 1 with HTTP 200
+and no error; a tampered `__state` or `__trustedProperties` throws
+`BadRequestException` (1581862823 / 1581862822), which shows the generic error
+content in production. Reconstructing the request costs more than driving a
+browser when JavaScript fills values.
+
+**Why not `--dump-dom`:** `chrome --headless=new --dump-dom` prints the DOM
+after JavaScript ran, but it cannot interact with the page, and it does not
+exit if the load event never fires (a hung subresource or body).
+
+**What works:** Node.js >= 22 ships a global `WebSocket`, so the Chrome DevTools
+Protocol needs no dependency. A minimal runner navigates to a URL and evaluates
+one or more JavaScript expressions in order, waiting before each one. It picks
+a free debugging port, uses a throwaway profile, and exits non-zero when
+Chrome does not start, the DevTools connection fails or drops, navigation fails
+(a network error, or an HTTP error status with an empty body), or an expression
+throws. DDEV certificates come from mkcert and are trusted once
+`mkcert -install` has run, so `CDP_INSECURE=1` (which adds
+`--ignore-certificate-errors`) is only for a disposable local instance with an
+untrusted certificate. An HTTP error status that comes with a page (TYPO3's
+404 or 500 page) is a successful navigation: the runner prints what the
+expression returns and exits 0, so the read expression has to check the
+content. Expressions travel as command-line arguments, so a
+password filled in by an expression ends up in the shell history, the
+transcript and `ps`, which breaks rule 5 (no password in the context) of
+`live-instance-verification.md`:
+
+```js
+// cdp-eval.mjs — [CDP_INSECURE=1] CHROME=/path/to/chrome node cdp-eval.mjs <url> "<expression>" ["<expression>" ...]
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const [url, ...expressions] = process.argv.slice(2);
+if (!url || expressions.length === 0) {
+  console.error('usage: node cdp-eval.mjs <url> "<expression>" ["<expression>" ...]');
+  process.exit(2);
+}
+const bin = process.env.CHROME ?? 'google-chrome';
+const insecure = process.env.CDP_INSECURE === '1' ? ['--ignore-certificate-errors'] : [];
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'cdp-'));
+const chrome = spawn(bin, [
+  '--headless=new', '--disable-gpu', ...insecure,
+  '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank',
+], { stdio: 'ignore' });
+let spawnError;
+// created here, not in finally: an 'exit' that already fired would never resolve it
+const exited = new Promise((resolve) => {
+  chrome.once('exit', resolve);
+  chrome.once('error', (error) => { spawnError = error; resolve(); });
+});
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+try {
+  let port;
+  for (let attempt = 0; attempt < 30 && !port && !spawnError; attempt++) {
+    try { port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { await sleep(300); }
+  }
+  if (spawnError) throw new Error(`Cannot start Chrome (${bin}): ${spawnError.message}`);
+  if (!port) throw new Error(`Chrome (${bin}) did not open a DevTools port`);
+  const version = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json();
+  const ws = new WebSocket(version.webSocketDebuggerUrl);
+  let id = 0;
+  const pending = {}; // command id -> reply handler
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('DevTools socket did not open within 10 s')), 10_000);
+    ws.onopen = () => { clearTimeout(timer); resolve(); };
+    ws.onerror = () => { clearTimeout(timer); reject(new Error('DevTools socket failed')); };
+    ws.onclose = () => { // also after open: fail every command still waiting for a reply
+      clearTimeout(timer);
+      reject(new Error('DevTools socket closed'));
+      for (const i in pending) pending[i]({ error: { message: 'DevTools socket closed' } });
+    };
+  });
+  ws.onmessage = (event) => { const m = JSON.parse(event.data); if (m.id && pending[m.id]) { pending[m.id](m); delete pending[m.id]; } };
+  const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    if (ws.readyState !== WebSocket.OPEN) throw new Error(`${method}: DevTools socket closed`);
+    const i = ++id;
+    pending[i] = (m) => (m.error ? reject(new Error(`${method}: ${m.error.message}`)) : resolve(m.result));
+    ws.send(JSON.stringify({ id: i, method, params, sessionId }));
+  });
+
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+  await send('Page.enable', {}, sessionId);
+  const nav = await send('Page.navigate', { url }, sessionId);
+  if (nav.errorText) throw new Error(`Navigation to ${url} failed: ${nav.errorText}`);
+  for (const expression of expressions) {
+    await sleep(3000); // give the page's own JavaScript (or a form POST) time; poll the DOM instead if timing matters
+    const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId);
+    if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+    console.log(result.value);
+  }
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  chrome.kill('SIGKILL');
+  await exited; // Chrome still writes to the profile until it has exited
+  fs.rmSync(profile, { recursive: true, force: true });
+}
+```
+
+A standard EXT:form submits with a full page load, and that load destroys the
+JavaScript execution context. If the submit and the read happen in one
+expression, CDP fails with `Inspected target navigated or closed` after the POST
+was already sent. Pass a submit expression and a read expression as separate
+arguments; the runner waits before each:
+
+```js
+// expression 1: fill and submit; returns before the navigation starts
+(() => {
+  const form = document.querySelector('form');
+  // adapt the selector to the form's identifier
+  form.querySelector('[name$="[email]"]').value = `tester@${location.hostname}`; // resolves in DDEV, lands in Mailpit
+  const submit = [...form.querySelectorAll('button[type=submit]')].at(-1);
+  form.requestSubmit(submit);
+})()
+```
+
+```js
+// expression 2: runs on the result page
+document.body.innerText.slice(0, 300)
+```
+
+`requestSubmit()` fires the `submit` listeners and runs constraint validation
+like a click; passing the button matters for EXT:form because the navigation
+buttons carry `__currentPage`, which `requestSubmit()` without an argument does
+not send. On page 2 and later of a multi-step form the first `button[type=submit]`
+is the *previous* button, so pick the last one (or the specific button) instead.
+
+Then verify the server side, not the screen: the record the finisher wrote,
+the mail in the mail catcher (Mailpit in DDEV), the log entry. Two TYPO3
+specifics to keep in mind when choosing test data: `MAIL.validators` may
+contain `DNSCheckValidation`, which rejects reserved top-level names (`.test`,
+`.example`, `.invalid`, `.localhost`, `.local`, `.intranet`, `.internal`, ...)
+outright, and `example.com` / `example.org` fail because they publish a null MX
+record; an address on the DDEV hostname (`tester@<project>.ddev.site`)
+resolves via its A record (127.0.0.1, needs public DNS) and is caught by
+Mailpit. EXT:form honeypot fields must stay empty.
 
 ## PHP-Based E2E Testing (Alternative)
 

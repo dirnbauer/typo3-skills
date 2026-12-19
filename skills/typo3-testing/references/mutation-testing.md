@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Mutation Testing for TYPO3 Extensions
 
 ## Overview
@@ -41,7 +44,10 @@ a pass/fail signal is only worth as much as the environment it came from:
 # 1. Baseline: the guard passes
 Build/Scripts/runTests.sh -s unit -- --filter=theGuardingTest
 
-# 2. Reintroduce the bug (exact string replace, not a regex sed)
+# 2. Keep a byte copy outside the checkout, then reintroduce the bug
+#    (exact string replace, not a regex sed)
+backup="$(mktemp -d)/Thing.php.orig"
+cp Classes/Service/Thing.php "$backup"
 python3 - <<'PY'
 p = 'Classes/Service/Thing.php'
 s = open(p).read()
@@ -54,9 +60,9 @@ grep -n 'save(\$path' Classes/Service/Thing.php   # confirm the edit applied
 # 3. The guard MUST fail now
 Build/Scripts/runTests.sh -s unit -- --filter=theGuardingTest
 
-# 4. Restore and confirm green again
-git checkout -- Classes/Service/Thing.php
-git diff --quiet -- Classes/ && Build/Scripts/runTests.sh -s unit -- --filter=theGuardingTest
+# 4. Restore from the copy and confirm green again
+cp "$backup" Classes/Service/Thing.php
+cmp "$backup" Classes/Service/Thing.php && Build/Scripts/runTests.sh -s unit -- --filter=theGuardingTest
 ```
 
 Where the project has no `runTests.sh` — or you are already inside the container — the direct
@@ -64,12 +70,21 @@ equivalent is `vendor/bin/phpunit -c Build/phpunit/UnitTests.xml --filter=theGua
 the single-class case that [`test-runners.md`](test-runners.md) reserves plain `phpunit --filter`
 for; do not generalise it to running whole suites outside the entry point.
 
-Four traps make this check lie:
+Restore from the copy, not with `git checkout --`: that puts back the last *committed*
+state, so when the fix is still uncommitted it discards the fix, and the next run tests the
+buggy code again.
 
+Five traps make this check lie:
+
+- **Revert only the code under test.** `git stash` without a pathspec also stashes the new
+  test, so the old tests run against the old code and pass: the red step reports green and
+  proves nothing about the new cases. Mutate or restore the single production file, and check
+  that the number of failing tests matches the number of new cases you expect to fail; a
+  different count means the run measured a different pair of files.
 - **Verify the mutation applied.** A `sed` pattern that silently matches nothing leaves the
   file untouched, and the suite then "fails" for some unrelated reason — or passes, and you
   conclude the guard is worthless. Assert the occurrence count when replacing, and `grep`
-  the file afterwards. Restore from a byte copy and confirm with `git diff --quiet`.
+  the file afterwards. Restore from a byte copy and confirm with `cmp` against that copy.
 - **Read the failure, not just the exit code.** In an environment with pre-existing failures
   (a missing `gd`/`imagick` extension makes unrelated tests error), a non-zero exit proves
   nothing on its own. Scope the run with `--filter`, or compare the failing-test set against
@@ -151,14 +166,68 @@ PHP mutation testing framework with PHPUnit integration.
 
 **Installation:**
 ```bash
-composer require --dev infection/infection:^0.27
+# The extension supports PHP 8.3 and later
+composer require --dev "infection/infection:^0.35"
+
+# The extension still supports PHP 8.2
+composer require --dev "infection/infection:^0.32 || ^0.35"
 ```
+
+0.32.0 is the floor. Before it Infection accepts only `webmozart/assert ^1`, and in a TYPO3
+project that can downgrade a runtime dependency: TYPO3 reaches `webmozart/assert` through
+`phpdocumentor/reflection-docblock`, which accepts `^1.9.1 || ^2`, so Composer resolves 1.x to
+satisfy the older Infection. 0.32.0 and later accept `^1.11 || ^2.0`. From 0.33.0 on Infection
+requires PHP 8.3, so `^0.35` alone cannot be installed on PHP 8.2; with the second constraint
+Composer resolves 0.32.x on PHP 8.2 and 0.35.x on 8.3 and later. Every option this reference
+uses exists in both lines. Through `netresearch/typo3-ci-workflows` the constraint is wider
+(`>=0.29 <1.0`), so run `composer show infection/infection` -- the resolved version decides
+which options exist (`--only-covered` before 0.31, `--with-uncovered` from 0.31 on).
 
 **Key features:**
 - Mutates PHP code with various operators
 - Integrates with PHPUnit and Pest
 - Generates HTML and JSON reports
 - Supports incremental analysis
+
+### Stryker (TypeScript and JavaScript)
+
+Mutation testing for frontend plugins tested with Vitest
+(`javascript-testing.md`). Paths are relative to the extension root; run
+`npx stryker run Build/stryker.config.mjs` from there. The Vitest config must
+resolve its `root` from its own location (see `javascript-testing.md`), or
+Stryker reports "No tests were executed".
+
+```js
+// Build/stryker.config.mjs
+/** @type {import('@stryker-mutator/api/core').PartialStrykerOptions} */
+export default {
+    testRunner: 'vitest',
+    // pnpm's isolated node_modules hides the runner from Stryker's plugin
+    // discovery ("Cannot find TestRunner plugin 'vitest'"); name it here.
+    plugins: ['@stryker-mutator/vitest-runner'],
+    vitest: { configFile: 'Build/vitest.config.ts' },
+    ignorePatterns: ['.Build', 'vendor', 'public', '.stryker-tmp'],
+    mutate: [
+        'Resources/Private/TypeScript/Plugins/**/*.ts',
+        '!Resources/Private/TypeScript/Plugins/**/*.d.ts',
+    ],
+    reporters: ['html', 'clear-text', 'progress'],
+    thresholds: { high: 80, low: 40, break: null },
+};
+```
+
+- **CI image needs `ps`.** Stryker manages its workers through `ps`;
+  `node:*-slim` images ship without `procps`, and the job aborts with
+  `spawn ps ENOENT`. Use the full `node` image.
+- **Tests that read the source with `readFileSync`** see the instrumented code
+  in Stryker's sandbox, so their string assertions fail. Exclude those source
+  files from `mutate` and say why next to the exclude.
+- **Code no test reaches** yields `NoCoverage` mutants, a per-mutant state
+  that depends on coverage, not on whether a file has its own test: a suite can
+  cover legacy code indirectly. Read the `NoCoverage` list in the report before
+  excluding a file, and exclude only files whose mutants are all `NoCoverage`.
+  Alternatively keep `break: null` until the score is stable, then set `break`
+  to a value the suite already reaches.
 
 ## Preflight: Tests Must Pass Before Mutating
 
@@ -168,9 +237,55 @@ Infection runs the configured PHPUnit suite **once, unmutated**, before applying
 2. **Functional tests included in the unit suite.** If `phpunit.xml` mixes unit and functional suites, Infection tries to boot a database it cannot reach during local mutation runs.
 3. **A test case that asserts nothing.** PHPUnit marks it *risky*, which most project configs tolerate -- but Infection does not run your `phpunit.xml`. It writes its own, under the configured `tmpDir` (`phpunitConfiguration.initial.infection.xml` -- with the `infection.json5` in `assets/` that is `.Build/infection/tmp/`), and that config is strict, so PHPUnit exits 1 and Infection aborts with `Project tests must be in a passing state before running Infection` while the same suite is green in CI. The usual source is a data provider whose expectation is an empty array over which the test loops: `'valid key' => ['ext1', []]` iterates zero times and asserts nothing. **Fix:** compare the whole result (`assertSame($expected, $actual)`) instead of searching it for expected entries -- that closes the real gap, since the "valid" cases were the ones testing nothing.
 
-**Rule of thumb:** before running `infection`, run the exact same command Infection will run (`testFrameworkOptions` from `infection.json5`) and confirm it is green. Fix flakes there, not in Infection's CI logs. Add `--fail-on-risky` to that rehearsal: without it the run passes locally and Infection still aborts, because its generated config is stricter than the project's.
+**Rule of thumb:** before running `infection`, run PHPUnit with the configuration Infection finds in `phpUnit.configDir` and with the extra arguments from `infection.json5`, for example `.Build/bin/phpunit -c Build/phpunit/phpunit.xml --fail-on-risky`, and confirm it is green. Fix flakes there, not in Infection's CI logs. Keep `--fail-on-risky` in that rehearsal: without it the run passes locally and Infection still aborts, because its generated config is stricter than the project's.
 
 **If your PHPUnit config points at a remote schema, Infection needs the network.** It validates the configuration it generates and keeps the `xsi:noNamespaceSchemaLocation` of the config it started from. With `https://schema.phpunit.de/<version>/phpunit.xsd` there, an offline machine dies in `XmlConfigurationManipulator` with `failed to load external entity` before the first mutant, and a green CI job says nothing about the local failure. The `UnitTests.xml` in `assets/` points at the vendored `../../vendor/phpunit/phpunit/phpunit.xsd` and is unaffected -- pointing the schema at the vendored copy is the fix, not a workaround.
+
+### A PHPUnit baseline breaks the run, or fakes a score of 100 %
+
+Infection runs PHPUnit with a copy of your configuration in its `tmpDir`. It rewrites the
+bootstrap and test suite paths in that copy, but not `<source baseline="../../phpunit-baseline.xml">`.
+From the copy the relative path names no file, so PHPUnit prints `Cannot read baseline …, file does
+not exist` and `No tests executed!` and exits non-zero. What you see depends on the call:
+
+- **With the initial test run (the default, also with `--coverage`):** Infection stops with
+  `Project tests must be in a passing state before running Infection`.
+- **With `--skip-initial-tests --coverage=<dir>`:** every mutant's run fails that way and counts as
+  killed. Infection reports an MSI of 100 % and exits 0.
+
+Pass the baseline as a PHPUnit option as well. PHPUnit resolves the option from the directory
+Infection is started in and prefers it over the XML attribute:
+
+```json5
+"phpUnit": { "configDir": "Build/phpunit" },
+"testFrameworkExtraArgs": "--use-baseline=phpunit-baseline.xml"   // Infection 0.33 and older: testFrameworkOptions
+```
+
+`testFrameworkExtraArgs` exists from Infection 0.34.0 on; 0.33.0 stops on the unknown key.
+`testFrameworkOptions` is deprecated since 0.34.0 and still works in 0.35.12, so keep it while the
+extension also installs an older Infection (PHP 8.2). Do not add `-c` to either key (see
+[Suite Layout](#suite-layout-split-unitfuzz-from-functional)).
+
+Measured with Infection 0.35.12 and PHPUnit 11.5.58, 12.5.48 and 13.5.2 on a class with one weak
+test: 100 % without `--use-baseline`, 80 % with it.
+
+Treat a sudden 100 % as a broken run until the JSON log shows that the killed mutants ran tests with
+Infection's own configuration (`….infection.xml`). `killed` must be above 0 and equal to `ran`. Use the path of your own log (`logs.json` or `--logger-json`; `assets/infection.json5` writes
+`.Build/infection/infection.json`):
+
+```bash
+jq -c '{killed: .stats.killedCount,
+  ran: ([.killed[].processOutput | select(test("Configuration: .*[.]infection[.]xml") and test("Tests: [1-9]"))]
+    | length)}' .Build/infection/infection.json
+```
+
+## Mutation job passes in a minute
+
+**An invalid PHPUnit configuration stops Infection before the first mutant.** Infection validates the PHPUnit configuration (`phpunit --validate-configuration`) before it starts. PHPUnit 13.4.0 (2026-10-02, [sebastianbergmann/phpunit#6585](https://github.com/sebastianbergmann/phpunit/issues/6585)) removed `depends` from the `executionOrder` values in its schema, so `executionOrder="depends,defects"` makes Infection exit at once. **Fix:** `executionOrder="defects"`. Dependency resolution is the separate `resolveDependencies` attribute (default `true`), and `defects` is valid in PHPUnit 11.5 too. With `cacheResult="false"` (as in the `assets/` configs) remove `executionOrder` altogether: PHPUnit 13 turns `defects` without the result cache into a test runner warning, see "Moving a suite to PHPUnit 13" in [unit-testing.md](unit-testing.md).
+
+**`continue-on-error` hides it.** With `continue-on-error: true` on the Infection step, that failure reports a green job after about one minute. Check the job duration and the Infection summary, not the tick. `fuzz.yml` of `lufox-digital/typo3-ci-workflows` keeps the option, but since [lufox-digital/typo3-ci-workflows#349](https://github.com/lufox-digital/typo3-ci-workflows/pull/349) a further step fails the job when Infection wrote no report, generated no mutant, or counted a mutant as killed whose run executed no tests. A workflow with its own Infection step needs the same check.
+
+**`continue-on-error` does not cover the job timeout.** A mutation job that reaches `timeout-minutes` is cancelled and fails the caller's aggregate check. `fuzz.yml` has the input `mutation-timeout-minutes` (default 30, [lufox-digital/typo3-ci-workflows#311](https://github.com/lufox-digital/typo3-ci-workflows/pull/311)). Measured: 25,514 mutants took 1 h 10 min on 4 threads (netresearch/t3x-nr-llm, 2026-10-21).
 
 ## Suite Layout: Split Unit/Fuzz From Functional
 
@@ -179,13 +294,14 @@ Keep two PHPUnit configs:
 - `phpunit.xml` (or `Build/phpunit/UnitTests.xml`) -- unit + fuzz suites only, no DB, fast.
 - `phpunit.functional.xml` (or `Build/phpunit/FunctionalTests.xml`) -- functional tests, requires MySQL/MariaDB.
 
-Point Infection's `testFrameworkOptions` at the unit/fuzz config so the preflight is fast and DB-free:
+Point Infection at the unit/fuzz config so the preflight is fast and DB-free. Infection looks in
+`phpUnit.configDir` (default: project root) for the **standard file names** only (`phpunit.xml`,
+`phpunit.xml.dist`, …) and stops with `Could not locate the files` when the directory holds just
+`UnitTests.xml`. Give it the standard name with a committed symlink:
 
-```json5
-"testFrameworkOptions": "-c Build/phpunit/UnitTests.xml"
+```bash
+ln -s UnitTests.xml Build/phpunit/phpunit.xml
 ```
-
-Infection also auto-discovers a `phpunit.xml` (or `phpunit.xml.dist`) in `phpUnit.configDir` (defaults to project root) when `testFrameworkOptions` is not used -- it expects the **standard file names**, so do not rename to `phpunit-unit.xml` or similar without setting `phpUnit.configDir` explicitly:
 
 ```json5
 "phpUnit": {
@@ -193,7 +309,18 @@ Infection also auto-discovers a `phpunit.xml` (or `phpunit.xml.dist`) in `phpUni
 }
 ```
 
-Either pin the config explicitly (`testFrameworkOptions`) or keep the default name and use `phpUnit.configDir` -- never both implicit. This keeps `composer ci:test:php:unit` and `composer ci:test:mutation` running the same PHPUnit invocation, which is the point of the split.
+Do not name the configuration in the extra arguments. Infection already passes its own
+`--configuration`, and a second one stops the initial test run with `cannot be used more than once`.
+`-c` is worse, because the run can end with a score:
+
+- In `testFrameworkOptions` it arrives as `--c`, which PHPUnit rejects. The initial test run stops; with
+  `--skip-initial-tests` every mutant counts as killed (100 %).
+- In `testFrameworkExtraArgs` PHPUnit uses your configuration instead of Infection's, so the tests never
+  see a mutant. The score is 0 %, or 100 % with `--skip-initial-tests` when that configuration fails on
+  its own, as `assets/UnitTests.xml` does without a coverage driver (`failOnWarning`).
+
+Measured with Infection 0.35.12 and PHPUnit 11.5.58 and 13.5.2. With the symlink, `composer ci:test:php:unit` and `composer ci:test:mutation` use the
+same configuration, which is the point of the split.
 
 ## Configuration
 
@@ -216,6 +343,7 @@ Create `infection.json5` in project root.
     },
     "logs": {
         "html": ".Build/logs/infection.html",
+        "json": ".Build/logs/infection.json",   // read by the PR diff gate
         "text": ".Build/logs/infection.log",
         "summary": ".Build/logs/infection-summary.log"
     },
@@ -225,12 +353,41 @@ Create `infection.json5` in project root.
         "TrueValue": false,
         "FalseValue": false
     },
-    "minMsi": 60,           // Minimum Mutation Score Indicator
-    "minCoveredMsi": 80,    // Minimum MSI for covered code only
-    "testFramework": "phpunit",
-    "testFrameworkOptions": "-c Build/phpunit/UnitTests.xml"
+    "minCoveredMsi": 80,    // The gate: MSI over code the tests cover
+    "phpUnit": {
+        "configDir": "Build/phpunit"    // needs phpunit.xml there, see Suite Layout
+    },
+    "testFramework": "phpunit"
 }
 ```
+
+### Which Threshold Gates: `minCoveredMsi`, Not `minMsi`
+
+Since Infection 0.31 code that no test covers is not mutated at all unless the run passes
+`--with-uncovered`: untested files are skipped when mutations are generated, and untested
+nodes inside a tested file are dropped as well. With no uncovered mutants left in the
+denominator, the reported MSI **is** the Covered Code MSI. Both thresholds then compare
+against the same number, the higher one binds, and with the usual pair (`minMsi` below
+`minCoveredMsi`) `minMsi` never fails a run that `minCoveredMsi` would pass.
+
+The two keys only come apart with the flag. Measured on one TYPO3 extension with Infection
+0.35.5 and an unchanged config: the default run generated 2171 mutants; with
+`--with-uncovered` it generated 5002, reported a mutation code coverage of 43 % and an MSI of
+34 %. A `minMsi` tuned on the default run means something else entirely once the flag is added,
+while `minCoveredMsi` means the same in both. So pick one of two shapes:
+
+- **Default run (recommended):** gate on `minCoveredMsi` and leave `minMsi` out -- it is
+  redundant here, and a reader takes a declared threshold for a gate.
+- **`--with-uncovered` run:** set `minMsi` as well, as the gate on the share of all code whose
+  mutants are killed, and expect it far below `minCoveredMsi`.
+
+**Point `source.directories` at the extension's `Classes` root(s).** Because uncovered code
+produces no mutants, listing the whole root costs nothing and the scope follows the tests as
+they grow. A hand-picked list of subdirectories falls behind: in the run above it had missed
+five directories that had gained tests since the list was written. One limit to know: a
+directory excluded from coverage in the PHPUnit config's `<source>` element produces no
+mutants either, even when it is listed here -- Infection reads coverage, and that code has
+none.
 
 ## Mutation Operators
 
@@ -299,7 +456,7 @@ $this->save($entity);
             ".Build/bin/infection --threads=4"
         ],
         "ci:test:mutation:quick": [
-            ".Build/bin/infection --threads=4 --only-covered --min-msi=60"
+            ".Build/bin/infection --threads=4"
         ]
     }
 }
@@ -324,11 +481,11 @@ mutation)
 ### Directly
 
 ```bash
-# Full mutation test run
+# Default run: mutates only code the tests cover (Infection 0.31+)
 .Build/bin/infection --threads=4
 
-# Quick run (only test covered code)
-.Build/bin/infection --threads=4 --only-covered
+# Also mutate uncovered code (needed for a meaningful minMsi)
+.Build/bin/infection --threads=4 --with-uncovered
 
 # With existing coverage
 .Build/bin/infection --threads=4 --coverage=.Build/logs/coverage-xml
@@ -337,9 +494,47 @@ mutation)
 .Build/bin/infection --threads=4 --filter=Classes/Service
 ```
 
+### A scoped run for killing escaped mutants one by one
+
+To work through the escaped mutants of one directory, make the run fast and make it report
+instead of gate: mutate only that directory, set both thresholds to 0 and write the JSON log
+somewhere of its own. `--filter` matches path substrings, so keep the trailing slash, or
+`Classes/SecurityLegacy` is mutated too. `--logger-json` exists from Infection 0.35.11; on
+older versions set `logs.json` in the configuration instead.
+
+```bash
+.Build/bin/infection --threads=4 --filter=Classes/Security/ \
+  --min-msi=0 --min-covered-msi=0 \
+  --logger-json=.Build/infection-scoped/infection.json
+```
+
+`--filter` limits which files are mutated; the initial test run still collects coverage for
+every directory in `source.directories`. When that initial run is the slow part, use a copy of
+the configuration with `source.directories` reduced to the one directory, pass it with
+`--configuration=<copy>` (Infection otherwise reads the default file), keep it in the
+project root so its relative paths still resolve, keep it out of git
+(`"$(git rev-parse --git-common-dir)/info/exclude"`) and delete it when you are done: it is a
+local instrument, not a second gate.
+
+Then write a test, re-run, and read which mutants are left. Each entry of `escaped` in the
+JSON log carries `mutator.mutatorName`, `mutator.originalFilePath`,
+`mutator.originalStartLine` and a `diff` (Infection 0.35.12):
+
+```bash
+jq -r '.escaped[] | "\(.mutator.originalFilePath):\(.mutator.originalStartLine) \(.mutator.mutatorName)\n\(.diff)"' \
+  .Build/infection-scoped/infection.json
+```
+
+The MSI of such a run is not the project's score: it covers one directory and no gate. Quote
+the score CI reports; use the scoped run to learn which mutant escaped and whether a new test
+killed it.
+
 ## Interpreting Results
 
 ### Mutation Score Indicator (MSI)
+
+Output of a `--with-uncovered` run. Without the flag the uncovered count is 0 and MSI equals
+Covered MSI (see [Which Threshold Gates](#which-threshold-gates-mincoveredmsi-not-minmsi)).
 
 ```
 Mutations:       150 total
@@ -359,7 +554,7 @@ Covered MSI: 86%              ← MSI for covered code only
 | **Killed** | Test failed when mutant introduced | Good - test is effective |
 | **Escaped** | Test passed with mutant | **Bad - add/improve tests** |
 | **Errors** | Mutant caused fatal error | Counted as killed — read them before trusting the score (below) |
-| **Uncovered** | No test coverage | Add coverage first |
+| **Uncovered** | No test coverage (reported only with `--with-uncovered`) | Add coverage first |
 | **Timeout** | Test took too long with mutant | Usually OK |
 | **Skipped** | Mutant not tested | Check config |
 
@@ -412,6 +607,14 @@ After the fix the score drops to its honest value — the former errors now
 count as escaped or killed. Derive thresholds such as `minCoveredMsi` from
 that run, not from the inflated one.
 
+One same-message cluster is harmless: mutants PHP refuses to compile. The
+`Concat` mutator reorders the operands of a concatenation, and on code such
+as `(cond ? 'a' : '') . ',' . (cond2 ? 'b' : '')` the printed mutant can be a
+nested ternary without parentheses, which PHP 8 rejects at compile time. Infection
+reports each as an error ("N errors were encountered") and counts it as
+killed. No test could have caught them and nothing is wrong with the setup;
+they only explain the error count.
+
 ### Equivalent Mutants Escape by Design
 
 An equivalent mutant changes the code without changing any observable
@@ -442,6 +645,9 @@ leave these escapes in the report instead of chasing the score.
 | Basic | 50%+ | 60%+ | Initial implementation |
 | Good | 70%+ | 80%+ | Production code |
 | Excellent | 85%+ | 90%+ | Critical/security code |
+
+The MSI column applies to a `--with-uncovered` run only. In a default run MSI equals Covered
+MSI, so the Covered MSI column is the one to gate on.
 
 ## Improving Mutation Score
 
@@ -574,81 +780,296 @@ self::assertSame('nrllm_providers', $failingCheck->fixRoute);
 
 ## CI Integration
 
+### The Rule: The Diff in a Pull Request, the Full Run on a Schedule
+
+A full Infection run over a mature extension takes an hour or more, so it does not belong in
+every pull request. Split mutation testing by event:
+
+1. **Pull request / merge request: mutate the diff only.** Run Infection with
+   `--git-diff-lines` (changed lines; the default for a change to production code) or a wider
+   selection where the change needs it (see [Generation Scope](#generation-scope-which-mutants-a-diff-run-creates)), and
+   `--git-diff-base` set to the target branch; Infection resolves the merge base itself (see
+   [Incremental Mutation Testing](#incremental-mutation-testing)). The PR pipeline stays short,
+   and what it reports are the mutants of the change.
+2. **Default branch: the full run on a schedule and on manual dispatch.** Run every mutant
+   nightly or weekly, and when started by hand (`workflow_dispatch` on GitHub, a pipeline started
+   from the web or the API on GitLab), in a job with a timeout of its own sized to the measured
+   run time. The project's MSI thresholds (`minCoveredMsi`, see
+   [Which Threshold Gates](#which-threshold-gates-mincoveredmsi-not-minmsi)) gate this run and
+   only this run. The MSI of a diff run covers a few mutants of one change and is noise there:
+   the diff run passes no MSI threshold. It also mutates the changed lines no test executes
+   (`--with-uncovered`) and **fails on any escaped or not covered mutant in the changed
+   lines**, and when no test executed any line of the changed files or the run generated no
+   mutant (see the example below).
+3. **Codecov receives coverage, not mutation results.** Keep the mutation results in the job log
+   or an Infection report artefact, and do not write that the mutation score is tracked in
+   Codecov unless the project shows an upload of it there. In t3x-nr-llm below, Codecov gets the
+   PHPUnit coverage reports and no step uploads Infection output.
+
+Two projects show the split. In both, a pull request either mutates its diff or runs no mutation
+at all; neither runs the full set of mutants per pull request.
+
+- **netresearch/t3x-nr-llm**
+  ([`.github/workflows/ci.yml` lines 208-231](https://github.com/lufox-digital/t3x-nr-llm/blob/7ac10ccfec2af15791da1643001dc525486aaaf8/.github/workflows/ci.yml#L208-L231))
+  calls the `fuzz.yml` reusable of `netresearch/typo3-ci-workflows` with `run-mutation-tests`
+  true only for `schedule` (weekly) and `workflow_dispatch`, and with
+  `mutation-timeout-minutes: 90`. Its pull requests run no mutation job: the reusable's
+  Infection call passes no diff option, so a diff run would need a job of its own.
+  Coverage goes to Codecov through the `ci.yml` reusable (`upload-coverage: true`). Its MSI
+  thresholds do not block yet: the reusable's Infection step is `continue-on-error: true`, and
+  the caller calls the job report-only.
+- **software-factory/factory** (an internal TYPO3 project) mutates only the lines a merge
+  request changes, against the merge request's diff base (`$CI_MERGE_REQUEST_DIFF_BASE_SHA`),
+  and runs every mutant on `main` from a nightly pipeline schedule and in pipelines started by
+  hand or through the API. It selects the changed lines with a script of its own rather than
+  with `--git-diff-lines`, and reports coverage to GitLab rather than to Codecov; the split is
+  the same.
+
 ### GitHub Actions
 
 ```yaml
-# .github/workflows/tests.yml
-mutation:
-  name: Mutation Testing
-  runs-on: ubuntu-latest
-  needs: [unit]  # Run after unit tests pass
-  steps:
-    - uses: actions/checkout@v4
-    - uses: shivammathur/setup-php@v2
-      with:
-        php-version: '8.2'
-        coverage: xdebug
+# .github/workflows/mutation.yml
+on:
+  pull_request:
+  schedule:
+    - cron: '0 3 * * 1'  # weekly full run
+  workflow_dispatch:
 
-    - run: composer install
+jobs:
+  mutation:
+    name: Mutation Testing
+    runs-on: ubuntu-latest
+    # The diff run is short; the full run gets the limit its measured run time needs
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 20 || 90 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Infection computes the merge base; in a shallow clone it falls back to the base ref
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: xdebug
 
-    - name: Run unit tests with coverage
-      run: |
-        .Build/bin/phpunit -c Build/phpunit/UnitTests.xml \
-          --coverage-xml=.Build/logs/coverage-xml \
-          --log-junit=.Build/logs/phpunit.xml
+      - run: composer install
 
-    - name: Run mutation testing
-      run: |
-        .Build/bin/infection \
-          --threads=4 \
-          --coverage=.Build/logs/coverage-xml \
-          --min-msi=60 \
-          --min-covered-msi=80 \
-          --skip-initial-tests
+      - name: Mutate the changed lines (pull request)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -o pipefail
+          # logs.json of the infection.json5 under Configuration (with
+          # assets/infection.json5 it is .Build/infection/infection.json); removed
+          # first so a log of an earlier run cannot answer for this one
+          LOG=.Build/logs/infection.json
+          rm -f "$LOG"
+          .Build/bin/infection \
+            --threads=4 \
+            --git-diff-lines \
+            --with-uncovered \
+            --git-diff-base="origin/$BASE_REF" \
+            --min-msi=0 \
+            --min-covered-msi=0 | tee infection-diff.out
+          if [ ! -f "$LOG" ]; then
+            # No test executed any line of the changed files: a new class
+            # without a test, or a diff of declarations only (see below)
+            if grep -q 'No source code from the diff was executed' infection-diff.out; then
+              echo "::error::no test executed any line of the changed files"
+              exit 1
+            fi
+            # Infection writes no log when the diff holds no source line to mutate
+            grep -qE 'Could not find any modified|No source file found for the filter applied' infection-diff.out \
+              || { echo "::error::Infection wrote no log at $LOG"; exit 1; }
+            exit 0
+          fi
+          # -e: a missing field is an error, not a zero
+          escaped=$(jq -e '.stats.escapedCount' "$LOG")
+          not_covered=$(jq -e '.stats.notCoveredCount' "$LOG")
+          echo "generated: $(jq -r '.stats.totalMutantsCount' "$LOG"), escaped: $escaped, not covered: $not_covered"
+          if [ "$escaped" != 0 ] || [ "$not_covered" != 0 ]; then
+            jq -r '(.escaped[]?, .uncovered[]?) | "\(.mutator.originalFilePath):\(.mutator.originalStartLine) \(.mutator.mutatorName)"' "$LOG"
+            echo "::error::$escaped escaped and $not_covered not covered mutant(s) in the changed lines"
+            exit 1
+          fi
+          # 0 mutants: nothing in the changed lines was judged (see below)
+          if [ "$(jq -e '.stats.totalMutantsCount' "$LOG")" = 0 ]; then
+            echo "::error::no mutant generated from the changed lines"
+            exit 1
+          fi
 
-    - name: Upload mutation report
-      if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        name: mutation-report
-        path: .Build/logs/infection.html
+      - name: Full run with the MSI gate (schedule, manual)
+        if: github.event_name != 'pull_request'
+        # minCoveredMsi from infection.json5 gates; a CLI value would override it
+        run: |
+          .Build/bin/infection \
+            --threads=4
+
+      - name: Upload mutation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: .Build/logs/infection.html
 ```
+
+The diff step fails on the escaped and not covered counts, not on a percentage.
+`--min-msi=0 --min-covered-msi=0` overrides the thresholds from `infection.json5`, which would
+otherwise gate the diff run too: over a handful of mutants one escape moves the score by tens of
+points. `stats.escapedCount` and `stats.notCoveredCount` of the JSON log (written by
+`logs.json`; both fields exist at this skill's floor 0.32.0; `--logger-json` exists only from
+Infection 0.35.11) then decide: any escaped or not covered mutant in the changed lines fails the job and
+is listed.
+
+`--with-uncovered` is part of the gate. Without it Infection drops the nodes no test executes
+before it creates mutants: a method no test calls, added to a class that has tests, yields 0
+mutants and the step passes. With it, those mutants count in `notCoveredCount`.
+
+A run without a log is accepted only when Infection said the diff held nothing to mutate
+("Could not find any modified …", "No source file found for the filter applied …"). "No source
+code from the diff was executed …" also comes with exit 0 and no log, with or without
+`--with-uncovered`, but it means that no test executed any line of the changed files. A new
+class without a test produces it, so the step fails. A diff of declarations only (an interface,
+abstract method signatures, constants) has no executable line and produces the same message.
+Tell the two apart by reading the changed lines: a changed statement inside a function or method
+body means a test is missing; for a diff of signatures and declarations alone the gate cannot
+judge. The job stays red for such a diff and nothing passes it automatically: a reviewer
+confirms that the changed lines hold declarations only and merges past the red job. Keep the
+mutation job out of the required status checks, so that this merge needs no branch-protection
+bypass; the reviewer's written confirmation in the pull request is the record.
+
+A log with 0 generated mutants fails as well. The changed lines then hold nothing Infection
+mutates: it skips abstract method signatures and interface methods (`AbstractMethodIgnorer`,
+`InterfaceIgnorer` in 0.35.12), and comments or constants give no mutant either. "No source code
+from the diff was executed" does not appear when other, tested lines of the same file ran, so
+this is how a declarations-only change in a tested class shows up. It is handled the same way:
+the job stays red and a reviewer confirms it.
 
 ### Quality Gate
 
+The MSI gate belongs to the full run on the default branch (schedule and manual dispatch):
+
 ```yaml
-# Fail CI if mutation score drops
+# Fail the scheduled run if the mutation score drops
 - name: Check mutation score
+  if: github.event_name != 'pull_request'
+  # The threshold is minCoveredMsi in infection.json5; --min-covered-msi on the
+  # command line would override the project's value
   run: |
     .Build/bin/infection \
-      --threads=4 \
-      --min-msi=60 \
-      --min-covered-msi=80 \
-      --only-covered
+      --threads=4
 ```
+
+With `--with-uncovered` added, `--min-msi` becomes a second, independent gate; without it the
+two options test the same number.
 
 ## Best Practices
 
 1. **Run unit tests first** - Mutation testing needs passing tests
 2. **Start with low thresholds** - Increase gradually (50% → 60% → 70%)
-3. **Focus on covered code** - Use `--only-covered` for actionable results
+3. **Focus on covered code** - The default since Infection 0.31 (which removed `--only-covered`); gate on `minCoveredMsi`
 4. **Prioritize escaped mutants** - These indicate weak tests
 5. **Exclude trivial code** - Skip getters/setters/DTOs in config
-6. **Run incrementally** - Use `--git-diff-filter=AM` for changed files only
+6. **Mutate the diff in PRs, everything on a schedule** - `--git-diff-lines` in pull requests, the full run with the MSI gate nightly or weekly (see [CI Integration](#ci-integration))
 7. **Document exclusions** - Explain why code is excluded from mutation testing
 
 ## Incremental Mutation Testing
 
-For large codebases, run mutation testing only on changed files:
+The pull-request half of the rule in [CI Integration](#ci-integration). Infection has two diff
+modes, and it refuses to combine them:
 
 ```bash
-# Only test files changed in current branch
+# Both commands zero the MSI thresholds; run them through the count checks of
+# the pull-request step in CI Integration, which decide the gate.
+
+# Only the changed lines: the mutants the change itself introduced
+# (--with-uncovered: changed lines no test executes count as not covered)
+.Build/bin/infection \
+  --threads=4 \
+  --git-diff-lines \
+  --with-uncovered \
+  --git-diff-base=origin/main \
+  --min-msi=0 \
+  --min-covered-msi=0
+
+# Every line of the added and modified files (no --with-uncovered: with the
+# not-covered gate, a one-line change to a partly tested legacy file would fail
+# on untested lines it never touched; under the escaped-count check, escaped
+# mutants on untouched covered lines still fail this run)
 .Build/bin/infection \
   --threads=4 \
   --git-diff-filter=AM \
   --git-diff-base=origin/main \
-  --only-covered
+  --min-msi=0 \
+  --min-covered-msi=0
 ```
+
+### Generation Scope: Which Mutants a Diff Run Creates
+
+State the generation scope of a diff run explicitly. It decides how many mutants the run
+creates, not only which survivors you read afterwards.
+
+- **A change to production code only: `--git-diff-lines`.** Infection keeps a mutant when the
+  line range of the mutated node overlaps a changed line range of the diff against the merge
+  base (`ChangedLinesRange::touches()` in 0.32.7 and 0.35.12). `--git-diff-filter=AM` selects
+  changed *files* and mutates every line in them. Measured in an internal project on a direct
+  one-line edit of production code: 25 mutants with file selection, 1 with line selection.
+- **A one-line edit must not mutate an unrelated expression in the same file.** In
+
+  ```php
+  public function discount(Cart $cart): int
+  {
+      $bonus = $this->config->bonus() * 2;          // unchanged
+      if ($cart->subtotal() >= $this->threshold) {  // the edit: > became >=
+          return 10 + $bonus;
+      }
+      return 0;
+  }
+  ```
+
+  a line-limited run generates the mutants of the `if` line only. A run that also mutates
+  `* 2` or the `return` statements was not limited to the change, whatever its survivors say.
+- **Wider selection is right where the effect of a change does not sit in changed source
+  lines:**
+  - *Test-only changes.* A changed or deleted test changes which mutants of unchanged code are
+    killed, but no source line changed: `--git-diff-lines` generates nothing and exits 0.
+    Mutate the classes the changed tests cover (`--filter=Classes/Service/Thing.php` or their
+    directory), or leave them to the scheduled full run and say so in the PR.
+  - *Shared fixtures and test configuration.* A changed fixture, base test case,
+    `UnitTests.xml` or `infection.json5` affects every test that uses it, and the diff holds no
+    source line at all. Run the affected directories or the full set.
+  - *Multiline expressions.* Only mutants whose own node touches a changed line are kept. An
+    edit to one line of a condition or call wrapped over several lines drops the mutants of the
+    other lines of the same expression, although the edit can change whether a test reaches or
+    tells them apart. Widen that file (`--filter=<file>`) for such a change.
+- **Count the generated mutants, not only the relevant survivors.** A file-wide run with no
+  survivor in the changed lines reads like a passing line-limited run. Read
+  `stats.totalMutantsCount` from the JSON log (`logs.json`, Infection 0.35.12) and compare it
+  with what the changed lines can produce: dozens of mutants for a one-line edit mean the run
+  was not limited to its lines.
+
+### Diff Mode in CI
+
+- Both diff options, their mutual exclusion and the merge-base resolution below exist in
+  Infection 0.32.7 and 0.35.12 (read in the source); `--git-diff-lines` was added in 0.26.0.
+- **Pass the target branch; Infection finds the merge base.** It runs
+  `git merge-base <base> HEAD` and diffs against that commit, so what `main` gained after the
+  branch point does not count as the PR's change. In a shallow clone that command fails, and
+  Infection falls back to the base ref itself with only an info-level log line; it then runs
+  `git diff <base>` against the tip of the target branch, so what `main` changed after the
+  branch point shows up as a change of the PR. Fetch the full history (`fetch-depth: 0` for
+  `actions/checkout`, `GIT_DEPTH: 0` in GitLab CI). In a GitLab merge request pipeline, pass
+  `$CI_MERGE_REQUEST_DIFF_BASE_SHA`, the base SHA of the merge request's diff.
+- **A PR without changed PHP source passes.** When no file or line of `source.directories`
+  changed, Infection prints a success message and exits 0 (0.32.7 and 0.35.12). A
+  documentation-only PR needs no guard around the step; a test-only PR needs the wider
+  selection above.
+- **A PR whose changed source no test executes fails.** Infection prints "No source code from
+  the diff was executed by the test framework." as a success and exits 0 (0.32.7 and 0.35.12),
+  with or without `--with-uncovered`; the example step above turns it into a failure.
+- **The score of a diff run is not the project's score.** Quote the MSI of the scheduled full
+  run. The diff run gates on its escaped and not covered counts: any escaped or not covered mutant
+  in the changed lines fails it, and so does a run that generates no mutant.
 
 ## Directory Structure
 

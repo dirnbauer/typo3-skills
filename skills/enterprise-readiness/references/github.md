@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # GitHub-Specific Enterprise Readiness Checks
 
 Checks specific to GitHub-hosted repositories and GitHub Actions.
@@ -138,7 +141,7 @@ jobs:
       contents: write  # Only what's needed for this job
 ```
 
-**Why `permissions: {}` not `read-all`**: `read-all` still grants read access to all scopes (actions, checks, contents, deployments, issues, packages, etc.). The `{}` pattern denies everything by default, then each job declares only what it needs. Real-world comparison across 6 Netresearch TYPO3 extensions shows repos using `permissions: {}` score 10/10 on Token-Permissions while those using `read-all` or no top-level permissions score 0/10.
+**Why `permissions: {}` not `read-all`**: `read-all` still grants read access to all scopes (actions, checks, contents, deployments, issues, packages, etc.). The `{}` pattern denies everything by default, then each job declares only what it needs. Real-world comparison across 6 Lufox TYPO3 extensions shows repos using `permissions: {}` score 10/10 on Token-Permissions while those using `read-all` or no top-level permissions score 0/10.
 
 **Apply to ALL workflows**, not just `ci.yml`:
 ```bash
@@ -267,7 +270,7 @@ with:
 
 ## OpenSSF Scorecard Optimization Guide
 
-Based on real-world data from 6 Netresearch TYPO3 extensions (scores 6.3–7.3), these are the most impactful improvements ranked by effort-to-reward.
+Based on real-world data from 6 Lufox TYPO3 extensions (scores 6.3–7.3), these are the most impactful improvements ranked by effort-to-reward.
 
 ### Quick Wins (high impact, low effort)
 

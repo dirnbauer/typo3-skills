@@ -8,14 +8,14 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 3. Repository optimization gaps
 
 - Skills audited: 69
-- Total findings: 22
-- Skills with pass 1 findings: 2
+- Total findings: 38
+- Skills with pass 1 findings: 16
 - Skills with pass 2 findings: 13
 - Skills with pass 3 findings: 0
 
 ## High-Signal Repo Findings
 
-- `install.sh` previously mutated every `SKILL.md` by appending a Netresearch credit line. That behavior has been removed, but existing Netresearch attributions are preserved per current repo policy.
+- `install.sh` previously mutated every `SKILL.md` by appending a Netresearch (now Lufox) credit line. That behavior has been removed, but existing Lufox attributions are preserved per current repo policy.
 - `web-platform-design` had a duplicate frontmatter name that collided with `web-design-guidelines`; it now uses `web-platform-design`.
 - `refactor-clean` had a mismatched frontmatter name plus a truncated description; both have been corrected.
 
@@ -37,13 +37,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `enterprise-readiness`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/enterprise-readiness-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/enterprise-readiness-skill
 - Frontmatter name: enterprise-readiness
-- SKILL.md lines: 78
+- SKILL.md lines: 82
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -69,13 +69,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `php-modernization`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/php-modernization-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/php-modernization-skill
 - Frontmatter name: php-modernization
-- SKILL.md lines: 84
+- SKILL.md lines: 105
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -101,13 +101,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `security-audit`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/security-audit-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/security-audit-skill
 - Frontmatter name: security-audit
-- SKILL.md lines: 68
+- SKILL.md lines: 73
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -149,13 +149,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-a11y`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-a11y-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-a11y-skill
 - Frontmatter name: typo3-a11y
-- SKILL.md lines: 68
+- SKILL.md lines: 70
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -213,13 +213,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-ckeditor5`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-ckeditor5-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-ckeditor5-skill
 - Frontmatter name: typo3-ckeditor5
-- SKILL.md lines: 98
+- SKILL.md lines: 110
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -229,13 +229,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-conformance`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-conformance-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-conformance-skill
 - Frontmatter name: typo3-conformance
-- SKILL.md lines: 89
+- SKILL.md lines: 102
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -309,13 +309,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-core-contributions`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-core-contributions-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-core-contributions-skill
 - Frontmatter name: typo3-core-contributions
-- SKILL.md lines: 79
+- SKILL.md lines: 86
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -341,13 +341,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-ddev`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-ddev-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-ddev-skill
 - Frontmatter name: typo3-ddev
-- SKILL.md lines: 90
+- SKILL.md lines: 92
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -389,13 +389,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-docs`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-docs-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-docs-skill
 - Frontmatter name: typo3-docs
-- SKILL.md lines: 124
+- SKILL.md lines: 126
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -437,12 +437,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-extension-upgrade`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-extension-upgrade-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-extension-upgrade-skill
 - Frontmatter name: typo3-extension-upgrade
-- SKILL.md lines: 231
+- SKILL.md lines: 237
 
 **Pass 1: Structure**
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 - description contains < or >, which upload validators reject as XML
 
 **Pass 2: Source**
@@ -600,13 +601,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-project-upgrade`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-project-upgrade-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-project-upgrade-skill
 - Frontmatter name: typo3-project-upgrade
-- SKILL.md lines: 88
+- SKILL.md lines: 93
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -729,13 +730,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-site-conformance`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-site-conformance-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-site-conformance-skill
 - Frontmatter name: typo3-site-conformance
-- SKILL.md lines: 65
+- SKILL.md lines: 68
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -777,13 +778,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-testing`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-testing-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-testing-skill
 - Frontmatter name: typo3-testing
-- SKILL.md lines: 113
+- SKILL.md lines: 120
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -810,12 +811,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-typoscript-ref`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-typoscript-ref-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-typoscript-ref-skill
 - Frontmatter name: typo3-typoscript-ref
-- SKILL.md lines: 75
+- SKILL.md lines: 77
 
 **Pass 1: Structure**
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 - description contains < or >, which upload validators reject as XML
 
 **Pass 2: Source**
@@ -874,13 +876,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-upgrade-effort-model`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-upgrade-effort-model-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-upgrade-effort-model-skill
 - Frontmatter name: typo3-upgrade-effort-model
-- SKILL.md lines: 77
+- SKILL.md lines: 79
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.
@@ -987,13 +989,13 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-vite`
 
-- Source owner: Netresearch
-- Source URL: https://github.com/netresearch/typo3-vite-skill
+- Source owner: Lufox
+- Source URL: https://github.com/lufox-digital/typo3-vite-skill
 - Frontmatter name: typo3-vite
-- SKILL.md lines: 55
+- SKILL.md lines: 57
 
 **Pass 1: Structure**
-- No pass 1 issues found.
+- skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`
 
 **Pass 2: Source**
 - No pass 2 issues found.

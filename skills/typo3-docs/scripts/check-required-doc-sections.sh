@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
+#
 # Check that Documentation contains required sections
 set -euo pipefail
 

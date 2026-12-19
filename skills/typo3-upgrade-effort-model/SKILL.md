@@ -1,8 +1,10 @@
 ---
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 name: typo3-upgrade-effort-model
 description: "Use when estimating effort for TYPO3 LTS major version upgrades (current target: v14.3 LTS, released 2026-04-21). Provides risk multipliers for v14 breaking changes (fact catalog owned by typo3-conformance's v14-deprecations.md), per-extension baselines, version-compatibility matrix, Rector coverage adjustments, 7-phase assessment workflow. Calibration-free; pair with your historical data for tuned estimates."
 metadata:
-  version: "1.4.1"
+  version: "1.4.3"
 ---
 
 # TYPO3 Upgrade Effort Model
@@ -62,7 +64,7 @@ Multiply by team calibration factor (typically 0.6–1.4).
 - `typo3-extension-upgrade-skill` — performs the upgrade
 - `typo3-project-upgrade-skill` — deployed-project upgrade
 
-For Netresearch-internal calibration with historical project data, see `coding-ai/typo3-upgrade-estimator-skill` (consumes this model).
+For Lufox-internal calibration with historical project data, see `coding-ai/typo3-upgrade-estimator-skill` (consumes this model).
 
 ## References
 

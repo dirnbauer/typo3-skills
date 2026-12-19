@@ -1,12 +1,14 @@
 ---
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 name: typo3-docs
 description: "Use when TYPO3 extension documentation has to render on docs.typo3.org, which builds a manual from Documentation/guides.xml and reads no Settings.cfg (a single README.rst serves an extension too small for one): when an extension has no documentation yet, or when creating, editing or reviewing Documentation/*.rst, guides.xml, README.md or XLF translations, rendering docs with Docker, TYPO3 RST directives, screenshots, or XLIFF 2-space indentation (TYPO3 v14+)."
 license: "(MIT AND CC-BY-SA-4.0). See LICENSE-MIT and LICENSE-CC-BY-SA-4.0"
-compatibility: "Requires php, docker (for rendering). A TYPO3 extension; Documentation/ may be absent."
+compatibility: "Requires uv (runs the Python scripts on Python 3.11 or later), php, docker (for rendering). A TYPO3 extension; Documentation/ may be absent."
 metadata:
-  author: Netresearch DTT GmbH
-  version: "2.20.5"
-  repository: https://github.com/netresearch/typo3-docs-skill
+  author: Lufox Digital GmbH
+  version: "2.20.14"
+  repository: https://github.com/lufox-digital/typo3-docs-skill
 allowed-tools: Bash(php:*) Bash(docker:*) Bash(sed:*) Bash(grep:*) Read Write Glob Grep
 ---
 
@@ -120,4 +122,4 @@ See `references/extraction-patterns.md`.
 - `references/scripts-guide.md` -- script options
 - `references/typo3-extension-architecture.md` -- extension layout
 - `references/upstream-docs-contribution.md` -- upstream docs PRs
-- `references/render-guides-development.md` -- changing the renderer itself: directive options, interlink parsing, integration-fixture semantics
+- `references/render-guides-development.md` -- changing the renderer itself: directive options, interlink parsing, integration-fixture semantics, Composer updates, commit and ADR conventions of TYPO3-Documentation repositories

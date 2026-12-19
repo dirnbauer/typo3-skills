@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 
 #
 # TYPO3 Extension Conformance Checker
@@ -17,9 +19,6 @@ NC='\033[0m'
 
 # Configuration
 PROJECT_DIR="${1:-.}"
-REPORT_DIR="${PROJECT_DIR}/.conformance-reports"
-TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
-REPORT_FILE="${REPORT_DIR}/conformance_${TIMESTAMP}.md"
 
 # Script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -35,14 +34,17 @@ echo -e "  • PSR Standard:  ${YELLOW}PSR-12 (Extended Coding Style)${NC}"
 echo -e "  • Architecture:  ${YELLOW}Dependency Injection, PSR-14 Events${NC}"
 echo ""
 
-# Create report directory
-mkdir -p "${REPORT_DIR}"
-
-# Check if directory exists
+# Check if directory exists (before anything is written into it)
 if [ ! -d "${PROJECT_DIR}" ]; then
     echo -e "${RED}✗ Error: Directory ${PROJECT_DIR} not found${NC}"
     exit 1
 fi
+
+# Resolve to an absolute path: the sub-scripts receive it after the cd below
+PROJECT_DIR="$(cd "${PROJECT_DIR}" && pwd)"
+REPORT_DIR="${PROJECT_DIR}/.conformance-reports"
+TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+REPORT_FILE="${REPORT_DIR}/conformance_${TIMESTAMP}.md"
 
 cd "${PROJECT_DIR}"
 
@@ -56,7 +58,8 @@ echo -e "${GREEN}✓ TYPO3 Extension detected${NC}"
 echo ""
 
 # Initialize report
-cat > "${REPORT_FILE}" <<'EOF'
+mkdir -p "${REPORT_DIR}"
+cat > "${REPORT_FILE}" <<EOF
 # TYPO3 Extension Conformance Report
 
 **Generated:** $(date -u +"%Y-%m-%d %H:%M:%S UTC")
@@ -89,9 +92,11 @@ This conformance check validates your extension against the following standards:
 |----------|-------|--------|
 EOF
 
-# Initialize scores
+# Initialize scores. The base rubric (README.md, SKILL.md) has five categories
+# of 20 points: Extension Architecture (file structure here), Coding
+# Guidelines, PHP Architecture, Testing Standards, and Best Practices, which
+# this script scores as Documentation (10) plus PHPStan Baseline Hygiene (10).
 total_score=0
-max_score=100
 
 echo -e "${YELLOW}Running conformance checks...${NC}"
 echo ""
@@ -100,10 +105,10 @@ echo ""
 echo -e "${BLUE}[1/7] Checking file structure...${NC}"
 if bash "${SCRIPT_DIR}/check-file-structure.sh" "${PROJECT_DIR}" >> "${REPORT_FILE}"; then
     echo -e "${GREEN}  ✓ File structure check complete${NC}"
-    structure_score=18
+    structure_score=20
 else
     echo -e "${YELLOW}  ⚠ File structure issues found${NC}"
-    structure_score=10
+    structure_score=11
 fi
 echo ""
 
@@ -122,10 +127,10 @@ echo ""
 echo -e "${BLUE}[3/7] Checking coding standards...${NC}"
 if bash "${SCRIPT_DIR}/check-coding-standards.sh" "${PROJECT_DIR}" >> "${REPORT_FILE}"; then
     echo -e "${GREEN}  ✓ Coding standards check complete${NC}"
-    coding_score=18
+    coding_score=20
 else
     echo -e "${YELLOW}  ⚠ Coding standards issues found${NC}"
-    coding_score=12
+    coding_score=13
 fi
 echo ""
 
@@ -133,10 +138,10 @@ echo ""
 echo -e "${BLUE}[4/7] Checking PHP architecture...${NC}"
 if bash "${SCRIPT_DIR}/check-architecture.sh" "${PROJECT_DIR}" >> "${REPORT_FILE}"; then
     echo -e "${GREEN}  ✓ Architecture check complete${NC}"
-    arch_score=18
+    arch_score=20
 else
     echo -e "${YELLOW}  ⚠ Architecture issues found${NC}"
-    arch_score=10
+    arch_score=11
 fi
 echo ""
 
@@ -144,10 +149,10 @@ echo ""
 echo -e "${BLUE}[5/7] Checking testing infrastructure...${NC}"
 if bash "${SCRIPT_DIR}/check-testing.sh" "${PROJECT_DIR}" >> "${REPORT_FILE}"; then
     echo -e "${GREEN}  ✓ Testing check complete${NC}"
-    test_score=16
+    test_score=20
 else
     echo -e "${YELLOW}  ⚠ Testing issues found${NC}"
-    test_score=8
+    test_score=10
 fi
 echo ""
 
@@ -162,27 +167,27 @@ else
 fi
 echo ""
 
+# Calculate total (including all scores)
+total_score=$((structure_score + docs_score + coding_score + arch_score + test_score + baseline_score))
+
 # 7. Generate comprehensive report
 echo -e "${BLUE}[7/7] Generating final report...${NC}"
 bash "${SCRIPT_DIR}/generate-report.sh" "${PROJECT_DIR}" "${REPORT_FILE}" \
-    "${structure_score}" "${coding_score}" "${arch_score}" "${test_score}"
+    "${structure_score}" "${coding_score}" "${arch_score}" "${test_score}" \
+    "${docs_score}" "${baseline_score}" "${total_score}"
 echo ""
-
-# Calculate total (including all scores)
-total_score=$((structure_score + docs_score + coding_score + arch_score + test_score + baseline_score))
 
 # Display summary
 echo -e "${BLUE}╔════════════════════════════════════════════════════════════╗${NC}"
 echo -e "${BLUE}║                    Conformance Results                     ║${NC}"
 echo -e "${BLUE}╚════════════════════════════════════════════════════════════╝${NC}"
 echo ""
-echo -e "  File Structure:       ${structure_score}/18"
+echo -e "  File Structure:       ${structure_score}/20"
 echo -e "  Documentation:        ${docs_score}/10"
-echo -e "  Coding Standards:     ${coding_score}/18"
-echo -e "  PHP Architecture:     ${arch_score}/18"
-echo -e "  Testing Standards:    ${test_score}/16"
+echo -e "  Coding Standards:     ${coding_score}/20"
+echo -e "  PHP Architecture:     ${arch_score}/20"
+echo -e "  Testing Standards:    ${test_score}/20"
 echo -e "  Baseline Hygiene:     ${baseline_score}/10"
-echo -e "  Best Practices:       10/10"
 echo ""
 echo -e "  ${BLUE}Total Score:          ${total_score}/100${NC}"
 echo ""

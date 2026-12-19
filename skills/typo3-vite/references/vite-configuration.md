@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
 # Vite Configuration
 
 ## Overview
@@ -87,20 +89,40 @@ export default defineConfig({
         ] : []),
     ],
     server: {
+        // Listen on all interfaces of the container: with the default
+        // 'localhost', Vite listens on the container's loopback only and the
+        // reverse proxy (DDEV router, Traefik) cannot reach it.
         host: '0.0.0.0',
         port: 5173,
         strictPort: true,
         origin: 'http://localhost:5173',
-        // Required (all Vite 7.x/8.x) when accessed via reverse proxy (Traefik etc.)
-        // Without these, the dev server returns HTTP 403 "Blocked request" for any
-        // host header other than 'localhost' — even if the host appears to be
-        // routed correctly. true = allow all hosts (use array for narrower scope).
-        allowedHosts: true,
-        cors: true,
+        // Host header check: without the proxy's hostname here, Vite answers
+        // HTTP 403 "Blocked request. This host (...) is not allowed."
+        // A leading dot allows the domain and all its subdomains.
+        allowedHosts: ['.ddev.site'],
+        // Which page origins may load dev-server assets cross-origin. The
+        // default allows localhost origins only.
+        cors: { origin: /^https?:\/\/(?:[^:]+\.)?ddev\.site(?::\d+)?$/ },
     },
 });
 ```
 
+> **Allow the proxy's hostnames, never every host.** Vite checks the `Host`
+> header of every dev-server request against `server.allowedHosts`;
+> `localhost`, names under `.localhost`, IP addresses, the hosts named in
+> `server.host`, `server.hmr.host`, `preview.host` and `server.origin`, and
+> those in the `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` environment variable
+> pass by default, any other name gets the 403 "Blocked request". A dev server that serves HTTPS
+> itself skips the check. `.ddev.site` covers every DDEV
+> project host, including `additional_hostnames`; a name added through
+> `additional_fqdns` or a changed `project_tld` goes into the list as well
+> (and into the `cors` regex). Do not set `allowedHosts: true` or
+> `cors: true`: the Vite documentation warns that `allowedHosts: true` lets any
+> website reach the dev server through DNS rebinding and `cors: true` lets any
+> website send requests to it, in both cases downloading your source code.
+> `cors` does not cause the 403; it decides whether the browser lets a page on
+> the DDEV origin load modules from the dev server.
+>
 > **Anti-pattern: duplicate `server:` blocks.** Define `server:` exactly once in
 > `defineConfig({ ... })`. JavaScript object literals **silently overwrite**
 > earlier keys with later ones, so two `server: { ... }` blocks lose the first
@@ -163,6 +185,46 @@ Include entrypoints in content element templates:
 ```
 
 The `main.entry.ts` is included in the page layout (loaded on every page).
+
+### RTE Stylesheet (CKEditor `contentsCss`)
+
+The `rte` entry in `vite.config.ts` builds the stylesheet for the CKEditor
+editing area. Its file name carries a content hash, so the RTE preset cannot
+point at a fixed path. `vite_asset_collector` ships a YAML placeholder that
+looks the file up in the manifest:
+
+```yaml
+# Configuration/RTE/Default.yaml
+editor:
+  config:
+    contentsCss: "%vite('Resources/Private/Scss/rte.scss')%"
+```
+
+- The argument is the **manifest key**, i.e. the source path relative to the
+  Vite root. When `vite.config.ts` lives in the extension, that is
+  `Resources/Private/Scss/rte.scss` without `EXT:` — an `EXT:` path is resolved
+  against the project root and does not match the key.
+- Without a second argument the placeholder reads the `defaultManifest` from the
+  extension configuration of `vite_asset_collector`; pass the manifest path as
+  second argument if the sitepackage uses another one.
+
+`rte.scss` needs the Bootstrap base layers so that headings, tables and
+utility classes like `text-center` (used by the alignment buttons) match the
+frontend:
+
+```scss
+// Resources/Private/Scss/rte.scss
+@import 'global-basics';
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/type';
+@import 'bootstrap/scss/images';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/utilities/api';
+@import 'Basic/typography';
+@import 'Basic/images';
+@import 'Basic/tables';
+```
 
 ## SVG Optimization Plugin
 

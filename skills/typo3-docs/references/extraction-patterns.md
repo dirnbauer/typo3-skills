@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Documentation Extraction Patterns
 
 Comprehensive guide for automated extraction of documentation content from TYPO3 extension source code, configuration files, and repository metadata.
@@ -29,7 +32,7 @@ Source Files → Extraction Scripts → Structured JSON → RST Templates → Hu
 
 2. Analysis Phase
    ├─ Parse existing Documentation/**/*.rst → data/existing_docs.json
-   └─ Compare extracted vs existing → Documentation/ANALYSIS.md
+   └─ Compare extracted vs existing → $DOCS_EXTRACTION_DIR/ANALYSIS.md
 
 3. Generation Phase (Optional)
    └─ Create RST templates → Documentation/GENERATED/
@@ -159,7 +162,7 @@ $EM_CONF[$_EXTKEY] = [
     'description' => 'Adds FAL image support to CKEditor for TYPO3',
     'category' => 'be',
     'author' => 'Christian Opitz, Rico Sonntag',
-    'author_email' => 'christian.opitz@netresearch.de',
+    'author_email' => 'author@example.com',
     'state' => 'stable',
     'version' => '14.0.0',
     'constraints' => [
@@ -183,7 +186,7 @@ CKEditor Rich Text Editor Image Support
 :Extension Key: rte_ckeditor_image
 :Version: 14.0.0
 :Author: Christian Opitz, Rico Sonntag
-:Email: christian.opitz@netresearch.de
+:Email: author@example.com
 :Status: stable
 
 Adds FAL image support to CKEditor for TYPO3.
@@ -389,9 +392,9 @@ Configuration/TypoScript.rst:
 **Commands:**
 
 ```bash
-gh api repos/netresearch/t3x-rte_ckeditor_image
-gh api repos/netresearch/t3x-rte_ckeditor_image/releases
-gh api repos/netresearch/t3x-rte_ckeditor_image/contributors
+gh api repos/lufox-digital/t3x-rte_ckeditor_image
+gh api repos/lufox-digital/t3x-rte_ckeditor_image/releases
+gh api repos/lufox-digital/t3x-rte_ckeditor_image/contributors
 ```
 
 **Extracted Data:**
@@ -427,7 +430,7 @@ Introduction/Index.rst:
 Repository
 ----------
 
-- GitHub: https://github.com/netresearch/t3x-rte_ckeditor_image
+- GitHub: https://github.com/lufox-digital/t3x-rte_ckeditor_image
 - Issues: 3 open issues
 - Stars: 45
 
@@ -512,7 +515,7 @@ Throughout documentation:
 
 ### 1. Extract All Data
 
-Run extraction scripts to populate `.claude/docs-extraction/data/*.json`
+Run extraction scripts to populate `$DOCS_EXTRACTION_DIR/data/*.json` (outside the project; resolve it with `DOCS_EXTRACTION_DIR="$(scripts/extraction-dir.sh)"` from the project root)
 
 ### 2. Parse Existing Documentation
 
@@ -764,8 +767,8 @@ When AI assistants work with Documentation/:
 
 ```
 User: "Document the ImageProcessor class"
-→ AI reads: .claude/docs-extraction/data/php_apis.json
-→ AI checks: Documentation/ANALYSIS.md (confirms missing)
+→ AI reads: $DOCS_EXTRACTION_DIR/data/php_apis.json
+→ AI checks: $DOCS_EXTRACTION_DIR/ANALYSIS.md (confirms missing)
 → AI generates: Documentation/API/ImageProcessor.rst
 → AI completes [TODO] sections with usage examples
 → AI runs: scripts/validate_docs.sh
@@ -830,14 +833,11 @@ Version numbers appearing in documentation must match the canonical source:
 Before publishing any documentation containing PHP code examples, run these checks:
 
 ```bash
-# 1. Extract all method names referenced in documentation
-grep -rhoP '\b[a-z][a-zA-Z]+\(\)' Documentation/ | sort -u > /tmp/doc_methods.txt
-
-# 2. Extract all actual method names from source
-grep -rhoP 'function\s+\K[a-zA-Z]+(?=\s*\()' Classes/ | sort -u > /tmp/src_methods.txt
-
-# 3. Find methods in docs that do not exist in source
-comm -23 /tmp/doc_methods.txt /tmp/src_methods.txt
+# Methods named in the documentation (without the parentheses) that do
+# not exist in the source; no temporary files are written.
+comm -23 \
+    <(grep -rhoP '\b[a-z][a-zA-Z]+(?=\(\))' Documentation/ | sort -u) \
+    <(grep -rhoP 'function\s+\K[a-zA-Z]+(?=\s*\()' Classes/ | sort -u)
 ```
 
 For CLI commands:

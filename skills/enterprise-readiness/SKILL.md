@@ -1,12 +1,14 @@
 ---
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 name: enterprise-readiness
 description: "Use when evaluating projects for production or enterprise readiness, implementing supply chain security (SLSA, cosign, SBOMs, pnpm), hardening CI/CD pipelines, establishing quality gates (TYPO3: CI matrix PHP 8.2-8.5 x TYPO3 12.4/13.4/14.3 LTS), pursuing OpenSSF Best Practices Badge (Passing/Silver/Gold) or OSPS Baseline levels, reviewing code quality, writing ADRs, or configuring Git hooks and CI pipelines."
 license: "(MIT AND CC-BY-SA-4.0). See LICENSE-MIT and LICENSE-CC-BY-SA-4.0"
-compatibility: "Requires gh CLI, python3, cosign, docker."
+compatibility: "Requires uv (runs the scripts on Python 3.11 or later), gh CLI, cosign, docker."
 metadata:
-  author: Netresearch DTT GmbH
-  version: "4.18.2"
-  repository: https://github.com/netresearch/enterprise-readiness-skill
+  author: Lufox Digital GmbH
+  version: "4.20.4"
+  repository: https://github.com/lufox-digital/enterprise-readiness-skill
 allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/*) Bash(bash ${CLAUDE_SKILL_DIR}/scripts/*) Bash(gh:*) Bash(cosign:*) Read Write Glob Grep
 ---
 
@@ -25,7 +27,7 @@ allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/*) Bash(bash ${CLAUDE_SKILL_DIR}
 
 ## Assessment Workflow
 
-1. **Discovery**: Identify platform, languages, existing CI/CD, dependabot.yml
+1. **Discovery**: Identify platform, languages, existing CI/CD, dependabot.yml; check the required root `.bestpractices.json` for maintained public projects (scope and validation: `references/bestpractices-json.md`, ER-74/ER-75).
 2. **Scoring**: Apply checklists; check Scorecard, badge criteria, coverage
 3. **Gap Analysis**: List missing controls by severity
 4. **Implementation**: Apply fixes (SHA-pin actions, harden permissions, add workflows)
@@ -34,6 +36,8 @@ allowed-tools: Bash(${CLAUDE_SKILL_DIR}/scripts/*) Bash(bash ${CLAUDE_SKILL_DIR}
 ## Mandatory Workflows & Badges
 
 Required coverage: CI, CodeQL, Scorecard, dependency review, composer audit, SBOM — as dedicated workflows or jobs calling the netresearch reusable. Badges: CI, Codecov, Scorecard, Best Practices, Baseline. See `references/badges-and-workflows.md`.
+
+Maintained public projects MUST include an evidence-backed `.bestpractices.json` at the repository root, even before badge registration. Create or refresh it from the project's own evidence; omit unknowns. The file proposes answers and does not register a project, save the questionnaire or award a badge. See `references/bestpractices-json.md`.
 
 ## Key Hardening Patterns
 
@@ -62,7 +66,7 @@ Required coverage: CI, CodeQL, Scorecard, dependency review, composer audit, SBO
 | `references/badges-and-workflows.md` | Badge URLs, workflows |
 | `references/mandatory-requirements.md` | Checklist |
 | `references/ci-patterns.md` | CI/CD, hooks |
-| `references/code-review.md` | PR quality |
+| `references/code-review.md` | PR quality and verification claims |
 | `references/slsa-provenance.md` | SLSA Level 3 |
 | `references/signed-releases.md` | Cosign/GPG |
 | `references/openssf-badge-silver.md` | Silver |
@@ -71,7 +75,7 @@ Required coverage: CI, CodeQL, Scorecard, dependency review, composer audit, SBO
 | `references/bestpractices-json.md` | `.bestpractices.json`: pre-fill badge answers from the repo |
 | `references/harden-runner-guide.md` | Harden-Runner |
 | `references/solo-maintainer-guide.md` | Solo-maintainer criteria |
-| `references/npm-pnpm-supply-chain.md` | pnpm |
+| `references/npm-pnpm-supply-chain.md` | pnpm, npm ci, npx, lockfile, Node tooling in a CI job (Sonar S8543/S6505, CodeQL path-injection) |
 | `references/python-pip-supply-chain.md` | pip |
 
 Related skills: `go-development`, `github-project`, `security-audit`, `git-workflow`.

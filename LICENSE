@@ -13,13 +13,17 @@ This repository contains skills adapted from upstream open-source projects.
 Each retains its original copyright and license terms as noted below
 and in each skill's SKILL.md file.
 
-Netresearch DTT GmbH (11 skills)
-  Skills: php-modernization, enterprise-readiness, security-audit, cli-tools,
-          context7, typo3-ddev, typo3-testing, typo3-conformance, typo3-docs,
-          typo3-core-contributions, typo3-extension-upgrade
-  Copyright (c) 2025-2026 Netresearch DTT GmbH
-  License: MIT (code) / CC-BY-SA-4.0 (content/documentation)
-  Source: https://github.com/netresearch
+Lufox Digital GmbH, formerly Netresearch DTT GmbH (16 skills)
+  Skills: enterprise-readiness, php-modernization, security-audit, typo3-a11y,
+          typo3-ckeditor5, typo3-conformance, typo3-core-contributions,
+          typo3-ddev, typo3-docs, typo3-extension-upgrade,
+          typo3-project-upgrade, typo3-site-conformance, typo3-testing,
+          typo3-typoscript-ref, typo3-upgrade-effort-model, typo3-vite
+  Copyright (c) 2024-2026 Lufox Digital GmbH
+  License: MIT (code) / CC-BY-SA-4.0 (content/documentation);
+           typo3-testing's runTests.sh template, derived from TYPO3 Core,
+           stays GPL-2.0-or-later (see its LICENSE-GPL-2.0)
+  Source: https://github.com/lufox-digital
 
 Supabase (1 skill)
   Skill: postgres-best-practices

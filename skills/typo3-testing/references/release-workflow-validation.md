@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Release Workflow Validation Before Tagging
 
 Reusable workflows referenced inside `.github/workflows/release.yml` are resolved

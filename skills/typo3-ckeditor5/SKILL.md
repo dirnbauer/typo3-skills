@@ -1,4 +1,6 @@
 ---
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 name: typo3-ckeditor5
 description: "Use when developing CKEditor 5 custom plugins for TYPO3 v12+ (v14.3 LTS bundles CKE5 v47; v13 shipped 41-42), configuring RTE presets, migrating from CKEditor 4, customizing toolbars, dark/light-mode context (on by default in v14, #106964), or fixing rich text editing issues. Triggers: CKE5, RTE config, YAML preset, editor plugin, jQuery removal, backend JS, CKEditor 47."
 ---
@@ -15,9 +17,9 @@ CKEditor 5 integration patterns for TYPO3: custom plugins, configuration, and mi
 
 ## Reference Files
 
-- `references/ckeditor5-architecture.md` - Gotchas: figcaption, view-vs-DOM elements
-- `references/typo3-integration.md` - TYPO3-specific patterns
-- `references/plugin-development.md` - TYPO3 wiring, consumable API, jQuery-free dialogs
+- `references/ckeditor5-architecture.md` - Gotchas: figcaption upcast and width, widget layout CSS, link indicators, view-vs-DOM elements
+- `references/typo3-integration.md` - TYPO3-specific patterns, contentsCss prefixing, image style variants
+- `references/plugin-development.md` - TYPO3 wiring, consumable API, jQuery-free dialogs, XLIFF labels, dialog round trips
 - `references/migration-guide.md` - CKEditor 4->5 migration
 
 ## Quick Reference
@@ -58,6 +60,16 @@ class MyCommand extends Command {
 }
 ```
 
+An enabled control must act on the selection. For a custom model element, the
+Style dropdown needs `StyleUtils` listeners (`isStyleEnabledForBlock`,
+`isStyleActiveForBlock`, `getAffectedBlocks`), GHS `addModelHtmlClass` and
+`removeModelHtmlClass` decorated and answered by setting the element's own
+`class` attribute, and a `class` attribute downcast; otherwise it is enabled and
+does nothing (rte_ckeditor_image [37c641c2](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/37c641c2ba6e0e3891b0165ef7b4f4c8a2f308b5), [b477ab53](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/b477ab539b7c70e1af5d38724e109969e0edf2a5)).
+
+Every user-visible string comes from XLIFF and is read with a fallback that cannot
+throw: see `references/plugin-development.md`, "User-Visible Labels".
+
 ## jQuery Removal (Critical)
 
 TYPO3 backend JS is dropping jQuery without deprecation period. CKEditor 5 plugins must use native APIs only:
@@ -94,4 +106,4 @@ CKEditor 5 is a complete rewrite -- no compatibility layer. Migration requires f
 
 ---
 
-> **Contributing:** https://github.com/netresearch/typo3-ckeditor5-skill
+> **Contributing:** https://github.com/lufox-digital/typo3-ckeditor5-skill

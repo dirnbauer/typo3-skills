@@ -1,4 +1,6 @@
 ---
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 name: typo3-vite
 description: "Use when configuring Vite 7 for TYPO3 v13/v14 LTS projects, setting up SCSS architecture with Bootstrap 5.3 theming, creating entrypoints per content element, optimizing SVGs, configuring PostCSS (autoprefixer, cssnano), loading local fonts, or customizing Bootstrap variables. v14 removed core asset concat/compression (#108055) — external build tool is now mandatory. Also triggers for: asset hashing, Gzip/Brotli compression, SCSS import chain, post-v14 frontend build pipelines, stale page cache after a build."
 ---
@@ -29,7 +31,7 @@ Assets loaded via `<vite:asset>` ViewHelper automatically get nonce attributes f
 
 ### Dev Server `allowedHosts` Trap
 
-Vite enforces host-header checks by default: without `allowedHosts: true` and `cors: true` in the `server:` block, the dev server returns HTTP 403 "Blocked request" for any host header other than `localhost` -- breaking HMR behind a reverse proxy (Traefik, nginx). Default since the [GHSA-vg6x-rcgg-rjx6](https://github.com/vitejs/vite/security/advisories/GHSA-vg6x-rcgg-rjx6) fix (4.5.6/5.4.12/6.0.9); every Vite 7.x/8.x release enforces it. Set both options **inside the single existing `server:` block** -- a second `server: { ... }` literal silently overwrites the first's keys without warning. See `references/vite-configuration.md`.
+Vite enforces host-header checks by default on an HTTP dev server: a host header that is not `localhost`, under `.localhost`, an IP address, the host named in `server.host`, `server.hmr.host`, `preview.host` or `server.origin`, or listed in `server.allowedHosts` or the `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` environment variable gets HTTP 403 "Blocked request" -- breaking HMR behind a reverse proxy (Traefik, nginx). Default since the [GHSA-vg6x-rcgg-rjx6](https://github.com/vitejs/vite/security/advisories/GHSA-vg6x-rcgg-rjx6) fix (4.5.6/5.4.12/6.0.9); every Vite 7.x/8.x release enforces it. List the proxy's hostnames explicitly -- `allowedHosts: ['.ddev.site']` (a leading dot allows the domain and every subdomain) plus any `additional_fqdns` -- and allow the same origins in `cors` (default: localhost only); `cors` controls cross-origin loading, not the 403. Never use `allowedHosts: true` or `cors: true`: both let any website read the dev server's sources. Set the options **inside the single existing `server:` block** -- a second `server: { ... }` literal silently overwrites the first's keys without warning. See `references/vite-configuration.md`.
 
 ### Stale Page Cache After a Build Trap
 

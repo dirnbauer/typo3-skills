@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 
 #
 # Extract Repository Metadata
@@ -15,18 +17,21 @@ set -e
 # Colors
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
-RED='\033[0;31m'
 NC='\033[0m'
 
 # Configuration
-PROJECT_DIR="$(pwd)"
-DATA_DIR="${PROJECT_DIR}/.claude/docs-extraction/data"
-CACHE_DIR="${PROJECT_DIR}/.claude/docs-extraction/cache"
+DATA_DIR="$(bash "$(dirname "${BASH_SOURCE[0]}")/extraction-dir.sh")/data"
+CACHE_DIR="$(bash "$(dirname "${BASH_SOURCE[0]}")/extraction-dir.sh")/cache"
 OUTPUT_FILE="${DATA_DIR}/repo_metadata.json"
 CACHE_FILE="${CACHE_DIR}/repo_metadata.json"
 
 mkdir -p "${DATA_DIR}"
 mkdir -p "${CACHE_DIR}"
+
+# Intermediate files go to a private directory (mktemp -d, mode 0700), never
+# to fixed names in a shared /tmp.
+WORK_DIR="$(mktemp -d)"
+trap 'rm -rf "${WORK_DIR}"' EXIT
 
 # Check cache (24 hour TTL)
 if [ -f "${CACHE_FILE}" ]; then
@@ -88,21 +93,18 @@ if [ "$REPO_TYPE" = "github" ]; then
         name: .name,
         published_at: .published_at,
         prerelease: .prerelease
-    })' > /tmp/releases.json
+    })' > "${WORK_DIR}/releases.json"
 
     # Get contributors
     gh api "repos/${REPO_URL}/contributors?per_page=10" --jq 'map({
         login: .login,
         contributions: .contributions
-    })' > /tmp/contributors.json
+    })' > "${WORK_DIR}/contributors.json"
 
     # Merge into output file
-    jq --slurpfile releases /tmp/releases.json --slurpfile contributors /tmp/contributors.json \
-        '. + {releases: $releases[0], contributors: $contributors[0]}' "${OUTPUT_FILE}" > /tmp/merged.json
-    mv /tmp/merged.json "${OUTPUT_FILE}"
-
-    # Clean up temp files
-    rm -f /tmp/releases.json /tmp/contributors.json
+    jq --slurpfile releases "${WORK_DIR}/releases.json" --slurpfile contributors "${WORK_DIR}/contributors.json" \
+        '. + {releases: $releases[0], contributors: $contributors[0]}' "${OUTPUT_FILE}" > "${WORK_DIR}/merged.json"
+    mv "${WORK_DIR}/merged.json" "${OUTPUT_FILE}"
 
     echo -e "${GREEN}✓ GitHub metadata extracted: ${OUTPUT_FILE}${NC}"
 
@@ -116,8 +118,10 @@ elif [ "$REPO_TYPE" = "gitlab" ]; then
 
     echo "Extracting GitLab metadata..."
 
-    # Get repository info
-    glab api "projects/$(echo ${REPO_URL} | sed 's/\//%2F/g')" --jq '{
+    # Get repository info. glab api has no --jq option, so jq shapes the
+    # response; under set -e a failed request stops the script here.
+    project_json=$(glab api "projects/${REPO_URL//\//%2F}")
+    jq '{
         extraction_date: now | todate,
         repository: {
             type: "gitlab",
@@ -131,7 +135,7 @@ elif [ "$REPO_TYPE" = "gitlab" ]; then
             created_at: .created_at,
             updated_at: .last_activity_at
         }
-    }' > "${OUTPUT_FILE}"
+    }' <<<"$project_json" > "${OUTPUT_FILE}"
 
     echo -e "${GREEN}✓ GitLab metadata extracted: ${OUTPUT_FILE}${NC}"
 fi

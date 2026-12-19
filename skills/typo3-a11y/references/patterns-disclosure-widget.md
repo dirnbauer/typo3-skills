@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Pattern: Disclosure Widgets & Accordions
 
 Accessible show/hide patterns for disclosure widgets and accordions.

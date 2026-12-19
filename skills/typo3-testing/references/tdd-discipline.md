@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # TDD Discipline
 
 The strict loop used for bug fixes and new features. Prevents "tested and verified" claims that turn out to be wishful thinking.
@@ -14,6 +17,15 @@ For every bug fix, follow this sequence. Do not deviate. Do not ask the user for
 5. **Run the full suite** (`-s unit`, `-s functional`) and linters (`-s phpstan`, `-s cgl`). Must all pass.
 6. **If anything fails, iterate.** Do not report the fix as done. Try up to 5 distinct approaches before escalating.
 7. **Only then open the PR.** The PR description must include the name of the reproduction test and the one-line verification command.
+
+## What the Evidence Establishes
+
+Passing tests are evidence for their exercised cases. If a proposed bug
+reproduction passes immediately, check whether it reaches the reported failure;
+the baseline can still describe already-correct behavior. For persistence and
+concurrency claims, choose the real boundary using
+[crash-and-concurrency-testing.md](crash-and-concurrency-testing.md). A passing
+exception test does not establish behavior when the process is killed.
 
 ## Forbidden Phrases Without Evidence
 
@@ -67,7 +79,7 @@ Individual tests that legitimately need more time must document why in a comment
 
 ## Cross-Version Test Worktree Authority
 
-When testing across TYPO3 v11/v12/v13/v14, use a separate worktree per version — never switch branches in place. The `.bare/` bare-clone layout this assumes (setup commands, absolute-path rules, cache safety) is documented in [`typo3-extension-upgrade-skill/references/multi-version-worktrees.md`](https://github.com/netresearch/typo3-extension-upgrade-skill/blob/main/skills/typo3-extension-upgrade/references/multi-version-worktrees.md) — set that up first, then:
+When testing across TYPO3 v11/v12/v13/v14, use a separate worktree per version — never switch branches in place. The `.bare/` bare-clone layout this assumes (setup commands, absolute-path rules, cache safety) is documented in [`typo3-extension-upgrade-skill/references/multi-version-worktrees.md`](https://github.com/lufox-digital/typo3-extension-upgrade-skill/blob/main/skills/typo3-extension-upgrade/references/multi-version-worktrees.md) — set that up first, then:
 
 ```bash
 git -C .bare worktree add ../TYPO3_11 TYPO3_11

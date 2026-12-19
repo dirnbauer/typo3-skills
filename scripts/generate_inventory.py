@@ -37,8 +37,8 @@ def main():
     text = re.sub(r"\b\d+ skills, plus an always-on", f"{total} skills, plus an always-on", text)
     text = re.sub(r"\*\*\d+ `typo3-\*` skills and \d+ (?:existing\s+)?supporting skills\*\*",
                   f"**{typo3_count} `typo3-*` skills and {total - typo3_count} supporting skills**", text)
-    text = re.sub(r"\*\*\d+ explicitly selected Netresearch repositories\*\*",
-                  f"**{len(lock['skills'])} explicitly selected Netresearch repositories**", text)
+    text = re.sub(r"\*\*\d+ explicitly selected Lufox repositories\*\*",
+                  f"**{len(lock['skills'])} explicitly selected Lufox repositories**", text)
     text = re.sub(r"\d+ of the \d+ are (?:not authored by webconsulting and are )?vendored",
                   f"{vendor_count} of the {total} are vendored", text)
     readme.write_text(text)
@@ -46,8 +46,8 @@ def main():
     text = re.sub(r"\*\*\d+ skills\*\*", f"**{total} skills**", agents.read_text())
     # Curated routing prose stays; only machine-sourced vendor rows are refreshed.
     for name, desc, owner, _ in skills:
-        if owner == 'Netresearch':
-            row = f"| `{name}` | **Netresearch** (vendored) | {summary(desc, 115)} |"
+        if owner == 'Lufox':
+            row = f"| `{name}` | **Lufox** (vendored) | {summary(desc, 115)} |"
             text = re.sub(rf"^\| `{re.escape(name)}` \|.*$", lambda _: row, text, flags=re.M)
     marker = "### Not yet routed"
     if marker in text:
@@ -71,13 +71,13 @@ def main():
     text = vendor.read_text()
     start = text.index("| Skill | Upstream | Source | Commit | Synced |")
     end = text.index("## Attribution", start)
-    retained = [line for line in text[start:end].splitlines() if line.startswith("| `") and "| Netresearch |" not in line]
-    rows = [f"| `{s['name']}` | Netresearch | {s['repository']} | `{s['commit']}` | {lock['checked_at'][:10]} |" for s in lock["skills"]]
+    retained = [line for line in text[start:end].splitlines() if line.startswith("| `") and "| Lufox |" not in line]
+    rows = [f"| `{s['name']}` | Lufox | {s['repository']} | `{s['commit']}` | {lock['checked_at'][:10]} |" for s in lock["skills"]]
     table = "| Skill | Upstream | Source | Commit | Synced |\n|---|---|---|---|---|\n" + "\n".join(sorted(retained + rows))
     vendored_total = len(retained) + len(rows)
     table += f"\n\n{vendored_total} vendored skills · {total - vendored_total} collection-maintained skills · {total} total.\n\n"
     vendor.write_text(text[:start] + table + text[end:])
-    print(f"Refreshed README/AGENTS/VENDORED inventories: {total} skills, {len(rows)} pinned Netresearch skills.")
+    print(f"Refreshed README/AGENTS/VENDORED inventories: {total} skills, {len(rows)} pinned Lufox skills.")
 
 
 if __name__ == "__main__":

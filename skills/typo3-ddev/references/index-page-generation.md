@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Index Page Generation for TYPO3 DDEV Projects
 
 ## Purpose
@@ -6,11 +9,11 @@ Generate a professional overview page (`index.html`) that serves as the main ent
 
 ## Branding
 
-Netresearch branding (colors, fonts, logo, HTML template) is owned by the [`netresearch-branding`](https://github.com/netresearch/netresearch-branding-skill/blob/main/skills/netresearch-branding/SKILL.md) skill — invoke it before generating the index page rather than hardcoding brand facts here. Base the page on its [`templates/landing-page.html`](https://github.com/netresearch/netresearch-branding-skill/blob/main/skills/netresearch-branding/templates/landing-page.html); for extension-specific requirements (icon, `composer.json`/`ext_emconf.php` fields) see its [`references/typo3-extension-branding.md`](https://github.com/netresearch/netresearch-branding-skill/blob/main/skills/netresearch-branding/references/typo3-extension-branding.md).
+Base the page on `assets/templates/index.html.template`, which `ddev generate-index` fills in. The template is neutral: it defines plain colour and font custom properties at the top of its `<style>` block and names no brand.
 
-**Detection:** Netresearch project if `composer.json` vendor is `netresearch/` or the git remote contains `netresearch`; otherwise fall back to plain TYPO3 orange `#FF8700` with system fonts (no company skill to invoke).
+When the organisation has a branding of its own (a branding skill, a style guide, design tokens or brand information the project or user provides), apply it by overriding those custom properties. Otherwise keep the neutral defaults. Do not guess brand facts.
 
-**Known failure mode:** an agent generates the page without invoking `netresearch-branding` first, producing generic colors/system fonts, an externally-linked (not embedded) logo, or an extension name with underscores instead of the composer-name's hyphens. Fix: explicitly invoke `netresearch-branding` before generating, embed its logo SVG inline (never link it externally), and read the extension name from `composer.json` `name`.
+**Known failure mode:** an agent generates the page with an externally-linked (not embedded) image, or an extension name with underscores instead of the composer-name's hyphens. Fix: embed any image inline (never link it externally), and read the extension name from `composer.json` `name`.
 
 ## HTML Template Structure
 
@@ -66,8 +69,8 @@ Netresearch branding (colors, fonts, logo, HTML template) is owned by the [`netr
 **Template variables to replace:**
 - `{{PROJECT_NAME}}` - Extension display name
 - `{{DDEV_SITENAME}}` - DDEV project name
-- `{{PRIMARY_COLOR}}` - Brand primary color
-- `{{ACCENT_COLOR}}` - Brand accent color
+- `{{PRIMARY_COLOR}}` - Primary color
+- `{{ACCENT_COLOR}}` - Accent color
 - `{{TEXT_COLOR}}` - Body text color
 - `{{FONT_HEADLINE}}` - Headline font family
 - `{{FONT_BODY}}` - Body font family
@@ -214,7 +217,7 @@ $description = $composerJson['description'] ?? '';
     <header>
         <h1><?= htmlspecialchars($extensionName) ?></h1>
         <p><?= htmlspecialchars($description) ?></p>
-        <div class="git-info">Branch: <?= $gitBranch ?> @ <?= $gitCommitShort ?></div>
+        <div class="git-info">Branch: <?= htmlspecialchars($gitBranch) ?> @ <?= htmlspecialchars($gitCommitShort) ?></div>
     </header>
     <!-- Links to TYPO3 backends, documentation, etc. -->
 </body>
@@ -225,7 +228,7 @@ $description = $composerJson['description'] ?? '';
 
 Before finalizing the index page:
 
-- [ ] `netresearch-branding` invoked (or fallback applied) per the Branding section above
+- [ ] Neutral template used, or the organisation's branding applied per the Branding section above
 - [ ] All TYPO3 version links present
 - [ ] Backend credentials displayed
 - [ ] **Git branch and commit displayed**

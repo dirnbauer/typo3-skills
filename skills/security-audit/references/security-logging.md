@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Security Logging and Monitoring Patterns
 
 ## Overview
@@ -600,6 +603,16 @@ $logger->warning('Authentication failure for {username}', [
 
 ### Audit Trail Requirements
 
+Entry fields and successful logger calls do not establish durable coverage of
+every mutation. Check whether the mutation, its audit row and any required
+relations or anchor commit together on the same actual connection. A later
+postcondition or `catch` cannot run after abrupt process loss. Synchronous event
+listeners may write through the same transactional connection; their external
+side effects and remote sinks do not share that commit. Post-commit publication
+alone does not promise reliable eventual delivery. When ordering affects the
+requested security guarantee, see [Formal Model Checking](formal-model-checking.md)
+for bounded analysis and the separate implementation evidence it requires.
+
 Every security log entry should answer five questions:
 
 | Question | Field | Example |
@@ -791,6 +804,20 @@ monolog:
             level: debug
             channels: ['!security', '!audit']
 ```
+
+**A `fingers_crossed` handler drops warnings.** It buffers every record and
+writes the buffer only when a record reaches `action_level` (`error` in the
+usual production recipe). Lowering a security event from error to warning, or
+no longer logging an error in the same request, therefore removes it from the
+production log, while development and unit tests still show it. Give such
+events a channel and a handler of their own (as above) and test against the
+production handler configuration, with a warning-only request. Observed on
+[lufox-digital/timetracker#970](https://github.com/lufox-digital/timetracker/pull/970):
+refused LDAP logins of unknown usernames would have left the log, fixed in
+[#984](https://github.com/lufox-digital/timetracker/pull/984) before a release.
+The record appears twice when the request also logs an error, unless the
+buffered handler excludes the channel; excluding it also keeps that channel's
+errors from flushing the buffer.
 
 ```php
 <?php

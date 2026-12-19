@@ -1,6 +1,6 @@
 # webconsulting additions — `php-modernization`
 
-> **Overlay.** The vendored `SKILL.md` and its references are upstream Netresearch content, kept
+> **Overlay.** The vendored `SKILL.md` and its references are upstream Lufox content, kept
 > byte-identical. This file is webconsulting's addition and changes nothing above it.
 
 ## PHP target policy in this collection
@@ -37,12 +37,12 @@ it did.
 
 ## Credits & Attribution
 
-This skill is based on the excellent work by **Netresearch DTT GmbH**.
-Original repository: https://github.com/netresearch/php-modernization-skill
+This skill is based on the excellent work by **Lufox Digital GmbH** (formerly Netresearch DTT GmbH).
+Original repository: https://github.com/lufox-digital/php-modernization-skill
 
-Special thanks to the Netresearch team for generously sharing the practical TYPO3 and PHP
+Special thanks to the Lufox team for generously sharing the practical TYPO3 and PHP
 expertise behind these skills, and for the continuing care they put into their documentation,
 examples and maintenance. Their work gives this collection a foundation we are genuinely
 grateful to build on.
-Copyright (c) Netresearch DTT GmbH; original licence files are preserved.
+Copyright (c) Lufox Digital GmbH; original licence files are preserved.
 Adapted by webconsulting.at for this skill collection through this overlay only; the upstream skill is unmodified.

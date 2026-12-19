@@ -43,12 +43,12 @@ SOURCE_MAP: dict[str, dict[str, str | None]] = {
         "url": "https://github.com/openclaw/agent-skills",
     },
     "cli-tools": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/cli-tools-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/cli-tools-skill",
     },
     "context7": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/context7-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/context7-skill",
     },
     "thermo-nuclear-code-quality-review": {
         "owner": "Cursor",
@@ -68,8 +68,8 @@ SOURCE_MAP: dict[str, dict[str, str | None]] = {
         "url": "https://github.com/anthropics/skills/tree/main/skills/document-processing",
     },
     "enterprise-readiness": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/enterprise-readiness-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/enterprise-readiness-skill",
     },
     "excalidraw": {
         "owner": "ooiyeefei",
@@ -330,8 +330,8 @@ SOURCE_MAP: dict[str, dict[str, str | None]] = {
         "url": "https://github.com/stevysmith/og-image-skill",
     },
     "php-modernization": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/php-modernization-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/php-modernization-skill",
     },
     "postgres-best-practices": {
         "owner": "Supabase",
@@ -366,8 +366,8 @@ SOURCE_MAP: dict[str, dict[str, str | None]] = {
         "url": "https://github.com/remotion-dev/skills",
     },
     "security-audit": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/security-audit-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/security-audit-skill",
     },
     "security-incident-reporting": {"owner": "webconsulting", "url": None},
     "shadcn-ui": {
@@ -405,8 +405,8 @@ SOURCE_MAP: dict[str, dict[str, str | None]] = {
     "typo3-accessibility": {"owner": "webconsulting", "url": None},
     "typo3-batch": {"owner": "webconsulting", "url": None},
     "typo3-conformance": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/typo3-conformance-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/typo3-conformance-skill",
     },
     "typo3-content-blocks": {"owner": "webconsulting", "url": None},
     "typo3-shadcn-content-elements": {
@@ -414,21 +414,21 @@ SOURCE_MAP: dict[str, dict[str, str | None]] = {
         "url": "https://github.com/dirnbauer/webconsulting-skills",
     },
     "typo3-core-contributions": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/typo3-core-contributions-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/typo3-core-contributions-skill",
     },
     "typo3-datahandler": {"owner": "webconsulting", "url": None},
     "typo3-ddev": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/typo3-ddev-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/typo3-ddev-skill",
     },
     "typo3-docs": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/typo3-docs-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/typo3-docs-skill",
     },
     "typo3-extension-upgrade": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/typo3-extension-upgrade-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/typo3-extension-upgrade-skill",
     },
     "typo3-fractor": {"owner": "webconsulting", "url": None},
     "typo3-icon14": {"owner": "webconsulting", "url": None},
@@ -457,8 +457,8 @@ SOURCE_MAP: dict[str, dict[str, str | None]] = {
     },
     "typo3-solr": {"owner": "webconsulting", "url": None},
     "typo3-testing": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/typo3-testing-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/typo3-testing-skill",
     },
     "typo3-translations": {
         "owner": "webconsulting",
@@ -470,8 +470,8 @@ SOURCE_MAP: dict[str, dict[str, str | None]] = {
     },
     "typo3-webcomponents": {"owner": "webconsulting", "url": None},
     "typo3-vite": {
-        "owner": "Netresearch",
-        "url": "https://github.com/netresearch/typo3-vite-skill",
+        "owner": "Lufox",
+        "url": "https://github.com/lufox-digital/typo3-vite-skill",
     },
     "typo3-v14-reference": {"owner": "webconsulting", "url": None},
     "typo3-workspaces": {"owner": "webconsulting", "url": None},
@@ -520,7 +520,8 @@ GITHUB_OWNER_LABELS = {
     "giuseppe-trisciuoglio": "Giuseppe Trisciuoglio",
     "heygen-com": "HeyGen",
     "mattpocock": "Matt Pocock",
-    "netresearch": "Netresearch",
+    "lufox-digital": "Lufox",
+    "netresearch": "Lufox",
     "openclaw": "Peter Steinberger",
     "openhands": "OpenHands",
     "ooiyeefei": "ooiyeefei",
@@ -675,8 +676,8 @@ def discover_source_info(skill_name: str, text: str) -> tuple[str, str | None, l
     if owner is None and source_url:
         owner = owner_from_url(source_url)
 
-    if owner is None and "Netresearch DTT GmbH" in text:
-        owner = "Netresearch"
+    if owner is None and ("Lufox Digital GmbH" in text or "Netresearch DTT GmbH" in text):
+        owner = "Lufox"
 
     if owner is None:
         owner = "webconsulting"
@@ -831,7 +832,7 @@ def write_markdown(audits: list[SkillAudit]) -> None:
         "",
         "## High-Signal Repo Findings",
         "",
-        "- `install.sh` previously mutated every `SKILL.md` by appending a Netresearch credit line. That behavior has been removed, but existing Netresearch attributions are preserved per current repo policy.",
+        "- `install.sh` previously mutated every `SKILL.md` by appending a Netresearch (now Lufox) credit line. That behavior has been removed, but existing Lufox attributions are preserved per current repo policy.",
         "- `web-platform-design` had a duplicate frontmatter name that collided with `web-design-guidelines`; it now uses `web-platform-design`.",
         "- `refactor-clean` had a mismatched frontmatter name plus a truncated description; both have been corrected.",
         "",

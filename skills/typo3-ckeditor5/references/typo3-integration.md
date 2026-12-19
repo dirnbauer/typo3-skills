@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # CKEditor 5 TYPO3 Integration
 
 ## Overview
@@ -201,6 +204,59 @@ processing:
     - embed
 ```
 
+### Preset Pitfalls
+
+**Do not import the core `Default.yaml` into a custom preset.** YAML imports
+merge lists by appending (`ArrayUtility::replaceAndAppendScalarValuesRecursive`),
+so your `toolbar.items`, `heading.options` and `style.definitions` are added to
+the core ones instead of replacing them. Import the building blocks the core
+`Default.yaml` itself uses and define the lists yourself:
+
+```yaml
+imports:
+  - { resource: 'EXT:rte_ckeditor/Configuration/RTE/Processing.yaml' }
+  - { resource: 'EXT:rte_ckeditor/Configuration/RTE/Editor/Base.yaml' }
+  - { resource: 'EXT:rte_ckeditor/Configuration/RTE/Editor/Plugins.yaml' }
+```
+
+**The alignment dropdown always offers justify.** `CKEditor5Migrator::handleAlignmentPlugin()`
+rebuilds `alignment.options` with all four entries (left, center, right,
+justify); a custom `options` list only changes the class names. To offer fewer
+alignments, use single buttons instead of the `alignment` dropdown:
+
+```yaml
+editor:
+  config:
+    toolbar:
+      items:
+        - alignment:left
+        - alignment:center
+        - alignment:right
+    alignment:
+      options:
+        - { name: 'left', className: 'text-start' }
+        - { name: 'center', className: 'text-center' }
+        - { name: 'right', className: 'text-end' }
+```
+
+### contentsCss Selectors Are Prefixed
+
+TYPO3 rewrites every selector of a `contentsCss` file to
+`#<editor-id> .ck-content <selector>`, plus `.ck-fullscreen__editable .ck-content <selector>`
+when the toolbar has `fullscreen`; a leading `:root`, `html` or `body` is replaced
+by the prefix instead (`:root` becomes `#<editor-id> .ck-content`) (`prefixContentsCss()` in
+`rte_ckeditor/Resources/Public/JavaScript/ckeditor5.js`, v13.4.41 and v14.3.13).
+`.ck-content` is the editable root, the same element that carries
+`.ck-editor__editable` (`EditableUIView` sets both, CKEditor v41.0.0 and v47.0.0), so a selector starting with `.ck-editor__editable` never
+matches the editable root; it can still match a nested editable such as an image
+caption, which carries the class too (rte_ckeditor_image [f476cc45](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/f476cc4540762030f16441cad0385819bbd0beff); [3c87890f](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/3c87890faaa9ce9d9cdf63e8d9fc38d33cbf44e9) found the old
+rules had been dead code all along).
+
+- Write selectors relative to the content: `figure.image`, not
+  `.ck-editor__editable figure.image`.
+- Prove that a rule applies: in the running editor, read `getComputedStyle()` of
+  the target element. A rule that never matches looks like a rule with no effect.
+
 ## PHP Registration
 
 ### Preset Registration
@@ -299,6 +355,7 @@ return [
 // Resources/Public/JavaScript/Ckeditor/Plugins/MyPlugin.js
 import { Plugin } from '@ckeditor/ckeditor5-core';
 import { ButtonView } from '@ckeditor/ckeditor5-ui';
+import { getBackendLabel } from './backend-label.js';
 
 export default class MyPlugin extends Plugin {
     static get pluginName() {
@@ -313,7 +370,8 @@ export default class MyPlugin extends Plugin {
             const buttonView = new ButtonView(locale);
 
             buttonView.set({
-                label: 'My Plugin',
+                // XLIFF label with English fallback (plugin-development.md, "User-Visible Labels")
+                label: getBackendLabel('my_extension.myPlugin', 'My Plugin'),
                 tooltip: true,
                 withText: true
             });
@@ -389,20 +447,46 @@ processing:
   allowAttributes:
     - { attribute: 'data-*', elements: '*' }
 
-  # Custom transformations
-  HTMLparser_db:
-    # Settings applied when saving to database
-    allowTags: 'p,br,strong,em,a,ul,ol,li'
-    denyTags: 'script,style'
-
   HTMLparser_rte:
     # Settings applied when loading into RTE
     stripEmptyTags: 1
 
+  # Last pass before the content is stored: strip table sizes pasted from Word
   exitHTMLparser_db:
-    # Settings after processing for database
-    keepNonMatchedTags: 0
+    keepNonMatchedTags: 1   # keep every tag not listed under tags
+    tags:
+      table:
+        fixAttrib:
+          style: { unset: 1 }
+          width: { unset: 1 }
+          height: { unset: 1 }
+      td:
+        fixAttrib:
+          style: { unset: 1 }
+          width: { unset: 1 }
+      th:
+        fixAttrib:
+          style: { unset: 1 }
+          width: { unset: 1 }
 ```
+
+Which parser sees which tag (verified on TYPO3 v14 with the core `Processing.yaml`):
+
+- `HTMLparser_db` runs inside `TS_transform_db` on the content *between* block
+  elements only. `<table>`, `<ul>`, `<blockquote>` and other block elements pass
+  through untouched, so `HTMLparser_db.tags.table.fixAttrib` never fires.
+- `exitHTMLparser_db` runs on the whole document. Use it for attribute cleanup
+  that has to reach block elements.
+- `keepNonMatchedTags: 0` removes every tag that is not listed under `tags`.
+  Without a `tags` list it turns `<p>Hi <strong>x</strong></p>` into `Hi x`,
+  i.e. it strips all markup on save. Use `keepNonMatchedTags: 1` unless you list
+  every allowed tag.
+- No extra switch is needed: the YAML-to-TypoScript conversion in `Richtext`
+  sets `exitHTMLparser_db = 1` for every array key it converts.
+
+In the editor, `htmlSupport.disallow` keeps pasted styles out of the model; the
+`exitHTMLparser_db` rule is the safety net for content saved through source
+editing or imports.
 
 ### PHP Processing Hook
 
@@ -480,7 +564,7 @@ Example: `t3://page?uid=1 _blank link-class "Link Title" &L=1&type=123`
 | Position | Parameter | Description |
 |----------|-----------|-------------|
 | 1 | URL | Link target (t3://page, https://, file:...) |
-| 2 | Target | Window target (_blank, _self, _top, _parent) |
+| 2 | Target | Window target (`_blank`, `_self`, `_top`, `_parent`) |
 | 3 | Class | CSS class for the link element |
 | 4 | Title | Link title (must be quoted if contains spaces) |
 | 5 | Params | Additional URL parameters (&L=1&type=123) |
@@ -650,6 +734,23 @@ editor:
         - { name: 'imageResize:75', value: '75', label: '75%' }
 ```
 
+### Image Style Variants
+
+Offer each image style in every toolbar that shows its siblings, and style it
+for every element it can be applied to. A balloon toolbar listed left, center and
+right but not inline (rte_ckeditor_image [f05c9278](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/f05c9278ef73b9b400c6cc92065704624625d761)), and
+`figure.image-inline` had no CSS rule ([9840c21a](https://github.com/lufox-digital/t3x-rte_ckeditor_image/commit/9840c21a5837f9481f1238b7db0154a034929140)). Write these rules
+against the output classes (`figure.image-inline`, `img.image-inline`), never
+against `.ck-widget` (see ckeditor5-architecture.md, "Widget Layout Belongs to
+CKEditor"). If your editing view puts the style class on the widget element
+itself (CKEditor's native image does), that rule applies to the class: in
+contentsCss set what CKEditor's `imagestyle.css` sets on style classes
+(`float`, `clear`, `margin`, `max-width`), and put `display` and
+`vertical-align` in the frontend CSS only. The native inline image is
+`inline-flex` in the editor, so the same properties on its inner `img` have no
+effect. rte_ckeditor_image could set them on `figure.image-inline` because that
+class never reaches its editing view.
+
 ## PageTSConfig Integration
 
 ### Per-Page Configuration
@@ -695,6 +796,52 @@ $GLOBALS['TYPO3_CONF_VARS']['BE']['debug'] = true;
 // Access: /typo3/module/tools/configuration
 // Look under: $GLOBALS['TYPO3_CONF_VARS']['RTE']
 ```
+
+### Inspecting the Effective Configuration
+
+Imports, list merging and the `CKEditor5Migrator` change the preset before it
+reaches the browser. To see what the editor really gets, run a small CLI script
+inside the project (e.g. in the PHP container) after bootstrapping TYPO3. The
+database must be reachable, because the preset is resolved via Page TSconfig:
+
+```php
+<?php
+// var/rte-debug.php - delete after use
+use TYPO3\CMS\Core\Core\Bootstrap;
+use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\NullLogger;
+use TYPO3\CMS\Core\Cache\CacheManager;
+use TYPO3\CMS\Core\Configuration\Loader\YamlFileLoader;
+use TYPO3\CMS\Core\Configuration\Richtext;
+use TYPO3\CMS\Core\TypoScript\TypoScriptService;
+use TYPO3\CMS\RteCKEditor\Configuration\CKEditor5Migrator;
+
+$classLoader = require __DIR__ . '/../vendor/autoload.php';
+SystemEnvironmentBuilder::run(0, SystemEnvironmentBuilder::REQUESTTYPE_CLI);
+$container = Bootstrap::init($classLoader);
+
+// Richtext is a private service, so build it by hand. It resolves imports
+// and converts the YAML preset as the FormEngine does.
+$richtext = new Richtext(
+    $container->get(EventDispatcherInterface::class),
+    $container->get(CacheManager::class)->getCache('runtime'),
+    new YamlFileLoader(new NullLogger()),
+    new TypoScriptService(),
+);
+$conf = $richtext->getConfiguration('tt_content', 'bodytext', 1, 'text', [
+    'richtextConfiguration' => 'my_preset',
+]);
+
+// Applies the same migrations as the backend before rendering the editor
+$conf = (new CKEditor5Migrator($conf))->get();
+print_r($conf['editor']['config']['toolbar']['items']);
+print_r($conf['editor']['config']['alignment'] ?? null);
+```
+
+To test processing rules, pass the converted `proc.` configuration to
+`RteHtmlParser::transformTextForPersistence($html, $procConfig)` and compare the
+stored HTML with your input.
 
 ### JavaScript Debugging
 

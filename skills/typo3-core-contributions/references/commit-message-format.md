@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # TYPO3 Commit Message Format Specification
 
 Complete specification for TYPO3 Core contribution commit messages with examples and validation rules.
@@ -54,9 +57,10 @@ Use `[!!!]` prefix before type for breaking changes:
 
 ### Length Limits
 
+The limits apply to the whole line, `[!!!]` and the type included ("Keep the whole line below 52 characters if possible, but below 72 in any case", [TYPO3 contribution guide, Commit Message](https://docs.typo3.org/m/typo3/guide-contributionworkflow/main/en-us/Appendix/CommitMessage.html)):
+
 - **Recommended**: 52 characters
 - **Absolute maximum**: 72 characters
-- Breaking changes get 5 extra chars: `[!!!]` is not counted against limit
 
 ### Imperative Mood
 
@@ -273,6 +277,15 @@ Releases: main, 14.3
 Reverts: I1234567890abcdef1234567890abcdef12345678
 ```
 
+### Trailers an Agent Must Not Add
+
+The `AGENTS.md` at the root of the Core repository forbids two kinds of trailer, and it overrides any general habit of the agent or its user:
+
+- **`Signed-off-by:`**, not even when asked to commit. It certifies the Developer Certificate of Origin, a statement only the human can make, when they commit or amend the change themselves. Do not run `git commit -s`.
+- **Attribution**: `Co-authored-by:`, `Assisted-by:`, "Generated with …" and the like, in commit messages, code, comments or documentation. Switch off any default attribution the tool adds.
+
+Read the current wording in the Core `AGENTS.md` before the first commit; it is the authority, this summary is a copy (checked 2026-11-04).
+
 ## Complete Examples
 
 ### Example 1: Bugfix
@@ -480,13 +493,13 @@ Use `scripts/validate-commit-message.py`:
 
 ```bash
 # Validate last commit
-./scripts/validate-commit-message.py
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/validate-commit-message.py"
 
 # Validate specific file
-./scripts/validate-commit-message.py --file commit-msg.txt
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/validate-commit-message.py" --file commit-msg.txt
 
 # Strict mode (warnings as errors)
-./scripts/validate-commit-message.py --strict
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/validate-commit-message.py" --strict
 ```
 
 ### Generation
@@ -495,10 +508,10 @@ Use `scripts/create-commit-message.py`:
 
 ```bash
 # Interactive generator
-./scripts/create-commit-message.py --issue 105737 --type BUGFIX
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/create-commit-message.py" --issue 105737 --type BUGFIX
 
 # With breaking change
-./scripts/create-commit-message.py --issue 98765 --type FEATURE --breaking
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/create-commit-message.py" --issue 98765 --type FEATURE --breaking
 ```
 
 ### Template

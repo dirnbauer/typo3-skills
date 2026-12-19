@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 # Java Security Scanner Module
 # Scans Java projects for common vulnerability patterns
 # Part of security-audit-skill multi-language scanning

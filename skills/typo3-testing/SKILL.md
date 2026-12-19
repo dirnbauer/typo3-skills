@@ -1,6 +1,8 @@
 ---
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 name: typo3-testing
-description: "Use when a reported defect has to be reproduced as a failing test before it is fixed, when a change to a template or to any rendered output has to be proved, or when setting up TYPO3 extension test infrastructure, writing unit/functional/E2E tests, configuring PHPUnit 11/12/13, mutation testing, mocking final classes (v14), CI/CD matrix across TYPO3 12/13/14.3 LTS, dev-dependency consolidation via typo3-ci-workflows meta-package, or debugging CI failures. Also triggers on: testing-framework setup, ensure proper testing, test matrix, integration testing, e2e testing, coverage, test generation."
+description: "Use when reproducing defects as failing tests, testing template or rendered output changes, confirming changes on a running TYPO3 instance, or setting up TYPO3 extension tests: unit/functional/E2E, PHPUnit 11-13, mutation testing, final-class mocks (v14), CI matrix across TYPO3 12/13/14.3 LTS, typo3-ci-workflows meta-package, CI failures. Also: transaction rollback, worker crashes, competing requests, testing-framework setup, test matrix, integration/e2e testing, coverage, test generation."
 ---
 
 # TYPO3 Testing Skill
@@ -9,8 +11,9 @@ description: "Use when a reported defect has to be reproduced as a failing test 
 
 A bug report is a test that does not exist yet. Write it from the report's own
 input and expected output, run it, and see it fail for the reason the report
-gives. A test written after the fix proves only that the code does what it
-does.
+gives. A test added after the fix needs a failing baseline or a targeted mutation
+probe before it can be claimed to guard that regression. Passing tests provide
+evidence for the exercised cases, not a proof for every input or execution.
 
 **Output produced through a template is not covered by a unit suite.** The unit
 suite loads PHP classes and never renders a Fluid template, so an edit to a
@@ -57,7 +60,7 @@ Generates a gap report from 73+ checkpoints (PHPUnit, PHPStan, runTests.sh, arch
 | **Architecture** | Layer constraints, dependency rules (phpat) | Fast |
 | **E2E (Playwright)** | User workflows, browser, accessibility | Slow |
 | **Integration** | HTTP client, API mocking, OAuth flows | Medium |
-| **Mutation** | Test quality, 70%+ coverage | CI/Release |
+| **Mutation** | Test quality, 70%+ coverage | Slow: diff in PRs, full run scheduled |
 
 ## runTests.sh - Mandatory
 
@@ -65,13 +68,13 @@ Generates a gap report from 73+ checkpoints (PHPUnit, PHPStan, runTests.sh, arch
 
 ## Git Hooks
 
-Netresearch default: `Build/captainhook.json` (declared in composer.json `extra.captainhook.config`). Verify: `ls Build/captainhook.json .git/hooks/pre-commit` (see `references/captainhook-setup.md`).
+Lufox default: `Build/captainhook.json` (declared in composer.json `extra.captainhook.config`). Verify: `ls Build/captainhook.json .git/hooks/pre-commit` (see `references/captainhook-setup.md`).
 
 ## Commands
 
 ```bash
-# Setup (from skill dir)
-scripts/setup-testing.sh [--with-e2e]
+# Setup (run in the extension root; paths are relative to this skill)
+scripts/setup-testing.sh [-a]   # -a: Codeception acceptance setup
 scripts/validate-setup.sh
 scripts/generate-test.sh <Type> <Class>
 
@@ -87,12 +90,13 @@ Unit tests required (70%+ coverage). Functional tests required for DB operations
 
 ## References (in `references/`, `.md` implied)
 
-`unit-testing.md` | `functional-testing.md` | `functional-test-patterns.md` | `integration-testing.md` | `e2e-testing.md` | `accessibility-testing.md` | `ddev-testing.md` | `test-runners.md` | `architecture-testing.md` | `ci-debugging.md` | `ci-cd.md` | `quality-tools.md` | `mutation-testing.md` | `fuzz-testing.md` | `performance-testing.md` | `typo3-v14-final-classes.md` | `mock-validity.md` | `javascript-testing.md` | `captainhook-setup.md` | `enforcement-rules.md` | `event-dispatch-testing.md` | `crypto-testing.md` | `test-environment-guards.md` | `sonarcloud.md` | `typo3-ci-config-patterns.md` | `tdd-discipline.md` | `ci-workflows-meta-package.md` | `synthetic-secret-fixtures.md` | `release-workflow-validation.md` | `asset-templates-guide.md` | `backend-module-render-verification.md` | `backend-user-access-testing.md` | `framework-compat-gate.md` | `datahandler-silent-rewrites.md`
+`unit-testing.md` | `functional-testing.md` | `functional-test-patterns.md` | `integration-testing.md` | `e2e-testing.md` | `accessibility-testing.md` | `ddev-testing.md` | `test-runners.md` | `architecture-testing.md` | `ci-debugging.md` | `ci-cd.md` | `quality-tools.md` | `mutation-testing.md` | `fuzz-testing.md` | `performance-testing.md` | `typo3-v14-final-classes.md` | `mock-validity.md` | `javascript-testing.md` | `captainhook-setup.md` | `enforcement-rules.md` | `event-dispatch-testing.md` | `crypto-testing.md` | `test-environment-guards.md` | `sonarcloud.md` | `typo3-ci-config-patterns.md` | `tdd-discipline.md` | `ci-workflows-meta-package.md` | `synthetic-secret-fixtures.md` | `release-workflow-validation.md` | `asset-templates-guide.md` | `backend-module-render-verification.md` | `backend-user-access-testing.md` | `framework-compat-gate.md` | `datahandler-silent-rewrites.md` | `live-instance-verification.md`
 
 ### Content Triggers
 
 - CI failures across TYPO3 versions → `ci-debugging.md`
 - Functional tests with TSFE context → `functional-testing.md`
+- Transaction rollback, process loss, competing requests or atomic audit writes → [crash-and-concurrency-testing.md](references/crash-and-concurrency-testing.md)
 - Mock failures across dependency versions → `mock-validity.md`
 - Image/extension tests, `Environment::initialize`, `NormalizedParams` TypeError, `backupGlobals` → `test-environment-guards.md`
 - Event dispatcher testing with try/catch → `event-dispatch-testing.md`
@@ -103,6 +107,9 @@ Unit tests required (70%+ coverage). Functional tests required for DB operations
 - Non-admin BE-user access enforcement → `backend-user-access-testing.md`
 - Code writing through the DataHandler (agent tools, importers, API endpoints), values dropped or rewritten without an error → `datahandler-silent-rewrites.md`
 - Package will not install next to TYPO3 → `framework-compat-gate.md`
+- Confirm a change on a running instance (backend module, content element preview, frontend page, acceptance screenshot), sudo-mode dialog, module content cut off in a screenshot, PHP probe getting a `FailsafeContainer` → `live-instance-verification.md`
+- Vitest with happy-dom, fast-check, legacy jQuery plugin tests, unit test or E2E spec → `javascript-testing.md`; Stryker → `mutation-testing.md`
+- No Playwright / ad-hoc browser check of an EXT:form or JS-driven page → `e2e-testing.md` (CDP fallback)
 
 ## Links
 

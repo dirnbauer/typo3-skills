@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Content Directives Reference
 
 Routing tables, decision guides and observed pitfalls for TYPO3 content

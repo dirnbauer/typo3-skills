@@ -84,8 +84,8 @@ overlay; see [VENDORED.md](VENDORED.md).
 | `typo3-upgrade-migration` | webconsulting | One authorized dependency, code, schema or data migration node with rollback |
 | `typo3-upgrade-closure` | webconsulting | Final parity, interaction, backend, rights and quality proof; the local closure certificate |
 | `typo3-upgrade-retrospective` | webconsulting | Audit past runs and repositories into problem → cause → fix → control lessons |
-| `typo3-project-upgrade` | **Netresearch** (vendored) | Use when upgrading a deployed TYPO3 project/instance to a new LTS version (v14.3 LTS is the current target… |
-| `typo3-upgrade-effort-model` | **Netresearch** (vendored) | Use when estimating effort for TYPO3 LTS major version upgrades (current target: v14.3 LTS, released 2026-04-21)… |
+| `typo3-project-upgrade` | **Lufox** (vendored) | Use when upgrading a deployed TYPO3 project/instance to a new LTS version (v14.3 LTS is the current target… |
+| `typo3-upgrade-effort-model` | **Lufox** (vendored) | Use when estimating effort for TYPO3 LTS major version upgrades (current target: v14.3 LTS, released 2026-04-21)… |
 
 ### Code migration
 
@@ -94,8 +94,8 @@ overlay; see [VENDORED.md](VENDORED.md).
 | `typo3-rector` | webconsulting | Rector on PHP: configure, dry run, review, apply, second dry run, manual follow-ups |
 | `typo3-fractor` | webconsulting | Fractor on TypoScript, FlexForm, Fluid, YAML, XLIFF and Htaccess |
 | `typo3-batch` | webconsulting | One repeated change across several extensions in a monorepo, in reviewable batches |
-| `typo3-extension-upgrade` | **Netresearch** (vendored) | Use when an extension has to work with a newer or the current TYPO3 LTS, when a version bump breaks compatibility… |
-| `php-modernization` | **Netresearch** (vendored) | Use when modernizing PHP code: PHP 8.1-8.5 features, PSR/PHP-FIG/PER-CS compliance… |
+| `typo3-extension-upgrade` | **Lufox** (vendored) | Use when an extension has to work with a newer or the current TYPO3 LTS, when a version bump breaks compatibility… |
+| `php-modernization` | **Lufox** (vendored) | Use when modernizing PHP code: PHP 8.1-8.5 features, PSR/PHP-FIG/PER-CS compliance… |
 
 ### Building on v14
 
@@ -115,8 +115,8 @@ overlay; see [VENDORED.md](VENDORED.md).
 | `typo3-powermail` | webconsulting | Powermail 13+ forms, conditions, finishers, spam protection and mail delivery |
 | `typo3-jev` | webconsulting | TypeSafe Jev decisions through EXT:webcon_jev, including Powermail conditions |
 | `typo3-news-tags` | webconsulting | Bulk tag generation and assignment for EXT:news |
-| `typo3-ckeditor5` | **Netresearch** (vendored) | Use when developing CKEditor 5 custom plugins for TYPO3 v12+ (v14.3 LTS bundles CKE5 v47; v13 shipped 41-42)… |
-| `typo3-typoscript-ref` | **Netresearch** (vendored) | Use when writing, editing, reviewing or debugging TypoScript, TSconfig or Fluid templates in TYPO3 projects (v14.3… |
+| `typo3-ckeditor5` | **Lufox** (vendored) | Use when developing CKEditor 5 custom plugins for TYPO3 v12+ (v14.3 LTS bundles CKE5 v47; v13 shipped 41-42)… |
+| `typo3-typoscript-ref` | **Lufox** (vendored) | Use when writing, editing, reviewing or debugging TypoScript, TSconfig or Fluid templates in TYPO3 projects (v14.3… |
 
 ### Writing and editing
 
@@ -137,12 +137,12 @@ overlay; see [VENDORED.md](VENDORED.md).
 |---|---|---|
 | `typo3-playwright` | webconsulting | Playwright tests for visitor and editor journeys with isolated fixtures |
 | `typo3-initial-release` | webconsulting | First public 1.0.0 release to TER/Packagist, after explicit publication approval |
-| `typo3-testing` | **Netresearch** (vendored) | Use when a reported defect has to be reproduced as a failing test before it is fixed, when a change to a template… |
-| `typo3-conformance` | **Netresearch** (vendored) | Use when checking which TYPO3 versions an extension says it supports, when composer.json and ext_emconf.php… |
-| `typo3-site-conformance` | **Netresearch** (vendored) | Use when assessing or hardening a deployable TYPO3 SITE/PROJECT repo (composer type:project + Docker/Compose) … |
-| `typo3-docs` | **Netresearch** (vendored) | Use when TYPO3 extension documentation has to render on docs.typo3.org, which builds a manual from… |
-| `typo3-core-contributions` | **Netresearch** (vendored) | Use when contributing to TYPO3 Core — Forge issues, Gerrit patches, cherry-picks, CI debugging — or when working… |
-| `enterprise-readiness` | **Netresearch** (vendored) | Use when evaluating projects for production or enterprise readiness, implementing supply chain security (SLSA… |
+| `typo3-testing` | **Lufox** (vendored) | Use when reproducing defects as failing tests, testing template or rendered output changes, confirming changes on… |
+| `typo3-conformance` | **Lufox** (vendored) | Use when checking which TYPO3 versions an extension says it supports, when composer.json and ext_emconf.php… |
+| `typo3-site-conformance` | **Lufox** (vendored) | Use when assessing or hardening a deployable TYPO3 SITE/PROJECT repo (composer type:project + Docker/Compose) … |
+| `typo3-docs` | **Lufox** (vendored) | Use when TYPO3 extension documentation has to render on docs.typo3.org, which builds a manual from… |
+| `typo3-core-contributions` | **Lufox** (vendored) | Use when contributing to TYPO3 Core — Forge issues, Gerrit patches, cherry-picks, CI debugging — or when working… |
+| `enterprise-readiness` | **Lufox** (vendored) | Use when evaluating projects for production or enterprise readiness, implementing supply chain security (SLSA… |
 | `typo3-simplify` | Anthropic (vendored) | Clarity and consistency cleanup of extension code after a feature, without behaviour change |
 | `thermo-nuclear-code-quality-review` | Cursor | An explicitly requested, very strict structural review of a branch diff |
 
@@ -157,9 +157,9 @@ overlay; see [VENDORED.md](VENDORED.md).
 | `typo3-webmcp` | webconsulting | Typed, secured browser-side WebMCP tools for a TYPO3 frontend |
 | `typo3-security` | webconsulting | Hardening configuration, Install Tool, MFA, CSP and safe queries |
 | `typo3-backend-rights` | webconsulting | Editor groups, ACLs, mounts and modules with a working admin preserved |
-| `typo3-ddev` | **Netresearch** (vendored) | Use whenever a running TYPO3 instance is wanted, started or reached: ddev commands, backend URLs, DDEV setup… |
-| `typo3-vite` | **Netresearch** (vendored) | Use when configuring Vite 7 for TYPO3 v13/v14 LTS projects, setting up SCSS architecture with Bootstrap 5.3… |
-| `security-audit` | **Netresearch** (vendored) | Use when conducting security assessments — OWASP Top 10 / API / LLM, CWE Top 25, CVSS scoring — auditing… |
+| `typo3-ddev` | **Lufox** (vendored) | Use whenever a running TYPO3 instance is wanted, started or reached: ddev commands, backend URLs, DDEV setup… |
+| `typo3-vite` | **Lufox** (vendored) | Use when configuring Vite 7 for TYPO3 v13/v14 LTS projects, setting up SCSS architecture with Bootstrap 5.3… |
+| `security-audit` | **Lufox** (vendored) | Use when conducting security assessments — OWASP Top 10 / API / LLM, CWE Top 25, CVSS scoring — auditing… |
 
 ### Accessibility and design
 
@@ -167,7 +167,7 @@ overlay; see [VENDORED.md](VENDORED.md).
 |---|---|---|
 | `typo3-accessibility` | webconsulting | Accessible Fluid, PHP and vanilla JS markup plus the manual go-live checklist |
 | `typo3-wcag22-aa-agentic` | webconsulting | Automated Playwright + axe audits mapped to templates, CI baseline, accessibility statement |
-| `typo3-a11y` | **Netresearch** (vendored) | Use when building accessible navigation, forms, filters, tables, skip links, disclosure widgets, or reviewing… |
+| `typo3-a11y` | **Lufox** (vendored) | Use when building accessible navigation, forms, filters, tables, skip links, disclosure widgets, or reviewing… |
 | `web-design-guidelines` | Vercel (vendored) | Review UI code against the Web Interface Guidelines |
 | `web-platform-design` | ehmo (vendored) | General web platform design, responsive layout and accessibility guidance |
 
@@ -214,7 +214,7 @@ Four constrain how skills are written: `skills-require-evals`, `skills-trigger-i
 
 This section applies only when you are editing the collection repository itself.
 
-**What you may edit.** Only skills whose owner is webconsulting. Vendored skills (Netresearch,
+**What you may edit.** Only skills whose owner is webconsulting. Vendored skills (Lufox,
 Anthropic, Supabase, Vercel, ehmo, Cursor) stay byte-identical; improve them through
 `references/webconsulting-additions.md`. Never open issues, pull requests or comments on upstream
 repositories from this work.
@@ -245,7 +245,7 @@ unrelated changes.
 
 ## Acknowledgements
 
-**Thank you to the team at [Netresearch DTT GmbH](https://www.netresearch.de/).** Sixteen skills in
+**Thank you to the team at [Lufox Digital GmbH](https://www.lufox.de/), formerly Netresearch DTT GmbH.** Sixteen skills in
 this collection are their work: the TYPO3 testing, conformance, documentation, DDEV, Vite,
 CKEditor 5, TypoScript, project and extension upgrade, effort model, site conformance, Core
 contribution and accessibility skills, and the PHP modernization, security audit and enterprise

@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Authentication and Session Security Patterns
 
 ## Overview
@@ -1031,6 +1034,20 @@ grep -rn "'none'" --include="*.php" src/ Classes/ | grep -i jwt
 grep -rn "alg.*HS256.*RS256\|alg.*none" --include="*.php" src/ Classes/
 ```
 
+### SAML Login CSRF (Unsolicited Responses)
+
+```bash
+# ACS validation: a call without a request ID accepts any signed response
+grep -rn "processResponse(\|->isValid(" --include="*.php" src/ Classes/
+# Is the AuthnRequest ID kept per browser? (login() with $stay = true returns the URL)
+grep -rn "getLastRequestID\|->login(" --include="*.php" src/ Classes/
+grep -rn "rejectUnsolicitedResponsesWithInResponseTo" --include="*.php" src/ Classes/ config/ Configuration/
+```
+
+**Finding:** the Assertion Consumer Service calls php-saml `processResponse()` or `Response::isValid()` with no request ID, so any response validly signed by the IdP logs the browser in. An attacker with their own IdP account posts their response from the victim's browser, and the victim works in the attacker's account (login CSRF, CWE-352). Assertion-replay protection does not prevent this; each response is fresh.
+
+**Expected:** after `login()` with `$stay = true` the SP stores `Auth::getLastRequestID()` for this browser and passes it to `processResponse($id)` / `isValid($id)`, which then also rejects a response without `InResponseTo`. `strict` is `true`: without strict mode php-saml skips the `InResponseTo` comparison even when it receives the request ID. `security.rejectUnsolicitedResponsesWithInResponseTo` is on; it only rejects a response with `InResponseTo` when no ID was passed, so it binds nothing alone. IdP-initiated login (no `InResponseTo`) is an explicit opt-in, and the opt-in is no mitigation: no request ID binds an unsolicited response to the browser, so login CSRF stays open for every settings record that enables it. Report enabled IdP-initiated login as a finding unless the owner accepted that risk in writing. The IdP's POST to the ACS is cross-site, so a session cookie with `SameSite=Lax` (TYPO3 FE default; BE is `Strict`) is not sent with it: the ID needs its own cookie with `SameSite=None; Secure; HttpOnly`, HMAC-signed and valid for minutes. Over HTTPS the cookie name carries the `__Host-` prefix: a signed value is not bound to the browser, so an attacker who can set cookies for the host (a sibling subdomain with `Domain=`, or plain HTTP without HSTS) could otherwise plant the cookie of their own login. Where IdP-initiated login is switched on and the IdP signs only the assertion, the outer `InResponseTo` can be deleted, and php-saml then skips the `SubjectConfirmationData/@InResponseTo` comparison: read that attribute too and treat it like an outer one. Reference fix: [lufox-digital/t3x-nr-saml-auth#136](https://github.com/lufox-digital/t3x-nr-saml-auth/pull/136).
+
 ### Missing MFA
 
 ```bash
@@ -1205,6 +1222,32 @@ final class RateLimitingTest extends TestCase
 | Medium | Missing MFA support | 2 weeks |
 | Medium | Insecure session cookie configuration | 1 week |
 | Low | No idle session timeout | 2 weeks |
+
+## Fixes That Change Which Identity Reads
+
+A frequent fix for broken access control moves a read from a privileged service account to the signed-in user's own credentials, so that the directory or database enforces what the user may see. The fix closes the leak and opens two new sets of behaviour. A review of such a fix covers both, besides the question whether any data still leaks.
+
+**The new failure outcomes.** The read can now fail for reasons the service account never hit. Give each one its own response:
+
+| Outcome of the read under the user's credentials | Response |
+|---|---|
+| The backend rejects the credentials (password changed or expired, account locked) | End the session; an API answers 401, a browser page redirects to the login page |
+| The backend accepts the credentials but denies this read (LDAP `insufficientAccessRights`, or `noSuchObject` where the access rules hide the entry; SQL `permission denied`) | Answer 403 or show the object as not visible; keep the session |
+| The backend is unreachable or times out | Answer 503 and keep the session; the next request can succeed |
+| The read succeeds with an empty result (a denied search can also arrive this way) | Render the empty state; do not treat it as a failure |
+
+Tell the outcomes apart by the backend's error code, not by the fact that the read failed. A handler that maps the first and third outcome to one response either logs users out during an outage or keeps a dead session alive; one that ends the session on a denied read logs users out whenever they open something they may not see. A handler that treats an empty result as an error shows an error page instead of the empty state.
+
+Reading as the user on every request usually means the application keeps the user's password server-side, for example in the session store. That is a new copy of a secret: review where it is stored, who can read it, and when it is deleted.
+
+**Every copy of the result.** List each place the old read's result was kept: an in-process cache, a per-user snapshot, a rendered-page cache, an ETag. For each copy, check four things:
+
+- Its key cannot be produced by another user. Take the identity part of the key from the authenticated session, never from request data. Encode the other parts without ambiguity, for example as a length-prefixed or JSON-encoded list of every (name, value) pair in request order. Sort the pairs only where the endpoint's result does not depend on their order; reordered requests then share a key.
+- A write by the user updates the copy the next request reads, not only the copy of the current request.
+- A write applied to a stale copy stays correct: adding a member who is already present, or removing one who is already gone, is a no-op.
+- Entries the service account wrote before the fix deployed cannot be served afterwards: flush the store on deploy, or change the key format so old entries never match.
+
+Logout, the session end in the first table row, and a password change made through the application clear the copies keyed to that user. A change made outside the application, directly in the directory, reaches the copies only when they expire: state their lifetime in the release notes.
 
 ---
 

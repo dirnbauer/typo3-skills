@@ -14,26 +14,26 @@ from trigger_collisions import load_allowlist
 from validate_evals import validate_suite
 from run_evals import grade_claude
 import check_attribution_guardrails as attribution
-import sync_netresearch as sync
+import sync_lufox as sync
 
 
 class RoutingTests(unittest.TestCase):
     def test_sync_does_not_import_new_skills_from_an_approved_repository(self):
-        repo = 'netresearch/typo3-testing-skill'
+        repo = 'lufox-digital/typo3-testing-skill'
         approved = 'skills/typo3-testing/SKILL.md'
         self.assertEqual(sync.selected_skill_paths(repo, [approved, 'LICENSE-MIT']), [approved])
         for files in ([], [approved, 'skills/new-companion/SKILL.md'], ['skills/renamed/SKILL.md']):
             with self.assertRaisesRegex(ValueError, 'Skill inventory changed'):
                 sync.selected_skill_paths(repo, files)
         with self.assertRaisesRegex(ValueError, 'Unapproved repository'):
-            sync.selected_skill_paths('netresearch/unapproved-skill', ['skills/unapproved/SKILL.md'])
+            sync.selected_skill_paths('lufox-digital/unapproved-skill', ['skills/unapproved/SKILL.md'])
 
     def test_sync_scope_cannot_expand_with_the_marketplace(self):
         self.assertEqual(len(sync.UPSTREAM_REPOSITORIES), 16)
-        self.assertTrue(sync.in_scope('netresearch/typo3-testing-skill'))
-        self.assertTrue(sync.in_scope('netresearch/php-modernization-skill'))
-        self.assertFalse(sync.in_scope('netresearch/orocommerce-skill'))
-        self.assertFalse(sync.in_scope('netresearch/typo3-new-unapproved-skill'))
+        self.assertTrue(sync.in_scope('lufox-digital/typo3-testing-skill'))
+        self.assertTrue(sync.in_scope('lufox-digital/php-modernization-skill'))
+        self.assertFalse(sync.in_scope('lufox-digital/orocommerce-skill'))
+        self.assertFalse(sync.in_scope('lufox-digital/typo3-new-unapproved-skill'))
 
     def test_explicit_other_framework_is_not_typo3(self):
         self.assertFalse(domain_eligible('typo3-playwright', 'Test a Svelte storefront.'))
@@ -58,7 +58,7 @@ class IntegrityTests(unittest.TestCase):
             root = Path(tmp); dest = root / 'skills/example'; dest.mkdir(parents=True)
             file = dest / 'SKILL.md'; file.write_text('local edit')
             old = {'example': {'files': {'SKILL.md': hashlib.sha256(b'upstream').hexdigest()}}}
-            data = {'skills': [{'name': 'example', 'files': {'SKILL.md': 'new'}, 'repository': 'https://github.com/netresearch/example'}]}
+            data = {'skills': [{'name': 'example', 'files': {'SKILL.md': 'new'}, 'repository': 'https://github.com/lufox-digital/example'}]}
             with patch.object(sync, 'ROOT', root):
                 with self.assertRaisesRegex(ValueError, 'Locally changed'): sync.preflight(data, old)
             self.assertEqual(file.read_text(), 'local edit')
@@ -86,13 +86,13 @@ class IntegrityTests(unittest.TestCase):
             file = skill / 'SKILL.md'; file.write_text('pinned source')
             overlay = skill / 'references/webconsulting-additions.md'; overlay.parent.mkdir()
             overlay.write_text('\n'.join(attribution.COMMON_REQUIRED_SKILL_SNIPPETS + attribution.REQUIRED_SKILL_SNIPPETS)
-                               + '\nOriginal repository: https://github.com/netresearch/example\n')
+                               + '\nOriginal repository: https://github.com/lufox-digital/example\n')
             (root / 'vendor-lock.json').write_text(json.dumps({'skills': [{'name': 'example', 'commit': 'a' * 40,
                 'licenses': ['LICENSE'], 'files': {'SKILL.md': hashlib.sha256(file.read_bytes()).hexdigest()}}]}))
             with patch.object(attribution, 'ROOT', root), patch.object(attribution, 'SKILLS_DIR', root / 'skills'):
-                self.assertEqual(attribution.check_skill_file('example', 'Netresearch', 'https://github.com/netresearch/example'), [])
+                self.assertEqual(attribution.check_skill_file('example', 'Lufox', 'https://github.com/lufox-digital/example'), [])
                 file.write_text('silent upstream edit')
-                self.assertTrue(any('modified' in e for e in attribution.check_skill_file('example', 'Netresearch', 'https://github.com/netresearch/example')))
+                self.assertTrue(any('modified' in e for e in attribution.check_skill_file('example', 'Lufox', 'https://github.com/lufox-digital/example')))
 
     def test_lifecycle_drift_and_nonobject_evals_fail_closed(self):
         suite = {'skill_name': 'example', 'skill_type': 'preference', 'evals': [None]}

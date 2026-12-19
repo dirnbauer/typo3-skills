@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 
 # TYPO3 Extension Conformance Checker - PHPStan Baseline Validation
 # Verifies that new code does not add errors to phpstan-baseline.neon
@@ -11,6 +13,9 @@
 #   1 = New errors added to baseline (violation)
 
 set -euo pipefail
+# shellcheck source-path=SCRIPTDIR
+# shellcheck disable=SC1091  # sourced relative to this script
+source "$(dirname "${BASH_SOURCE[0]}")/lib/git.sh"
 
 # Colors for output
 RED='\033[0;31m'
@@ -25,8 +30,8 @@ cd "$PROJECT_ROOT" || exit 1
 echo "Checking PHPStan baseline hygiene in: $PROJECT_ROOT"
 echo
 
-# Check if git repository
-if [ ! -d ".git" ]; then
+# Check if git repository (a worktree or submodule has a .git file, not a directory)
+if ! project_git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     echo -e "${YELLOW}⚠️  Not a git repository - skipping baseline check${NC}"
     exit 0
 fi
@@ -48,14 +53,28 @@ fi
 echo "Found baseline file: $BASELINE_FILE"
 echo
 
-# Check if baseline is modified in current changes
-if ! git diff --quiet "$BASELINE_FILE" 2>/dev/null; then
+# Check if baseline is modified in current changes. The working-tree file is
+# compared with its index copy here: `git diff` would hash the working-tree
+# file and run a clean filter named in the extension's config. Carriage
+# returns are ignored on both sides, as git's line-ending conversion would.
+# An untracked baseline counts as unchanged, as it does for `git diff`.
+baseline_modified() {
+    local indexed
+    # The trailing x keeps $(...) from dropping final newlines.
+    indexed=$(project_git show --no-textconv ":./$BASELINE_FILE" 2>/dev/null && printf x) || return 1
+    [ "$(printf '%s' "$indexed" | tr -d '\r')" != "$(tr -d '\r' < "$BASELINE_FILE"; printf x)" ]
+}
+if baseline_modified; then
     echo -e "${YELLOW}⚠️  Baseline file has uncommitted changes${NC}"
     echo
 
-    # Extract error counts from diff
-    BEFORE_COUNT=$(git show "HEAD:$BASELINE_FILE" 2>/dev/null | grep -E "^\s+count:\s+[0-9]+" | head -1 | grep -oE "[0-9]+" || echo "0")
-    AFTER_COUNT=$(grep -E "^\s+count:\s+[0-9]+" "$BASELINE_FILE" | head -1 | grep -oE "[0-9]+" || echo "0")
+    # Total error count: the sum of every "count:" entry, committed vs. working tree
+    # (HEAD:./path is resolved relative to the current directory, not the repo root)
+    sum_counts() {
+        awk '/^[[:space:]]+count:[[:space:]]+[0-9]+/ { total += $2 } END { print total + 0 }'
+    }
+    BEFORE_COUNT=$( (project_git show --no-textconv "HEAD:./$BASELINE_FILE" 2>/dev/null || true) | sum_counts)
+    AFTER_COUNT=$(sum_counts < "$BASELINE_FILE")
 
     if [ "$AFTER_COUNT" -gt "$BEFORE_COUNT" ]; then
         ADDED=$((AFTER_COUNT - BEFORE_COUNT))
@@ -94,7 +113,7 @@ else
 fi
 
 # Check for baseline in staged changes
-if git diff --cached --quiet "$BASELINE_FILE" 2>/dev/null; then
+if project_git diff --no-ext-diff --cached --quiet "$BASELINE_FILE" 2>/dev/null; then
     echo -e "${GREEN}✅ No baseline changes staged for commit${NC}"
 else
     echo

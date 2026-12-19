@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # CI/CD Patterns
 
 Comprehensive CI/CD patterns for enterprise-ready projects.
@@ -7,7 +10,7 @@ Covers Git hooks, pipeline design, and quality gates.
 
 Hook framework selection (lefthook/captainhook/husky/pre-commit), the pre-commit/pre-push
 split, and the never-bypass policy are owned by `git-workflow`. See
-[`git-hooks-setup.md`](https://github.com/netresearch/git-workflow-skill/blob/main/skills/git-workflow/references/git-hooks-setup.md).
+[`git-hooks-setup.md`](https://github.com/lufox-digital/git-workflow-skill/blob/main/skills/git-workflow/references/git-hooks-setup.md).
 
 ## 2. Comprehensive CI Pipeline
 
@@ -196,7 +199,7 @@ Projects with both PHP and JavaScript MUST collect coverage from both:
   with:
     node-version: '22'
 
-- run: npm install
+- run: npm ci --ignore-scripts
 
 - name: JavaScript Tests with Coverage
   run: npm run test:coverage  # Must output coverage/lcov.info
@@ -266,8 +269,8 @@ coverage:
 Branch protection configuration (required status checks, required reviews, and the
 `required_linear_history`/`required_signatures` interaction) is owned by
 `github-project`. See
-[`repo-bootstrap.md`](https://github.com/netresearch/github-project-skill/blob/main/skills/github-project/references/repo-bootstrap.md) and
-[`merge-strategy.md`](https://github.com/netresearch/github-project-skill/blob/main/skills/github-project/references/merge-strategy.md).
+[`repo-bootstrap.md`](https://github.com/lufox-digital/github-project-skill/blob/main/skills/github-project/references/repo-bootstrap.md) and
+[`merge-strategy.md`](https://github.com/lufox-digital/github-project-skill/blob/main/skills/github-project/references/merge-strategy.md).
 
 ## 4. PHPStan Baseline Management
 
@@ -455,13 +458,13 @@ Two fixes, both keeping minimum-version coverage on the 2.2 line:
 Signed commits and merge strategy compatibility (why GitHub can't sign rebase/squash
 merges, the local-rebase-then-merge-commit workflow, auto-merge strategy
 requirements) is owned by `github-project`. See
-[`merge-strategy.md`](https://github.com/netresearch/github-project-skill/blob/main/skills/github-project/references/merge-strategy.md).
+[`merge-strategy.md`](https://github.com/lufox-digital/github-project-skill/blob/main/skills/github-project/references/merge-strategy.md).
 
 ## 9. Reusable Workflow Pinning
 
 SHA-pinning mechanics for third-party reusable workflows, transitive dependency
 risk, and the audit checklist are owned by `github-project`. See
-[`reusable-workflow-security.md`](https://github.com/netresearch/github-project-skill/blob/main/skills/github-project/references/reusable-workflow-security.md).
+[`reusable-workflow-security.md`](https://github.com/lufox-digital/github-project-skill/blob/main/skills/github-project/references/reusable-workflow-security.md).
 
 ### Exception: Org-Internal Workflows
 

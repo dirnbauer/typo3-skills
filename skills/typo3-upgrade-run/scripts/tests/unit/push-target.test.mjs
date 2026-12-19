@@ -32,7 +32,7 @@ describe('explicit push destination policy', () => {
   });
 
   test('rejects other owners, lookalike hosts and GitHub subgroup paths', () => {
-    for (const url of ['https://github.com/netresearch/typo3-skills.git',
+    for (const url of ['https://github.com/lufox-digital/typo3-skills.git',
       'https://github.com/dirnbauer-other/repo', 'https://github.com/dirnbauer/repo/extra',
       'https://github.com.attacker.example/dirnbauer/repo',
       'https://gitlab.com/webconsulting/repo', 'git@gitlab.webconsulting.at.attacker.example:sites/repo']) {
@@ -42,7 +42,7 @@ describe('explicit push destination policy', () => {
 
   test('rejects credentials, encoded paths, dot segments, helpers and ambiguous transports', () => {
     for (const url of ['https://token@github.com/dirnbauer/repo',
-      'https://github.com/dirnbauer/%2e%2e/netresearch/repo',
+      'https://github.com/dirnbauer/%2e%2e/lufox-digital/repo',
       'https://github.com/dirnbauer/../repo', 'https://github.com/dirnbauer/repo?token=secret',
       'https://github.com/dirnbauer/repo#fragment', 'https://github.com:8443/dirnbauer/repo',
       'http://github.com/dirnbauer/repo', 'git://github.com/dirnbauer/repo',
@@ -55,7 +55,7 @@ describe('explicit push destination policy', () => {
 
   test('checks pushurl instead of assuming a safe fetch URL is sufficient', (t) => {
     const f = fixture(t);
-    f.git('config', 'remote.origin.pushurl', 'https://github.com/netresearch/upstream.git');
+    f.git('config', 'remote.origin.pushurl', 'https://github.com/lufox-digital/upstream.git');
     assert.equal(f.check().status, 'refused');
   });
 

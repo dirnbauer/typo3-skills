@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # TYPO3 Gerrit Review Patterns - Real-World Insights
 
 Based on analysis of actual merged patches from review.typo3.org, this document captures common review patterns, expectations, and best practices.
@@ -342,6 +345,16 @@ Based on observed patterns:
 3. Don't argue - backporting is complex
 4. Focus on getting main merged first
 5. Backport can be separate patch later
+
+### Situation 5: "Reviewer questions a test fixture value"
+
+**Response**: Find out where the value comes from before you change it. A value that the Core itself writes is a realistic fixture, and that is an argument to keep it.
+
+**Action**:
+1. Search the Core for the code that writes the column (e.g. `Registry::set()` stores `serialize($value)` in `sys_registry.entry_value`)
+2. Reply with what you found: what produces the value, and what the test does with it
+3. Offer the replacement the reviewer asked for, and leave the choice to them
+4. Change the value only for what the test is meant to prove: if it must cover more (e.g. NUL bytes in a binary round trip), add that value as a second case beside the real one; do not swap in an invented value only to settle the comment
 
 ## Learning from Reviews
 

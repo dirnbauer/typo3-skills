@@ -141,7 +141,7 @@ fi
 # Installing a collection must not rewrite its pinned vendor sources or delete overlays.
 # Upstream refresh is a separate, reviewed maintenance operation.
 if [ "$NO_SYNC" = false ]; then
-    echo "→ Using pinned vendor sources. Refresh explicitly with scripts/sync_netresearch.py --cache PATH --write."
+    echo "→ Using pinned vendor sources. Refresh explicitly with scripts/sync_lufox.py --cache PATH --write."
 fi
 if command -v python3 &> /dev/null; then
     python3 "$SCRIPT_DIR/scripts/generate_inventory.py"
@@ -205,7 +205,7 @@ $extra_section## Non-negotiables
 ## Licence
 
 Code MIT · Content CC-BY-SA-4.0 · vendored skills retain their original licences. Sixteen skills come
-from Netresearch DTT GmbH, with thanks; see the acknowledgements in $agents_link.
+from Lufox Digital GmbH (formerly Netresearch DTT GmbH), with thanks; see the acknowledgements in $agents_link.
 CLIENT_EOF
 }
 

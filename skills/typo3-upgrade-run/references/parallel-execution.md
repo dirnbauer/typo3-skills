@@ -198,4 +198,4 @@ Use official [Playwright parallelism](https://playwright.dev/docs/test-parallel)
 [worker authentication](https://playwright.dev/docs/auth#moderate-one-account-per-parallel-worker),
 [Node worker threads](https://nodejs.org/api/worker_threads.html), and
 [Lighthouse isolation guidance](https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md).
-Keep Netresearch's vendored skills unchanged; this scheduling policy is collection-owned.
+Keep Lufox's vendored skills unchanged; this scheduling policy is collection-owned.

@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Architecture Decision Records (ADRs)
 
 `[skill-procedure]` — ADR practice for TYPO3 extension documentation (not an
@@ -20,8 +23,9 @@ Architecture Decision Records capture important architectural decisions along wi
 ## Directory Structure
 
 ADRs live where checkpoint TD-49 (`scripts/check-adr-coverage.sh`) looks for
-them: `Documentation/Developer/Adr/` (preferred; `Documentation/Developer/ADR/`
-and `docs/adr/` are also accepted). Do not place them in
+them: `Documentation/Developer/Adr/` (preferred; `Documentation/Developer/ADR/`,
+`Documentation/Adr/`, `Documentation/ADR/` and `docs/adr/` are also accepted).
+Do not place them in
 `Documentation/DeveloperGuide/ArchitectureDecisions/` or `claudedocs/` — those
 paths fail the skill's own coverage check.
 
@@ -158,7 +162,7 @@ We chose Option 1 because...
 
 Full worked examples (security-decision and configuration-hierarchy ADRs
 following the extended template) live in the nr_llm extension:
-https://github.com/netresearch/t3x-nr-llm — `Documentation/Developer/Adr/`.
+https://github.com/lufox-digital/t3x-nr-llm — `Documentation/Developer/Adr/`.
 This file deliberately does not duplicate them; use the templates above.
 
 ## Best Practices

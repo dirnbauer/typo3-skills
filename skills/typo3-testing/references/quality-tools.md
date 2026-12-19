@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Quality Tools for TYPO3 Development
 
 Automated code quality and static analysis tools for TYPO3 extensions.
@@ -12,7 +15,7 @@ Automated code quality and static analysis tools for TYPO3 extensions.
 
 ## Centralized CI Tooling: netresearch/typo3-ci-workflows
 
-Netresearch TYPO3 extensions use a centralized dev-dependency package that provides all quality tools, shared configurations, and CI infrastructure.
+Lufox TYPO3 extensions use a centralized dev-dependency package that provides all quality tools, shared configurations, and CI infrastructure.
 
 ### What typo3-ci-workflows provides
 
@@ -30,7 +33,7 @@ Netresearch TYPO3 extensions use a centralized dev-dependency package that provi
 
 **Shared configurations:**
 - `config/phpstan/phpstan.neon` — shared parameters (level 10, excludePaths, bootstrapFiles, common ignoreErrors)
-- `config/phpstan/includes-no-extension-installer.neon` — explicit PHPStan plugin includes for `--no-plugins` environments (captainhook + git worktree)
+- `config/phpstan/includes-no-extension-installer.neon` — explicit PHPStan plugin includes for `--no-plugins` environments
 - `.php-cs-fixer.php` — shared code style rules
 - `captainhook.json` — pre-commit hook configuration
 
@@ -79,13 +82,16 @@ services:
 
 ### captainhook + git worktree + explicit PHPStan includes
 
-When using git worktrees with bare repositories, `composer install --no-plugins` is needed for the captainhook workaround. This means `phpstan/extension-installer` cannot auto-register plugins. Use the explicit includes file instead:
+With `captainhook/hook-installer` 1.0.5 or later, a plain `composer install` works in a worktree of a bare repository, and `phpstan/extension-installer` registers its plugins. `composer install --no-plugins` into a fresh vendor directory registers none; then add the explicit includes file to the shared config:
 
 ```neon
 includes:
+    - %currentWorkingDirectory%/.Build/vendor/netresearch/typo3-ci-workflows/config/phpstan/phpstan.neon
     - %currentWorkingDirectory%/.Build/vendor/netresearch/typo3-ci-workflows/config/phpstan/includes-no-extension-installer.neon
     - phpstan-baseline.neon
 ```
+
+Measured with Composer 2.11.1 and `phpstan/extension-installer` 1.4.3: `--no-scripts` still registers the plugins, and `--no-plugins` over a vendor directory from an earlier plain install keeps the registration it finds there (`vendor/phpstan/extension-installer/src/GeneratedConfig.php`). Use the explicit includes file only when that registration is absent.
 
 This file explicitly lists all PHPStan plugin neon files that `extension-installer` would auto-load.
 
@@ -93,7 +99,7 @@ This file explicitly lists all PHPStan plugin neon files that `extension-install
 
 #### Symptom when the includes are missing (`InvocationStubber::with()`)
 
-If PHPStan runs in such a worktree **without** the explicit-includes config — e.g. after a `composer install --no-scripts` fallback, or in an extension that ships no `phpstan.no-plugins.neon` to point at — `phpstan-phpunit` is not active and every ordinary mock chain trips a false error:
+If PHPStan runs after such an install **without** the explicit-includes config — e.g. after a `composer install --no-plugins` into a fresh vendor directory, or in an extension that ships no `phpstan.no-plugins.neon` to point at — `phpstan-phpunit` is not active and every ordinary mock chain trips a false error:
 
 ```text
 Call to an undefined method PHPUnit\Framework\MockObject\InvocationStubber::with().
@@ -102,7 +108,7 @@ Cannot call method willReturn() on mixed.
 
 on lines like `$this->createMock(X::class)->method('m')->with(...)->willReturn(...)`. These are **not real** and are **not caused by your change** — the tell is that only a handful of files show them while hundreds of other mock-using tests pass.
 
-Prefer the `--no-plugins` + explicit-includes approach above. When the repo has no no-plugins config to point PHPStan at, **verify with a controlled stash**:
+Prefer a plain `composer install`; after `--no-plugins`, use the explicit includes above. When the repo has no no-plugins config to point PHPStan at, **verify with a controlled stash**:
 
 ```bash
 git stash push -u          # revert your change -> clean tree
@@ -111,7 +117,7 @@ git stash pop
 # re-run PHPStan -> confirm your change keeps the count unchanged (adds zero)
 ```
 
-CI installs in a real (non-worktree) checkout where the hooks install cleanly and `extension-installer` registers the plugins, so these errors never appear there — **CI is authoritative** for the full-tree PHPStan result.
+CI runs a plain install, where the hook plugin skips itself (`CI=true`) and `extension-installer` registers the plugins, so these errors never appear there — **CI is authoritative** for the full-tree PHPStan result.
 
 ### If NOT using typo3-ci-workflows
 
@@ -631,7 +637,7 @@ echo "All checks passed"
 
 ### GitHub Actions
 
-For Netresearch extensions using typo3-ci-workflows, CI is provided by reusable workflows. See the [typo3-ci-workflows repository](https://github.com/netresearch/typo3-ci-workflows) for workflow configuration.
+For Lufox extensions using typo3-ci-workflows, CI is provided by reusable workflows. See the [typo3-ci-workflows repository](https://github.com/lufox-digital/typo3-ci-workflows) for workflow configuration.
 
 For standalone CI:
 
@@ -712,25 +718,24 @@ Create `infection.json5` in the project root:
     "mutators": {
         "@default": true
     },
-    "minMsi": 30,
     "minCoveredMsi": 60
 }
 ```
 
 **Key configuration details:**
 
-- **`source.directories`**: Point at `Classes` (your production code). Never include `Tests/`.
-- **`phpUnit.configDir`**: Directory containing `UnitTests.xml` (Infection auto-detects PHPUnit config files there).
+- **`source.directories`**: Point at the `Classes` root(s) (your production code), not a hand-picked set of subdirectories -- uncovered code is skipped anyway, so the scope follows the tests. Never include `Tests/`.
+- **`phpUnit.configDir`**: Directory with the PHPUnit configuration. Infection finds only the standard names there, not `UnitTests.xml`: add the symlink `ln -s UnitTests.xml Build/phpunit/phpunit.xml` (see [Suite Layout](mutation-testing.md#suite-layout-split-unitfuzz-from-functional)).
 - **`phpUnit.customPath`**: Path to the PHPUnit binary. When using `typo3-ci-workflows`, the binary is at `.Build/bin/phpunit` (not `vendor/bin/phpunit`).
-- **`minMsi` / `minCoveredMsi`**: Mutation Score Indicator thresholds. Start conservatively (30% MSI, 60% covered MSI) and increase as test coverage improves. Aiming for 80%+ covered MSI is a good long-term target.
+- **`minCoveredMsi`**: The Mutation Score Indicator threshold that gates. Start conservatively (60%) and increase as test coverage improves; 80%+ is a good long-term target. Since Infection 0.31 uncovered code is not mutated unless the run passes `--with-uncovered`, so MSI equals Covered MSI and `minMsi` adds nothing. Set `minMsi` only for a `--with-uncovered` run -- see [Which Threshold Gates](mutation-testing.md#which-threshold-gates-mincoveredmsi-not-minmsi).
 
 ### Realistic MSI Thresholds
 
-| Stage | minMsi | minCoveredMsi | Notes |
-|-------|--------|---------------|-------|
-| Initial setup | 30 | 60 | Baseline for new extensions |
-| Growing coverage | 50 | 70 | After addressing low-hanging fruit |
-| Mature test suite | 70 | 80 | Well-tested extension |
+| Stage | minCoveredMsi | minMsi (`--with-uncovered` only) | Notes |
+|-------|---------------|----------------------------------|-------|
+| Initial setup | 60 | 30 | Baseline for new extensions |
+| Growing coverage | 70 | 50 | After addressing low-hanging fruit |
+| Mature test suite | 80 | 70 | Well-tested extension |
 
 ### Composer Script Integration
 
@@ -749,8 +754,11 @@ Create `infection.json5` in the project root:
 When using `netresearch/typo3-ci-workflows`, `infection/infection` is provided transitively -- no separate `composer require` is needed. For standalone setups:
 
 ```bash
-composer require --dev infection/infection
+# PHP 8.3 and later; with PHP 8.2 still supported use "^0.32 || ^0.35"
+composer require --dev "infection/infection:^0.35"
 ```
+
+Without a constraint Composer writes the line that installs on the PHP running the command, which can be one the extension's lowest PHP version cannot install. Why 0.32 is the floor and 0.33 needs PHP 8.3: [mutation-testing.md](mutation-testing.md#infection-recommended).
 
 ### Running Mutation Tests
 
@@ -774,9 +782,9 @@ infection --configuration=infection.json5 --show-mutations
 - [Rector Documentation](https://getrector.com/documentation)
 - [PHP CS Fixer Documentation](https://github.com/PHP-CS-Fixer/PHP-CS-Fixer)
 - [TYPO3 Coding Guidelines](https://docs.typo3.org/m/typo3/reference-coreapi/main/en-us/CodingGuidelines/)
-- [netresearch/typo3-ci-workflows](https://github.com/netresearch/typo3-ci-workflows)
+- [netresearch/typo3-ci-workflows](https://github.com/lufox-digital/typo3-ci-workflows)
 - [Infection PHP Documentation](https://infection.github.io/guide/)
 
 ## Fresh-worktree PHPStan without plugins: spurious InvocationStubber errors
 
-When the no-plugins route runs without the repo's explicit-includes config (fallback: `runTests.sh -s composer install --no-scripts` — note: no `--` separator, or composer treats the flag as a package name; bins land in `.Build/bin/`), phpstan-phpunit mis-resolves and reports spurious `Call to an undefined method …InvocationStubber::with()` / `Cannot call method willReturn() on mixed` on ordinary mock chains. These are NOT real and NOT caused by your change. Verify authoritatively with a controlled stash: `git stash push -u` → phpstan on the clean tree → note the identical baseline set → `git stash pop` → confirm your change adds zero. CI with a proper install stays clean.
+When the no-plugins route runs without the repo's explicit-includes config (for example `runTests.sh -s composer install --no-plugins` into a fresh vendor directory — note: no `--` separator, or composer treats the flag as a package name; bins land in `.Build/bin/`), phpstan-phpunit mis-resolves and reports spurious `Call to an undefined method …InvocationStubber::with()` / `Cannot call method willReturn() on mixed` on ordinary mock chains. These are NOT real and NOT caused by your change. Verify authoritatively with a controlled stash: `git stash push -u` → phpstan on the clean tree → note the identical baseline set → `git stash pop` → confirm your change adds zero. CI with a proper install stays clean.

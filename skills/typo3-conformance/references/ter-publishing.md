@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # TER Publishing Reference
 
 **Purpose:** Document requirements and best practices for publishing TYPO3 extensions to the TER (TYPO3 Extension Repository)
@@ -178,12 +181,33 @@ run: |
   fi
 ```
 
+**`github.event.release` only exists when the workflow runs `on: release`.** Under `on: push: tags` it is absent, the expression evaluates to an empty string, and without a fallback tailor sends an empty comment, which TER rejects. A tag-triggered workflow needs another source (the matching `CHANGELOG.md` section, or the commit subjects since the previous tag) and must still never end up empty.
+
+### Passing the comment to tailor
+
+Always attach the value with `=` and pass it through `env:`:
+
+```yaml
+- name: Publish to TER
+  env:
+    VERSION: ${{ steps.version.outputs.version }}
+    COMMENT: ${{ steps.comment.outputs.comment }}
+  run: tailor ter:publish --comment="$COMMENT" "$VERSION"
+```
+
+`--comment "$COMMENT"` (value as a separate word) breaks as soon as the comment starts with `-` — which release notes and `git log --format='- %s'` output almost always do. tailor declares `--comment` with an optional value (`[--comment [COMMENT]]`), and Symfony Console does not take a following word that starts with `-` as that value; it parses the word as an option and aborts with `The "- " option does not exist.` Stripping `#*+=~^|\<>` does not help, because `-` is an allowed character. `${{ }}` directly inside `run:` is a second defect: a quote in the release notes breaks the command or injects into it.
+
+Check the call, not only the step that builds the comment: running `tailor ter:publish --comment="$COMMENT" 0.0.0` outside an extension directory parses the arguments first and only then fails on the missing `ext_emconf.php`, so an option error shows without any token or upload.
+
 ### Conformance Check
 
 When auditing extensions, verify `publish-to-ter.yml` uses:
-- ✅ `github.event.release.body` - Release notes (CORRECT)
+- ✅ `github.event.release.body` - Release notes (CORRECT, only under `on: release`)
 - ✅ `github.event.release.name` - Release title (fallback)
+- ❌ `github.event.release.*` in a workflow triggered `on: push: tags` (always empty)
 - ❌ `git tag -n1` - Tag/commit message (WRONG)
+- ✅ `--comment="$COMMENT"` with the value from `env:`
+- ❌ `--comment "$COMMENT"` or `--comment "${{ … }}"` (fails on a leading `-`; `${{ }}` in `run:` is injectable)
 
 ---
 
@@ -195,15 +219,15 @@ This skill *checks* the TER publish setup; it does not own it. Building and main
 
 | Owner | What it provides |
 |-------|------------------|
-| [`netresearch/typo3-ci-workflows`](https://github.com/netresearch/typo3-ci-workflows) | The implementation: reusable workflows `publish-to-ter.yml` (idempotency precheck, bounded post-publish verification, CHANGELOG-first upload comment, `ter:update` metadata sync) and `release-typo3-extension.yml` (build/sign, then TER, Packagist and docs in parallel). |
+| [`lufox-digital/typo3-ci-workflows`](https://github.com/lufox-digital/typo3-ci-workflows) | The implementation: reusable workflows `publish-to-ter.yml` (idempotency precheck, bounded post-publish verification, CHANGELOG-first upload comment, `ter:update` metadata sync) and `release-typo3-extension.yml` (build/sign, then TER, Packagist and docs in parallel). |
 | `github-release` skill | The procedure: caller templates (`templates/release-typo3.yml`, `templates/ter-publish.yml`), plus `references/typo3-ter-publishing.md` and `references/ter-republish.md` for the version-match rules and the re-publish path. |
 
-**For a Netresearch extension this is settled**: call the reusable workflow. Every unarchived `t3x-*` repository in the org routes TER through it, and none carries a hand-written `ter:publish` step. A caller is short enough to read in one screen:
+**For a Lufox extension this is settled**: call the reusable workflow. Every unarchived `t3x-*` repository in the org routes TER through it, and none carries a hand-written `ter:publish` step. A caller is short enough to read in one screen:
 
 ```yaml
 jobs:
   publish-to-ter:
-    uses: netresearch/typo3-ci-workflows/.github/workflows/publish-to-ter.yml@main
+    uses: lufox-digital/typo3-ci-workflows/.github/workflows/publish-to-ter.yml@main
     permissions:
       contents: read
     secrets:
@@ -227,6 +251,9 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     name: Publish new version to TER
@@ -237,6 +264,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Validate tag format
         run: |
@@ -268,7 +297,7 @@ jobs:
           elif [[ -n "${RELEASE_NAME}" ]]; then
             COMMENT="${RELEASE_NAME}"
           else
-            COMMENT="Release ${{ steps.version.outputs.version }}"
+            COMMENT="Release ${GITHUB_REF_NAME#v}"
           fi
 
           # Strip characters not supported in TER XML export
@@ -280,12 +309,14 @@ jobs:
 
 Details: ${RELEASE_URL}"
 
-          # Escape for GitHub Actions output (preserve newlines)
+          # Escape for GitHub Actions output (preserve newlines). A random
+          # delimiter, so a line "EOF" in the release notes cannot end it early.
+          DELIMITER="EOF_$(openssl rand -hex 8)"
           {
-            echo "comment<<EOF"
+            echo "comment<<${DELIMITER}"
             echo "${COMMENT}"
-            echo "EOF"
-          } >> $GITHUB_OUTPUT
+            echo "${DELIMITER}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -298,10 +329,13 @@ Details: ${RELEASE_URL}"
         run: composer global require typo3/tailor --prefer-dist --no-progress
 
       - name: Publish to TER
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          COMMENT: ${{ steps.comment.outputs.comment }}
         run: |
           TAILOR="$(composer global config bin-dir --absolute)/tailor"
-          "${TAILOR}" set-version "${{ steps.version.outputs.version }}"
-          "${TAILOR}" ter:publish --comment "${{ steps.comment.outputs.comment }}" "${{ steps.version.outputs.version }}"
+          "${TAILOR}" set-version "$VERSION"
+          "${TAILOR}" ter:publish --comment="$COMMENT" "$VERSION"
 ```
 
 ### Required Secrets
@@ -493,10 +527,12 @@ Details: https://github.com/vendor/extension/releases/tag/v2.0.0
 | Issue | Cause | Solution |
 |-------|-------|----------|
 | "No upload comment" error | Empty comment passed to tailor | Ensure fallback comment in workflow |
+| Empty comment although release notes exist | Workflow runs `on: push: tags`, where `github.event.release.body` does not exist | Take the comment from the CHANGELOG or the commits since the previous tag, or trigger `on: release` |
+| `The "- " option does not exist.` | Comment starts with `-` and was passed as a separate word (`--comment "$COMMENT"`) | Use `--comment="$COMMENT"` |
 | Special characters in XML feed | Unsupported chars in comment | Strip `#*+=~^\|\\<>` from comments |
 | Version mismatch | Tag doesn't match ext_emconf | Use `tailor set-version` before publish |
 | Authentication failed | Invalid/expired API token | Regenerate token at extensions.typo3.org |
-| Published with wrong / outdated upload comment | Publish ran before the release body was finalized | Re-run `tailor ter:publish --comment "..." vX.Y.Z` on the same version — TER overwrites the upload comment on republish. The ZIP contents are unchanged (the version number doesn't let you ship different code under the same version), only the comment updates. Safe to re-trigger the publish workflow after editing the GitHub release body. |
+| Published with wrong / outdated upload comment | Publish ran before the release body was finalized | Re-run `tailor ter:publish --comment="..." vX.Y.Z` on the same version — TER overwrites the upload comment on republish. The ZIP contents are unchanged (the version number doesn't let you ship different code under the same version), only the comment updates. Safe to re-trigger the publish workflow after editing the GitHub release body. |
 
 ### Validation Script
 
@@ -553,7 +589,7 @@ Score the workflow along whichever of the two routes the repository took — the
 
 ```
 GitHub Actions Workflow -- Route A: calls the reusable workflow (expected for netresearch/*):
-[ ] A workflow calls netresearch/typo3-ci-workflows/.github/workflows/publish-to-ter.yml
+[ ] A workflow calls lufox-digital/typo3-ci-workflows/.github/workflows/publish-to-ter.yml
     or .../release-typo3-extension.yml
 [ ] The calling job declares permissions: contents: read (a reusable workflow whose
     inner permissions the caller did not grant fails at startup, before any job runs)
@@ -568,6 +604,7 @@ GitHub Actions Workflow -- Route B: standalone workflow (no reusable workflow av
 [ ] Extracts version correctly (strips 'v' prefix)
 [ ] Handles release body for comment
 [ ] Has fallback comment if body empty
+[ ] Passes the comment as --comment="$COMMENT" from env:, never as a separate word or via ${{ }} in run:
 [ ] Uses typo3/tailor for publishing
 [ ] Secrets properly configured
 

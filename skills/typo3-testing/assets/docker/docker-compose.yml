@@ -1,6 +1,6 @@
 services:
   web:
-    image: php:8.5-apache
+    image: php:8.6-apache
     container_name: typo3-test-web
     volumes:
       - ../../../:/var/www/html
@@ -20,7 +20,7 @@ services:
       - typo3-test
 
   db:
-    image: mysql:26.7
+    image: mysql:26.10
     container_name: typo3-test-db
     environment:
       MYSQL_ROOT_PASSWORD: root
@@ -40,7 +40,7 @@ services:
   # Playwright container for E2E testing
   # Alternative: Run Playwright locally with `npm run playwright:run`
   playwright:
-    image: mcr.microsoft.com/playwright:v1.63.0-noble
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
     container_name: typo3-test-playwright
     volumes:
       - ../../../:/var/www/html

@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Accessibility Standards
 
 WCAG 2.2 Level AA compliance for TYPO3 sitepackage frontend code.
@@ -151,6 +154,8 @@ Use `<a href>` to navigate (URL, anchor, download), `<button>` to trigger an act
 - Use `<a>` without `href` (removes it from tab order)
 - Use `<a href="javascript:void(0)">` -- use `<button>` instead
 - Use `<button>` for navigation -- use `<a>` instead
+- Output an empty link (`<a href="">`, or an `<a>` with no content) -- check what RTE plugins write, not only your templates
+- Nest a link inside a link -- invalid HTML; browsers split it into separate links
 
 ### Link Styling
 
@@ -285,6 +290,27 @@ Instead: keep the button enabled, validate on click, and show error messages:
 <button type="submit">Submit</button>
 ```
 
+**One exception: a form that only a script may submit.** When the native submit would do harm (a GET that puts passwords into the URL, the browser history and access logs), render the button `disabled` and enable it in the function that binds the submit handler. Never use this for validation. It needs all of:
+
+- `method="post"` on the form, so a submit that slips through never puts field values in the URL
+- a `<noscript>` notice at the top of the form, above the fields, saying the form needs JavaScript
+- `autocomplete="off"` on the button: Firefox restores a control's runtime state on reload, before any script runs, so a stale or failing script would leave an enabled button without a handler. HTML does not allow the attribute on `<button>` and a validator flags it; accept that finding for this one button. Enable the inputs in the same step, since a submit in flight may have disabled them
+- a message in the form's error area when initialisation throws, and a script URL that a deploy cannot leave stale in the cache (versioned or `no-cache`), or users meet a button that never enables
+
+```html
+<form method="post">
+    <noscript><p>This form needs JavaScript. Enable it and reload the page.</p></noscript>
+    <!-- fields -->
+    <button type="submit" autocomplete="off" disabled>Change password</button>
+</form>
+```
+
+```javascript
+form.addEventListener('submit', handleSubmit);
+form.querySelectorAll('input').forEach((input) => { input.disabled = false; });
+submitButton.disabled = false; // only once the handler exists
+```
+
 ---
 
 ## Color and Contrast
@@ -356,9 +382,19 @@ $danger: #dc3545;     // Must have 4.5:1 against $white for text
 
 `rem` for font sizes/spacing/margins/media queries, `em` for component-relative sizing (icon size relative to text), never `px` except 1px borders and box-shadows. Users who set larger browser font sizes must get proportionally larger layouts; at 200% zoom, no content loss or horizontal scrolling may occur.
 
+Exception: a size that must follow an in-app text-size setting applied below `:root` (a `--font-scale` on `<body>` or a container) uses `em`. `rem` resolves against the root and ignores that setting. Keep `rem` everywhere else.
+
 ### Media Queries for User Settings
 
 Respond to these user preferences via CSS media queries: `prefers-color-scheme: dark` (swap colors, adjust image brightness/contrast), `prefers-contrast: more` (thicken borders, remove subtle backgrounds), `prefers-reduced-transparency: reduce` (replace semi-transparent overlays with solid colors).
+
+With a theme switch on the page, every colour follows both the system preference and the explicit choice. A rule written only for `[data-theme='dark']` leaves system-dark visitors who chose nothing on the light colour; a rule only under `prefers-color-scheme` overrides a visitor who chose light. Define the tokens with `light-dark()` and let the choice set `color-scheme`, or pair each `[data-theme='dark']` rule with `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) … }`. Never reuse a token that flips between schemes (a text colour) as a background: in the other scheme the text on it gets the plate's colour. Measure both schemes, with and without an explicit choice.
+
+```css
+:root { color-scheme: light dark; --text: light-dark(#1d1d1f, #f2f2f4); --surface: light-dark(#fff, #0f1115); }
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+```
 
 `forced-colors: active` (Windows High Contrast Mode) is the one that trips projects up: the browser overrides all colors, so custom backgrounds and box-shadows disappear -- ensure layouts still work with borders as the primary visual structure, and don't override system colors.
 
@@ -433,6 +469,15 @@ All interactive elements must have visible focus indicators:
 ```
 
 `:focus-visible` shows focus only for keyboard navigation, not mouse clicks. The outline must have 3:1 contrast against adjacent colors.
+
+When a selected state already uses the focus colour (an active row whose background is the focus token), a ring in the focus colour measures 1:1 on it. Draw the ring inside the row in a colour that has 3:1 against the row's background (`--on-active`) and measure it against the row. The ring sits inside the element, so a scroll container cannot clip it:
+
+```scss
+.list-item.is-active:focus-visible {
+    outline: 0.125rem solid var(--on-active); // against the active row's background
+    outline-offset: -0.25rem;
+}
+```
 
 ### Making Elements Focusable
 
@@ -530,6 +575,16 @@ See `references/patterns-skiplinks.md`. Mandatory for every page.
 | `Escape` | Close dropdown, modal, popover |
 | Arrow keys | Navigate within tabs, accordions (optional enhancement) |
 
+### Resize Handles
+
+A handle that resizes a panel or sidebar works with the keyboard, not by dragging alone ([Window Splitter pattern](https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/)):
+
+- `role="separator"`, `tabindex="0"`, an accessible name (`aria-label="Resize sidebar"`) and `aria-orientation` (`vertical` for a handle between side-by-side panes)
+- `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, updated on every drag and key press
+- arrow keys resize it, and it has a visible `:focus-visible` style
+- a single-pointer alternative to dragging (WCAG 2.5.7): buttons that step the size, or a click on the track that sets it; a collapse toggle alone offers two states and does not replace resizing
+- a pointer hit area of at least 24x24 CSS px; widen a thin bar with a pseudo-element
+
 ---
 
 ## ARIA Reference
@@ -571,6 +626,9 @@ ARIA creates relationships between elements using ID references:
 
 Complex images (charts, infographics) need a longer description: pair a brief `alt` with a `<figcaption>` referenced via `aria-describedby`.
 
+- A logo inside the same link or heading as the visible site or product name is decorative: `alt=""`, or the name is announced twice. A logo that names a link or heading on its own, including one whose visible name sits outside that link, carries the name in its `alt`.
+- A decorative image has neither `alt` text nor a `title` (W3C technique H67). `<f:image>` keeps `alt=""` but adds the file's title unless you pass `title=""`; `<f:media>` replaces an empty `alt` with the file's alternative text, so render decorative images with `<f:image alt="" title="">` (v13.4.25+ and v14.3; up to 13.4.24 `title=""` does not stop the fallback, so clear the file's title metadata there). Every other fallback that fills missing text (RTE image plugins, custom partials) must keep an explicit `alt=""` too.
+
 ### Live Regions
 
 For dynamic content updates that screen readers should announce:
@@ -588,6 +646,9 @@ For dynamic content updates that screen readers should announce:
 ```
 
 `role="status"` is shorthand for `aria-live="polite" aria-atomic="true"` -- use it for form/save confirmations.
+
+- A list that re-renders on every poll or stream (activity log, progress steps) is not a live region itself, or screen readers may read the whole list again on each update. Keep the list plain and put only the newest entry into a separate visually hidden `role="status"` element.
+- Never put a live region inside another one; make only one of them live.
 
 ---
 
@@ -692,6 +753,22 @@ Two rules that decide whether the result means anything:
   and after forcing, and report that alongside the result. A run that finds
   nothing because it changed nothing looks exactly like a clean run.
 
+When the probe also walks the stylesheets to find which rules to check, two
+details in Chromium decide whether it sees any rules at all (measured in
+Chromium 149):
+
+- **Recurse on `cssRules.length`, not on `cssRules`.** With CSS nesting, every
+  `CSSStyleRule` has a `cssRules` list, empty but truthy, so
+  `if (rule.cssRules) { walk(rule.cssRules); continue; }` skips every plain rule
+  and the walk reports none. Drop the `continue` as well: a nesting rule has
+  declarations of its own, so check them and then recurse into its children.
+- **Serve the page over HTTP.** Opened as `file://`, reading `cssRules` of a
+  linked stylesheet throws `SecurityError`; only inline `<style>` blocks stay
+  readable. `python3 -m http.server --bind 127.0.0.1` in the build directory is
+  enough for same-origin stylesheets. A cross-origin stylesheet (a CDN) stays
+  unreadable unless it is loaded with `crossorigin` from a server that sends
+  CORS headers, so serve a local copy instead.
+
 ### Linter Rules
 
 Add accessibility Stylelint rules to `Build/.stylelintrc.json`:
@@ -778,7 +855,7 @@ For every new content element, verify:
 - [ ] Download links show file type and size
 - [ ] Links opening in new tab inform users
 - [ ] Buttons have accessible names (no empty icon buttons)
-- [ ] Buttons are never `disabled` -- validate on click instead
+- [ ] Buttons are never `disabled` for validation -- validate on click instead (script-only submit: see [Don't Disable Buttons](#dont-disable-buttons))
 - [ ] Interactive elements use correct element (`<a>` vs `<button>`)
 - [ ] Interactive elements are keyboard-accessible
 - [ ] ARIA attributes are correct and complete

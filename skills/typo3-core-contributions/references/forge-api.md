@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Forge REST API Documentation
 
 Complete guide to using the TYPO3 Forge (Redmine) REST API for programmatic issue management.
@@ -26,16 +29,16 @@ TYPO3 Forge (https://forge.typo3.org) is built on Redmine and exposes a REST API
 
 #### For GET Requests (Reading)
 
-Pass via HTTP header:
+Pass via HTTP header, read by curl from a file descriptor so the key is on no command line another process can see (`printf` is a shell builtin):
 ```bash
--H "X-Redmine-API-Key: your-api-key-here"
+-H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY")
 ```
 
 #### For POST Requests (Creating Issues)
 
 **Header authentication does NOT work for creating issues!** Use HTTP Basic Auth with API key as username:
 ```bash
-curl -u "your-api-key-here:x" \
+curl -K <(printf 'user = "%s:x"\n' "$FORGE_API_KEY") \
   -H "Content-Type: application/json" \
   -X POST \
   -d '{"issue": {...}}' \
@@ -44,13 +47,15 @@ curl -u "your-api-key-here:x" \
 
 Note: The password can be anything (we use "x") - only the API key as username matters.
 
+`-K <(...)` hands curl the credentials as a config file on a file descriptor, so the key is on no command line another process can read; `-u key:x` would put it there.
+
 #### For PUT Requests (Updating Issues)
 
 **Warning**: PUT requests may return 403 Forbidden depending on your account permissions. Some accounts can create issues but not update them via API. If you get 403 on PUT, you'll need to update issues manually through the web interface.
 
 ```bash
 # This may return 403 depending on permissions
-curl -u "your-api-key-here:x" \
+curl -K <(printf 'user = "%s:x"\n' "$FORGE_API_KEY") \
   -H "Content-Type: application/json" \
   -X PUT \
   -d '{"issue": {"description": "..."}}' \
@@ -79,7 +84,7 @@ https://forge.typo3.org
 ```bash
 curl -X POST \
   -H "Content-Type: application/json" \
-  -H "X-Redmine-API-Key: $FORGE_API_KEY" \
+  -H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY") \
   -d '{
     "issue": {
       "project_id": "typo3cms-core",
@@ -128,7 +133,7 @@ curl ... | grep -oP '"id":\K[0-9]+' | head -1
 
 **Request**:
 ```bash
-curl -H "X-Redmine-API-Key: $FORGE_API_KEY" \
+curl -H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY") \
   https://forge.typo3.org/projects/typo3cms-core.json
 ```
 
@@ -143,7 +148,7 @@ curl -H "X-Redmine-API-Key: $FORGE_API_KEY" \
 
 **Request**:
 ```bash
-curl -H "X-Redmine-API-Key: $FORGE_API_KEY" \
+curl -H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY") \
   https://forge.typo3.org/issues/105737.json
 ```
 
@@ -196,11 +201,13 @@ curl -H "X-Redmine-API-Key: $FORGE_API_KEY" \
 | ID | Name | Purpose |
 |----|------|---------|
 | 3  | Tags | Comma-separated keywords |
-| 4  | TYPO3 Version | Version affected (e.g., "13", "12") |
+| 4  | TYPO3 Version | Version affected (e.g., "13", "12"). Bug and Task only, see below |
 | 5  | PHP Version | PHP version (e.g., "8.2", "8.3") |
 | 8  | Complexity | Complexity estimate |
 | 15 | Is Regression | Whether it's a regression |
 | 18 | Sprint Focus | Sprint assignment |
+
+Redmine enables a custom field per tracker. "TYPO3 Version" (4) exists on Bug (1) and Task (4), not on Feature (2): a Feature accepts the value with HTTP 201 and drops it, and the created issue has no such field. Checked on 2026-11-04 against the three newest issues of each tracker. A `201` therefore proves nothing about a custom field — read the issue back (`GET /issues/<id>.json`) and look for it in `custom_fields`.
 
 ## Complete Examples
 
@@ -211,7 +218,7 @@ export FORGE_API_KEY="your-api-key-here"
 
 curl -X POST \
   -H "Content-Type: application/json" \
-  -H "X-Redmine-API-Key: $FORGE_API_KEY" \
+  -H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY") \
   -d '{
     "issue": {
       "project_id": "typo3cms-core",
@@ -235,7 +242,7 @@ curl -X POST \
 ```bash
 curl -X POST \
   -H "Content-Type: application/json" \
-  -H "X-Redmine-API-Key: $FORGE_API_KEY" \
+  -H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY") \
   -d '{
     "issue": {
       "project_id": "typo3cms-core",
@@ -245,7 +252,6 @@ curl -X POST \
       "category_id": 977,
       "priority_id": 5,
       "custom_fields": [
-        {"id": 4, "value": "14"},
         {"id": 3, "value": "WebP, images, performance"}
       ]
     }
@@ -258,7 +264,7 @@ curl -X POST \
 ```bash
 curl -X POST \
   -H "Content-Type: application/json" \
-  -H "X-Redmine-API-Key: $FORGE_API_KEY" \
+  -H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY") \
   -d '{
     "issue": {
       "project_id": "typo3cms-core",
@@ -312,7 +318,7 @@ Before creating issue, validate:
 - [ ] subject is descriptive (not too generic)
 - [ ] tracker_id is valid (1, 2, or 4 most common)
 - [ ] category_id matches project categories
-- [ ] TYPO3 version custom field included (id: 4)
+- [ ] TYPO3 version custom field included (id: 4) for a Bug or Task; left out for a Feature, where Forge drops it
 
 ## Best Practices
 
@@ -405,7 +411,7 @@ echo "Resolves: #${ISSUE_ID}"
 Query multiple issues:
 ```bash
 for id in 105737 107881 108000; do
-  curl -H "X-Redmine-API-Key: $FORGE_API_KEY" \
+  curl -H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY") \
     "https://forge.typo3.org/issues/${id}.json"
 done
 ```
@@ -419,7 +425,7 @@ done
 # Create issue
 RESPONSE=$(curl -s -X POST \
   -H "Content-Type: application/json" \
-  -H "X-Redmine-API-Key: $FORGE_API_KEY" \
+  -H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY") \
   -d @issue.json \
   https://forge.typo3.org/issues.json)
 

@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # PHP Migration Strategies
 
 ## Version Upgrade Planning
@@ -108,18 +111,41 @@ return RectorConfig::configure()
 ### Running Rector
 
 ```bash
-# Dry run (preview changes)
+# Dry run (preview changes); exit 0 = no change, 2 = changes proposed,
+# 1 = error (config, unknown rule, parse error): not "no change"
 vendor/bin/rector process --dry-run
 
-# Apply changes
-vendor/bin/rector process
+# One rule on one area; --only needs Rector 2.0 or later (1.2.10 has no
+# such option) and the rule registered in the config or in a set the
+# config loads. On Rector 1.x, write a temporary config that registers only
+# that rule (withRules([...])) and pass it with --config.
+vendor/bin/rector process src/Payment \
+  --only='Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector' --dry-run
 
-# Process specific path
-vendor/bin/rector process src/Entity/
+# Apply the same scope after the diff was reviewed
+vendor/bin/rector process src/Payment \
+  --only='Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector'
 
-# Generate baseline for gradual adoption
-vendor/bin/rector process --clear-cache
+# Drop the cache after a vendor or config change
+vendor/bin/rector process --dry-run --clear-cache
 ```
+
+### One bounded change at a time
+
+A modernization step is one concern in one area: one value set to an enum,
+one rule over one module, one class family to `readonly`. For each step:
+
+1. Run the relevant existing tests first and note failures that already exist.
+2. Preview the change (`--dry-run`) and read the diff against the questions in
+   `SKILL.md` — Rector's diff is a proposal. In a probe with Rector 2.8.4,
+   `ChangeSwitchToMatchRector` turned a loose `switch` on a parameter with no
+   type and no docblock into a strict `match`, and `ReadOnlyClassRector` made a class holding a mutable
+   `\DateTime` a `readonly class`.
+3. Apply, run the project's formatter, then lint, static analysis and the
+   tests that cover the area.
+4. Run the same Rector dry-run again: for a finished step it proposes no
+   further change in that scope.
+5. Commit, then start the next step.
 
 ## Dependency Upgrades
 
@@ -217,6 +243,53 @@ Run the project's whole gate (static analysis, code style, tests) against the
 refreshed lock, not just the check that was red. Pin the blast radius with
 `composer update <vendor>/<package> --with-dependencies` when only one package
 needs to move.
+
+### Full or targeted update
+
+Pick the update scope from what changed in `composer.json`:
+
+- **Raised PHP floor** (`require.php` and `config.platform.php`): run a full
+  `composer update`. The lock was resolved against the old platform; only a
+  full update re-resolves every locked package against the new one. A targeted
+  update leaves everything outside its argument list at versions chosen for the
+  old floor.
+- **One library moved**: `composer update <vendor>/<package>
+  --with-all-dependencies`. `-W` also lets the package's dependencies move when
+  they are root requirements; `-w` (`--with-dependencies`) keeps those fixed.
+  Neither unlocks packages that require it; list a blocking one as well.
+  Every other package stays at its locked version, so unrelated upgrades do not
+  enter the change.
+- **`composer update --lock`** is not an update. It keeps every package at its
+  locked version and rewrites only the lock's `content-hash` (plus mirror and
+  URL metadata), which silences the "lock file is not up to date" warning after
+  a hand edit to `composer.json`. It does not resolve the edited requirements,
+  so it cannot stand in for either update above.
+
+### Resolving a `composer.lock` conflict
+
+Never merge `composer.lock` by hand: its `content-hash` and package set must
+come out of one resolver run. Resolve `composer.json` first, because the
+regeneration reads it. Then take one side of the lock whole and regenerate:
+
+```bash
+# during `git rebase`: --ours is the branch being rebased onto plus the
+# commits already replayed; --theirs is the commit being replayed
+# (the reverse of `git merge`)
+git checkout --ours composer.lock     # the lock the replay is landing on
+# re-apply the replayed commit's intent against the resolved composer.json,
+# and stage and continue only if that succeeds:
+composer update <vendor>/<package> --with-all-dependencies \
+  && git add composer.lock && git rebase --continue   # the packages it moved
+# instead of that update: `composer update` when it raised the PHP floor or
+# refreshed the whole lock, `composer update --lock` when its composer.json
+# edit changes no requirement
+```
+
+During `git merge` the sides are the usual ones: `--ours` is the branch you
+are on, `--theirs` is the branch being merged in.
+
+Run `composer install` after the rebase has finished: a later replayed commit
+can change the lock again after the update installed it.
 
 ## Framework-Specific Migrations
 
@@ -359,6 +432,12 @@ $color = match($status) {
     default => 'gray',
 };
 ```
+
+The two can differ when `$status` is not always a string: `switch` compares
+with `==`, `match` with `===`. For example `true == 'active'` holds, so the
+switch gives `'green'` for `true` and the match gives `'gray'`. A string
+subject differs too when the arms are numeric strings (`"1e3" == "1000"`).
+Check the comparison, fall-through and `default` before converting — see "Match Expression" in `php8-features.md`.
 
 ### Property Initialization
 

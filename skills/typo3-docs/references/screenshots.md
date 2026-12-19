@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Screenshots Reference
 
 Creating and inserting screenshots in TYPO3 documentation. Canonical source:
@@ -115,14 +118,15 @@ Use sufficient contrast to ensure annotations are visible:
 - For readers with color vision differences
 - Against varying background colors in the screenshot
 
-### Recommended Annotation Colors `[NR policy]`
+### Recommended Annotation Colors
 
-House palette — not a TYPO3 convention (the manual prescribes no annotation
-colors; `#FF8700` is the TYPO3 brand orange used by choice):
+The TYPO3 manual prescribes no annotation colors. Use the colors of the
+organisation's branding (a branding skill, style guide or design tokens the
+project provides) when one is available; otherwise use this neutral set:
 
 | Element | Color | Hex |
 |---------|-------|-----|
-| Highlight boxes | TYPO3 brand orange | `#FF8700` |
+| Highlight boxes | Red | `#D32F2F` |
 | Arrows/lines | Dark gray | `#333333` |
 | Numbers/labels | White on dark background | `#FFFFFF` on `#333333` |
 
@@ -276,5 +280,5 @@ reads acceptably on both; a diagram drawn in pure black on transparent does not.
 
 - The rendered output links `theme.css` with `crossorigin="anonymous"` — Chrome **blocks the stylesheet under `file://`** (CORS), so a `file://` screenshot is completely unstyled. Serve the output over HTTP (`python3 -m http.server`) and shoot `http://localhost:…`.
 - For a true before/after on CSS-only changes, reuse the SAME output HTML and swap in the old stylesheet (`git show origin/main:…/theme.css`) — the HTML doesn't change. Neutralize sticky/fixed nav before element shots (`position: static`).
-- The theme CSS is a **committed build artifact** (`npx grunt sass` → `resources/public/css/theme.css`) — rebuild it in the same commit as the SCSS change; local sass matches CI, keep the diff surgical (`git diff --stat`).
+- The theme CSS is a **committed build artifact** (`npm run build` in `packages/typo3-docs-theme`, or `npm run build:css` for the stylesheet alone → `resources/public/css/theme.css`) — rebuild it in the same commit as the SCSS change; CI's `check-built-assets` fails when the committed output differs from a fresh build. Keep the diff surgical (`git diff --stat`).
 - Computed-style dumps flap on two non-differences: custom-property **enumeration order** (compare property→value dicts, never serialized strings) and load-timing noise (rerun the SAME variant twice; a property that flaps there is noise). Trust controlled pixel comparison — 12/12 pairs were 0-pixel identical while string dumps "differed".

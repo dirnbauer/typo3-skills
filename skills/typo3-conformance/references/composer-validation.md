@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Composer.json Validation Standards (TYPO3 v13)
 
 **Source:** TYPO3 Core API Reference v13.4 - FileStructure/ComposerJson.html
@@ -28,22 +31,35 @@ jq -r '.type' composer.json | grep -q "typo3-cms-extension" && echo "✅ Correct
 ```
 
 ### description
-**Format:** Single-line summary describing what the extension does
+**Format:** `<Title> - <Description>`, one line
+
+Composer has no title field. TYPO3 v14 (`Package.php`, since v14.0.0) and
+TER (since 2026-09-14) read the extension title from `description`: the part
+before the first ` - ` is the title, the rest is the description. Without
+` - ` the two differ: TER falls back to `title` in `ext_emconf.php`, while
+TYPO3 v14 uses the whole description as the title for an extension it loads
+from composer.json alone. A ` - ` used as punctuation inside a sentence turns
+that part of the sentence into the title, and TER shows it on the detail page,
+in lists, search and the REST API. TER stores the title in a 255-byte column;
+a longer one currently fails the upload (HTTP 500 over the REST API, a
+database error in the web form).
 
 **Requirements:**
-- Clear, concise description of extension functionality
-- Should identify the vendor/company for professional extensions
+- Start with the same title `ext_emconf.php` carries, then ` - `
+- No other ` - ` before the description proper
+- Title at most 255 bytes
+- Clear, concise description of extension functionality after the title
 - Avoid vague descriptions like "An extension" or "Utility tools"
 
 **Good Examples:**
 ```json
-"description": "Adds image support to CKEditor5 RTE - by Netresearch"
-"description": "TYPO3 extension for advanced content management by Vendor GmbH"
-"description": "Provides custom form elements for newsletter subscription"
+"description": "CKEditor Rich Text Editor Image Support - Adds image support to the CKEditor 5 RTE"
+"description": "Newsletter Forms - Custom form elements for newsletter subscription"
 ```
 
 **Bad Examples:**
 ```json
+"description": "Adds image support to CKEditor5 RTE - by Lufox"  // Title "Adds image support to CKEditor5 RTE", description "by Lufox"
 "description": "Extension"  // Too vague
 "description": "Some tools"  // Meaningless
 "description": ""  // Empty
@@ -57,14 +73,39 @@ jq -r '.description' composer.json | grep -q . && echo "✅ Has description" || 
 # Check description length (should be meaningful, >20 chars)
 DESC_LEN=$(jq -r '.description | length' composer.json)
 [[ $DESC_LEN -gt 20 ]] && echo "✅ Description is meaningful" || echo "⚠️  Description too short"
+
+# Show the title TYPO3 v14 and TER derive, with its length in bytes (prints nothing without " - ")
+jq -r .description composer.json | LC_ALL=C awk -F ' - ' 'NF > 1 { print length($1) " bytes: " $1 }'
 ```
 
+Compare the printed title with `title` in `ext_emconf.php`. Checkpoint TC-186
+(error) fails when the title exceeds 255 bytes, TC-187 (warning) when it
+differs from the `ext_emconf.php` title. Both skip a description without
+` - `.
+
+The same title belongs in `guides.xml`, `Documentation/Index.rst`, the README
+and the GitHub description; `extension-naming.md` lists every place, its
+source and its length limits.
+
 ### license
-**Recommended:** `GPL-2.0-only` or `GPL-2.0-or-later`
+**Recommended:** `GPL-2.0-or-later` (the TYPO3 core license). `GPL-2.0-only`
+is accepted.
+
+**Also accepted, no warning:** `GPL-3.0-or-later`. TER accepted
+[nr_textdb 4.0.2](https://extensions.typo3.org/extension/nr_textdb) on
+2026-10-07 (upload 15:27 UTC) with `"license": "GPL-3.0-or-later"` in the
+`composer.json` of the shipped TER zip
+(`https://extensions.typo3.org/extension/download/nr_textdb/4.0.2/zip`).
+The TER API exposes no license field, so this is evidence of an accepted
+upload, not of a license rule TER enforces. Any other GPL-3.0 value,
+including `GPL-3.0-only`, still prints the warning, and so do
+`AGPL-3.0-or-later` and `LGPL-3.0-or-later`. `GPL-3.0-or-later` passes only
+as the exact value or as an element of a license array, not inside an SPDX
+expression such as `MIT OR GPL-3.0-or-later`.
 
 **Validation:**
 ```bash
-jq -r '.license' composer.json | grep -qE "GPL-2.0-(only|or-later)" && echo "✅ GPL license" || echo "⚠️  Check license"
+jq -r '.license | if type == "array" then .[] else . end' composer.json | grep -qE 'GPL-2.0-(only|or-later)|^GPL-3\.0-or-later$' && echo "✅ GPL license" || echo "⚠️  Check license"
 ```
 
 ### require
@@ -211,8 +252,8 @@ jq -r '.keywords | length' composer.json | grep -qE '^[1-9]' && echo "✅ Has ke
 **Mandatory (MUST have):**
 - [ ] `name` - vendor/package format
 - [ ] `type` - must be `typo3-cms-extension`
-- [ ] `description` - clear, concise description
-- [ ] `license` - SPDX identifier (GPL-2.0-or-later, AGPL-3.0-or-later)
+- [ ] `description` - clear, concise description; with ` - `, the part before it is the title: matching `ext_emconf.php`, at most 255 bytes (`<Title> - <Description>` is required for TYPO3 v14 to show the title when the extension has no `ext_emconf.php`)
+- [ ] `license` - SPDX identifier (GPL-2.0-or-later recommended; GPL-2.0-only and GPL-3.0-or-later accepted; see [license](#license))
 - [ ] `require.typo3/cms-core` - with upper bound constraint
 - [ ] `require.php` - PHP version constraint
 - [ ] `autoload.psr-4` - mapping to Classes/
@@ -314,6 +355,7 @@ ext_emconf.php:
 # validate-composer.sh
 
 ERRORS=0
+WARNINGS=0
 
 echo "=== Composer.json Validation ===="
 
@@ -325,6 +367,15 @@ jq -r '.description' composer.json | grep -q . || { echo "❌ Missing 'descripti
 # Check description is meaningful (>20 chars)
 DESC_LEN=$(jq -r '.description | length' composer.json 2>/dev/null)
 [[ $DESC_LEN -lt 20 ]] && { echo "⚠️  Description too short (should be >20 chars)"; ((WARNINGS++)); }
+
+# Check the title TYPO3 v14 and TER take from the description (part before the first " - ")
+TITLE=$(jq -r '.description | gsub("^\\s+|\\s+$"; "")' composer.json | awk -F ' - ' 'NF > 1 { sub(/[[:space:]]+$/, "", $1); print $1 }')
+if [[ -n $TITLE ]]; then
+    TITLE_BYTES=$(printf '%s' "$TITLE" | LC_ALL=C wc -c)
+    [[ $TITLE_BYTES -gt 255 ]] && { echo "❌ Title before ' - ' is $TITLE_BYTES bytes, TER stores at most 255"; ((ERRORS++)); }
+    EMCONF_TITLE=$(php -r '$_EXTKEY = "ext"; $EM_CONF = []; include "ext_emconf.php"; $c = reset($EM_CONF); echo is_array($c) ? ($c["title"] ?? "") : "";' 2>/dev/null)
+    [[ -n $EMCONF_TITLE && $TITLE != "$EMCONF_TITLE" ]] && { echo "⚠️  Title before ' - ' ($TITLE) differs from ext_emconf.php title ($EMCONF_TITLE)"; ((WARNINGS++)); }
+fi
 
 # Check typo3/cms-core
 jq -r '.require["typo3/cms-core"]' composer.json | grep -q . || { echo "❌ Missing typo3/cms-core"; ((ERRORS++)); }
@@ -342,7 +393,7 @@ jq -r '.extra."typo3/cms"."extension-key"' composer.json | grep -q . || { echo "
 jq -r '.replace' composer.json 2>/dev/null | grep -q "typo3-ter\|self.version" && echo "⚠️  Deprecated replace property found"
 
 echo ""
-echo "Validation complete: $ERRORS critical errors"
+echo "Validation complete: $ERRORS critical errors, $WARNINGS warnings"
 exit $ERRORS
 ```
 
@@ -377,7 +428,7 @@ exit $ERRORS
 
 ## Best Practices
 
-1. **Packagist Publication:** Publishing to Packagist makes extensions available in TYPO3 Extension Repository automatically
+1. **Packagist Publication:** TER regularly imports the metadata of `typo3-cms-extension` packages it does not know yet, so an extension that is only on Packagist [becomes visible in TER](https://news.typo3.com/article/streamlining-typo3-extension-visibility-ters-packagist-integration). That import uploads no release: an extension with its own TER entry needs a TER upload per version, and the two version lists can differ (see `ext-emconf-validation.md`, "Versions of another extension")
 2. **Documentation Rendering:** `composer.json` is **REQUIRED** for extensions with documentation on docs.typo3.org
 3. **Version Constraint Strategy:**
    - Use `^` for flexible upper bounds

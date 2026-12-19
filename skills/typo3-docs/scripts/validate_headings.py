@@ -1,4 +1,11 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
+#
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
 """
 Validate TYPO3 RST heading hierarchy.
 
@@ -10,7 +17,7 @@ TYPO3 heading convention:
   h5: " below only
   h6: ' below only
 
-Usage: python3 validate_headings.py <file.rst>
+Usage: uv run validate_headings.py <file.rst>
 Exit code 0 = no issues, output contains error lines if any.
 """
 
@@ -116,7 +123,9 @@ def main():
         sys.exit(2)
 
     filepath = sys.argv[1]
-    with open(filepath) as f:
+    # validate_docs.sh reports a non-UTF-8 file as a warning; reading it must
+    # not fail, or the caller's `set -e` ends the run at this file.
+    with open(filepath, encoding="utf-8", errors="replace") as f:
         lines = f.readlines()
 
     headings = parse_headings(lines)

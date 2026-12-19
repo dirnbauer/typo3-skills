@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Pattern: Lazy Loading with IntersectionObserver
 
 Pattern for initializing content elements only when they become visible in the viewport. Reduces initial JS execution and improves INP.
@@ -140,7 +143,7 @@ For video embeds, use a placeholder that gets replaced on visibility:
      data-title="{data.header}">
     <div class="ce-video__player ratio ratio-16x9">
         <f:if condition="{data.tx_mask_video_poster}">
-            <f:image image="{data.tx_mask_video_poster}" maxWidth="1200" loading="lazy" alt="" />
+            <f:image image="{data.tx_mask_video_poster}" maxWidth="1200" loading="lazy" alt="" title="" />
         </f:if>
         <button class="ce-video__play-btn" aria-label="{f:translate(key: 'playVideo', extensionName: 'my_sitepackage')}">
             <f:image src="EXT:my_sitepackage/Resources/Public/Svg/play.svg" width="48" height="48" alt="" />

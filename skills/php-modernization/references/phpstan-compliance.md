@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # PHPStan Compliance Guide
 
 ## Configuration Levels
@@ -252,6 +255,58 @@ Run the static analyzer **after** adding the test files, not before — tests ar
 analyzed too, so a `(string) $mixed` cast or an offset-on-possibly-empty in a
 fresh test file fails CI even though the pre-test run was green.
 
+### Array Shapes for Helpers Over Database Rows
+
+A helper that reads a few columns of a row the caller fetched with more columns
+needs a shape that names those columns and admits the rest. `array<string, mixed>`
+brings back `Cannot cast mixed to string`; a sealed shape names the columns but,
+with `bleedingEdge.neon` included, rejects the wider row the caller passes. The
+trailing `...` makes the shape unsealed:
+
+```php
+/** @param array{uid: int, title: string} $row */          // sealed
+public static function sealedLabel(array $row): string { /* ... */ }
+// bleedingEdge: Parameter #1 $row ... expects array{uid: int, title: string},
+//   array{uid: int, title: string, hidden: int} given.
+//   Sealed array shape does not accept array with extra key 'hidden'.
+
+/** @param array{uid: int, title: string, ...} $row */     // unsealed
+public static function label(array $row): string {
+    return $row['title'] . ' (' . $row['uid'] . ')';         // typed, no cast
+}
+```
+
+Measured with PHPStan 2.2.12 at `level: max`: without `bleedingEdge.neon` the
+sealed shape also accepts the wider row, so the error appears only once the
+project opts in. Neither widening to `mixed` nor `@phpstan-ignore` is the fix.
+Where the row crosses a layer boundary rather than a private helper, map it to a
+DTO instead (see `request-dtos.md`).
+
+### A Crashed Worker Is Reported as an Error
+
+When a parallel worker dies, PHPStan counts the crash as an error, so the
+summary is the same as for a real finding (PHPStan 2.2.7, a worker that hit
+`--memory-limit=80M`):
+
+```text
+     Child process error: PHPStan process crashed because it reached
+     configured PHP memory limit: 80M
+     ...
+      while running parallel worker
+
+ [ERROR] Found 1 error
+
+⚠️  Result is incomplete because of severe errors. ⚠️
+```
+
+With `--error-format=github` the same crash becomes an `::error ::Child process
+error: ...` annotation on the pull request. Never judge a run by its last line:
+write the whole output to a file, check the exit status, and read the error
+bodies. `Child process error`, `Internal error`, `Result is incomplete because
+of severe errors` and a parse error inside `vendor/` all mean the analysis did
+not complete, not that the code is wrong. Re-run with `--memory-limit=1G` (PHP's
+default `memory_limit` is 128M) before drawing any conclusion.
+
 ## Type Aliases and Custom Types
 
 ### Defining Type Aliases
@@ -472,10 +527,29 @@ vendor/bin/phpstan analyse --generate-baseline
 # phpstan.neon:
 includes:
     - phpstan-baseline.neon
-
-# Gradually fix errors by regenerating baseline
-vendor/bin/phpstan analyse --generate-baseline
 ```
+
+Generate the baseline when adopting PHPStan or raising the level, not to tidy up after fixing errors. `--generate-baseline` rewrites the whole file from the current findings: every error introduced since the last run is silently absorbed instead of failing the build, and the diff mixes removed entries with added ones so nobody can review it. Never chain `--generate-baseline` in front of a verification run — the verification then checks against the baseline it just wrote.
+
+### Finding Stale Baseline Entries
+
+Fixed errors leave stale entries behind. To list them without touching the baseline, run PHPStan once with `reportUnmatchedIgnoredErrors` switched on through a scratch config **outside the repository**:
+
+```neon
+# /tmp/phpstan-stale/stale.neon (scratch file, never committed)
+includes:
+    - /absolute/path/to/project/phpstan.neon
+parameters:
+    reportUnmatchedIgnoredErrors: true
+```
+
+The include must be an absolute path, because a relative include resolves against the directory of the scratch file. The baseline needs no line of its own: the project config already includes it.
+
+```bash
+vendor/bin/phpstan analyse -c /tmp/phpstan-stale/stale.neon --memory-limit=1G --no-progress > /tmp/phpstan-stale/out.txt 2>&1; echo $?
+```
+
+Read the whole output file, not a `tail` of it. Every `Ignored error pattern ... was not matched in reported errors.` line names one stale entry; remove exactly those entries from `phpstan-baseline.neon` by hand. An `is expected to occur N times, but occurred only M times` line means the entry is still needed with a lower `count:`. Any other error in the output is a real finding, not baseline housekeeping. Finish with the project's normal `phpstan analyse` run against the edited baseline.
 
 ### Baseline Reduction Strategy
 
@@ -533,7 +607,7 @@ if (!is_array($firstItem)) {
 3. Remove dropped rules from config (e.g., symplify regex rules)
 4. Regenerate baseline: `vendor/bin/phpstan analyse --generate-baseline`
 5. Fix errors genuinely (see Baseline Reduction Strategy above)
-6. Re-generate baseline for remaining unfixable entries
+6. Remove the entries the fixes made stale (see Finding Stale Baseline Entries) instead of regenerating
 7. Verify: `vendor/bin/phpstan analyse` should report 0 errors
 
 ## Custom Rules

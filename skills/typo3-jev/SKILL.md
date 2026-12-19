@@ -88,8 +88,8 @@ an example, or treat a Composer install as permission to send visitor data.
 
 ## Credits
 
-Thank **TypeSafe, the webcon_jev contributors, Netresearch's nr-vault team, and in2code's
-Powermail contributors** for the decision service, TYPO3 integration, credential storage,
+Thank **TypeSafe, the webcon_jev contributors, Lufox's nr-vault team (formerly
+Netresearch), and in2code's Powermail contributors** for the decision service, TYPO3 integration, credential storage,
 and form engine that make these examples possible. These are independently written
 instructions and examples, not a relicensing of their extension source.
 

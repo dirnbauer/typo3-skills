@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # ext_emconf.php Validation Standards (TYPO3 v13)
 
 **Source:** TYPO3 Core API Reference v13.4 - FileStructure/ExtEmconf.html
@@ -134,7 +137,7 @@ grep "'title' =>" ext_emconf.php && echo "✅ Has title" || echo "❌ Missing ti
 
 **Good Examples:**
 ```php
-'description' => 'Adds image support to CKEditor5 RTE - by Netresearch',
+'description' => 'Adds image support to CKEditor5 RTE - by Lufox',
 'description' => 'Provides advanced content management features for TYPO3 editors',
 'description' => 'Custom form elements for newsletter subscription by Vendor GmbH',
 ```
@@ -353,17 +356,51 @@ grep -A 5 "'depends' =>" ext_emconf.php | grep -q "'php'" && echo "✅ PHP depen
 'php' => '8.3.0-8.5.99',  // For v14 only
 ```
 
+### Versions of another extension
+
+Before you call a version in a third-party extension's range missing or wrong, read both registries.
+Packagist and TER do not hold the same versions:
+
+```bash
+# Composer package name: tagged releases; for branches (dev-main) read <package>~dev.json the same way
+curl -sS --fail "https://repo.packagist.org/p2/<vendor>/<package>.json" | jq -r '.packages[][].version'
+# Extension key: versions in TER
+curl -sS --fail "https://extensions.typo3.org/api/v1/extension/<extension_key>/versions" \
+  | jq -r '.[][] | [.number, .review_state, .dependencies.typo3, .dependencies.php] | @tsv'
+```
+
+The TER answer is an array that contains the array of versions, hence `.[][]`. Each entry has `number`,
+`state`, `typo3_versions` (majors, e.g. `[12,13,14]`), `dependencies` (the range per key, e.g.
+`"typo3": ">=12.0.0 <=14.99.99"`), `download` and `review_state`: 0, -1 (insecure) or -2 (outdated). An
+unknown key returns HTTP 404. Take the package name and
+the key from the extension's `composer.json` (`name`, `extra.typo3/cms.extension-key`); a guessed name also
+returns 404.
+
+The lists differ in both directions. One cause of a version that only TER has: Packagist skips a tag when
+`version` in its `composer.json` is another version than the tag (`v1.0.0` and `1.0.0` are the same version).
+
+- **`ext_emconf.php`:** a TER version with `review_state` 0 is a valid bound, also when Packagist lacks it. The
+  Extension Manager ignores versions below 0 when it resolves a dependency (13.4.42 and 14.3.14), so a range
+  that holds only such versions cannot be installed from TER.
+- **`composer.json`:** Composer does not read TER. A constraint that only a TER version satisfies does not
+  resolve from Packagist, although TER can show `composer require …` in `download.composer` for that version (the field can also be
+  empty).
+  It resolves only when the root project configures another repository (VCS, Composer, package) that has it.
+
 ---
 
 ## Synchronization with composer.json
 
 **Critical:** ext_emconf.php and composer.json must have matching constraints.
 
+"Matching" means the same floor and the same ceiling. The `ext_emconf.php` format is one min–max range, so a Composer constraint with a gap (`^13.4 || ^14.3` excludes 14.0–14.2) maps to the range covering both parts (`13.4.0-14.3.99`). The gap is not a mismatch; `composer.json` remains the authoritative constraint (see `v13-v14-dual-compatibility.md`).
+
 ### Mapping Table
 
 | composer.json | ext_emconf.php | Example |
 |--------------|----------------|---------|
 | `"typo3/cms-core": "^12.4 \|\| ^13.4"` | `'typo3' => '12.4.0-13.4.99'` | TYPO3 version |
+| `"typo3/cms-core": "^13.4 \|\| ^14.3"` | `'typo3' => '13.4.0-14.3.99'` | TYPO3 version with a gap |
 | `"php": "^8.1"` | `'php' => '8.1.0-8.4.99'` | PHP version |
 | `"typo3/cms-fluid": "^12.4"` | `'fluid' => '12.4.0-12.4.99'` | Extension dependency |
 
@@ -646,8 +683,27 @@ so support for older LTS releases is unchanged.
             "extension-key": "my_extension",
             "version": "1.2.3",
             "Package": {
+                "providesPackages": {}
+            }
+        }
+    }
+}
+```
+
+An extension that bundles Composer libraries for classic mode lists each package it
+bundles instead. The key is the package name; the value is an optional path to a
+Composer vendor directory inside the extension:
+
+```json
+{
+    "autoload": {
+        "psr-4": { "Vendor\\MyExtension\\": "Classes/" }
+    },
+    "extra": {
+        "typo3/cms": {
+            "Package": {
                 "providesPackages": {
-                    "vendor/my-extension": "my_extension"
+                    "acme/pdf-lib": "Resources/Private/Php/ComposerVendor"
                 }
             }
         }
@@ -655,27 +711,51 @@ so support for older LTS releases is unchanged.
 }
 ```
 
-### Gotchas (verified against `PackageManager::isComposerOnlyCapable()`)
+TYPO3 includes `<path>/autoload.php` early only when the extension's `composer.json`
+has an `autoload` section and that file is Composer-generated (it must contain
+`return ComposerAutoloaderInit`); otherwise the path is skipped silently
+(`ClassLoadingInformationGenerator`, v14.3.10).
 
-1. **`providesPackages` must be NON-EMPTY.** An empty `{}` makes TYPO3 believe the
-   Composer package provides no extension → the package is not registered →
-   `Container entry "...ExtTablesFactory" is not available` (failsafe container).
-   Map the Composer package name to the extension key.
+### Gotchas (verified against `PackageManager` at v14.2.0, v14.3.0, v14.3.5, v14.3.10)
+
+1. **`providesPackages` declares the packages the extension bundles itself — an
+   empty `{}` is correct when it bundles none.** `isComposerOnlyCapable()` tests
+   `isset(...providesPackages)`, which an empty object passes; the changelog of
+   #108345 states the empty object explicitly. Measured: netresearch/t3x-nr-textdb
+   has declared `{}` since 2026-07-30 and its functional suite passes on TYPO3 ^14.3
+   (MariaDB, MySQL, PostgreSQL). `isComposerDependency()` accepts `php`,
+   `composer-runtime-api`, `ext-*`, the packages the Core ships (for example
+   `symfony/console`, `symfony/translation`, `psr/log`, `doctrine/dbal`; the full list
+   is the `require` block of `typo3/cms-core`, not every package of those vendors)
+   and packages listed in `providesPackages` of a loaded extension. Do not list a
+   library the extension does not bundle. What classic mode does with a required
+   library outside these sets is read from the code only and was not reproduced;
+   the testing framework (`PackageCollection`, 9.3.0) skips such non-extension
+   dependencies.
+   This gotcha used to blame the failsafe-container error on `{}`. The source case,
+   t3x-nr-temporal-cache commit 56f3a52 (2026-06-16), adds a non-empty mapping AND
+   loads `typo3/cms-reports` in `coreExtensionsToLoad` in one step, and the session
+   notes from the same day name an unloaded `reports` dependency as the cause of the
+   error (Gotcha 3). No record shows `{}` failing.
 2. **Both `version` AND `providesPackages` are required** to silence the deprecation.
    `version` may live at the root or under `extra.typo3/cms`; prefer the latter so
    Packagist/TER do not warn about a hardcoded root `version`.
 3. **Composer-only mode derives dependencies from composer `require`.** Every
    `typo3/cms-*` in `require` becomes a HARD TYPO3 dependency. Align the
    `constraints.depends` above to match, and load each one in the functional tests'
-   `coreExtensionsToLoad` (see the typo3-testing skill) — otherwise the package graph
-   is unsatisfiable and you hit the same failsafe-container error.
+   `coreExtensionsToLoad` (see the typo3-testing skill) — otherwise setup fails with
+   `Package "<key>" depends on package "<dep>" which does not exist.`, followed by
+   `Container entry "...ExtTablesFactory" is not available` (failsafe container).
+   The first message names the missing extension; the second is a follow-on error
+   of the same failed setup and names no cause of its own.
 
 ### Validation Commands
 
 ```bash
 # Does composer.json declare the composer-only metadata?
 # `version` may be at the root OR under extra.typo3/cms (see Gotcha #2)
-jq -e '(.version // .extra["typo3/cms"].version) and ((.extra["typo3/cms"].Package.providesPackages // {}) | length > 0)' composer.json
+# providesPackages must be PRESENT; an empty object {} is valid (see Gotcha #1)
+jq -e '(.version // .extra["typo3/cms"].version) and (.extra["typo3/cms"].Package.providesPackages | type == "object")' composer.json
 
 # Run functional tests on v14.3 and assert zero deprecations
 typo3DatabaseDriver=pdo_sqlite .Build/bin/phpunit -c Build/phpunit/FunctionalTests.xml --display-deprecations

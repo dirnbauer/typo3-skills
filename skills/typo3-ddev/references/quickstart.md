@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Quick Start Guide
 
 This guide walks you through setting up DDEV for your TYPO3 extension using this skill.
@@ -24,7 +27,7 @@ ls ext_emconf.php
 
 ```bash
 cd ~/.claude/skills/
-git clone https://github.com/netresearch/typo3-ddev-skill.git
+git clone https://github.com/lufox-digital/typo3-ddev-skill.git
 ```
 
 ## Step 2: Navigate to Your Extension

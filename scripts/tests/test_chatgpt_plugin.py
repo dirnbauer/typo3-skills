@@ -23,7 +23,7 @@ class ChatGPTPluginTests(unittest.TestCase):
         skill = root / "skills/typo3-example"; skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text("---\nname: typo3-example\ndescription: Test TYPO3 example\n---\n")
         overlay = skill / "references/webconsulting-additions.md"; overlay.parent.mkdir()
-        overlay.write_text("Thank you to Netresearch.\n")
+        overlay.write_text("Thank you to Lufox.\n")
         script = skill / "scripts/check.sh"; script.parent.mkdir()
         script.write_text("#!/bin/sh\nexit 0\n"); script.chmod(0o755)
         (root / "scripts").mkdir()
@@ -158,7 +158,7 @@ class ChatGPTPluginTests(unittest.TestCase):
         payload, names = plugin.source_bundle(plugin.ROOT)
         self.assertEqual(len(names), len(list((plugin.ROOT / "skills").glob("*/SKILL.md"))))
         self.assertFalse(set(json.loads(payload[plugin.MANIFEST][0])) & {"apps", "mcpServers", "hooks"})
-        self.assertIn(b"Netresearch", payload[plugin.MANIFEST][0])
+        self.assertIn(b"Lufox", payload[plugin.MANIFEST][0])
 
 
 if __name__ == "__main__":

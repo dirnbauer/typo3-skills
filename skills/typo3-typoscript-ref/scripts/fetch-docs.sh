@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
+
 set -euo pipefail
 
 # Download TYPO3 documentation .rst files from GitHub, convert to Markdown
@@ -59,7 +62,9 @@ if [[ -z "$VERSION" ]]; then
     exit 1
 fi
 
-if [[ ! "$VERSION" =~ ^[a-zA-Z0-9._-]+$ ]]; then
+# The version names a directory under the cache: it must start with a letter
+# or digit, so "." and ".." cannot point the output outside the cache.
+if [[ ! "$VERSION" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]]; then
     echo "Error: invalid version string: ${VERSION}" >&2
     exit 1
 fi
@@ -78,6 +83,20 @@ case "$SOURCE" in
         exit 1
         ;;
 esac
+
+# rst2md.py runs through uv on Python 3.11 or later. Probe it once before
+# anything is downloaded: without a working uv every conversion would fail,
+# and a failed conversion removes the page cached by an earlier run.
+if ! command -v uv &>/dev/null; then
+    echo "Error: 'uv' is required but not found." >&2
+    echo "Install it: https://docs.astral.sh/uv/getting-started/installation/" >&2
+    exit 1
+fi
+if ! probe_err=$(uv run "$RST2MD" </dev/null 2>&1 >/dev/null); then
+    echo "Error: uv cannot run rst2md.py on Python 3.11 or later:" >&2
+    echo "$probe_err" >&2
+    exit 1
+fi
 
 # Resolve repo and branch from version-map.json
 REPO=$(_VERSION_MAP="$VERSION_MAP" _SOURCE="$SOURCE" python3 -c "
@@ -211,18 +230,22 @@ download_and_convert() {
 
     mkdir -p "$(dirname "$full_path")"
 
-    # Download raw content via GitHub API, decode base64
+    # Download raw content via GitHub API, decode base64. On any failure the
+    # cached copy from an earlier run is removed too, so a failed refresh does
+    # not leave an older page that reads as current.
     local content
     if ! content=$(gh api "repos/${REPO}/contents/${src_path}?ref=${BRANCH}" --jq '.content' 2>/dev/null); then
+        rm -f "$full_path"
         return 1
     fi
 
     if [[ -z "$content" ]] || [[ "$content" == "null" ]]; then
+        rm -f "$full_path"
         return 1
     fi
 
     # Decode base64 and convert via rst2md.py
-    if ! echo "$content" | base64 -d | python3 "$RST2MD" > "$full_path" 2>/dev/null; then
+    if ! echo "$content" | base64 -d | uv run "$RST2MD" > "$full_path" 2>/dev/null; then
         rm -f "$full_path"
         return 1
     fi

@@ -1,7 +1,10 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Dual Version (v13 + v14) Compatibility Patterns
 
 > **Companion to:** `dual-version-compatibility.md` (v12 + v13).
-> **Context:** TYPO3 v14.3 LTS released 2026-04-21. Many Netresearch extensions continue supporting v13 LTS alongside v14 during the v13 → v14 migration window (v13 free-support end ≈ 2027-10-31).
+> **Context:** TYPO3 v14.3 LTS released 2026-04-21. Many Lufox extensions continue supporting v13 LTS alongside v14 during the v13 → v14 migration window (v13 free-support end ≈ 2027-10-31).
 
 ---
 
@@ -18,11 +21,9 @@
 }
 ```
 
-Alternative allowing pre-14.3 sprint releases (not recommended for prod):
+Require the LTS floors only. `^14.0`, `^14.1` or `^14.2` admit the non-LTS sprint releases 14.0–14.2, which are unsupported; a finding, not an alternative.
 
-```json
-"typo3/cms-core": "^13.4 || ^14.0"
-```
+A floor is also a claim about the Core API at that floor. `^13.4` admits 13.4.0, so every Core class that the extension extends, decorates or checks by reflection must have the used signature in 13.4.0, not only in the latest patch release. Before you lower a floor, read the class source at the lowest tag that the new constraint allows and at the tag where the API changed. Replace the path with the Core file and the tag with the release to check: `gh api 'repos/TYPO3/typo3/contents/typo3/sysext/core/Classes/Http/RequestFactory.php?ref=v13.4.0' --jq .content | base64 -d`. Example: `RequestFactory::request()` received its fourth parameter `?string $context` in 13.4.12. An extension that reads `$context`, or requires the parent to have it, therefore needs `^13.4.12`, and a runtime version gate in the extension needs the same floor. An override with only the three original parameters fails on 13.4.12 and later, because PHP refuses an override with fewer parameters than its parent. An override that declares the optional fourth parameter loads on 13.4.0 too.
 
 ### ext_emconf.php
 
@@ -36,6 +37,8 @@ Alternative allowing pre-14.3 sprint releases (not recommended for prod):
 ```
 
 > Note: `ext_emconf.php` itself is deprecated in v14.2 (#108345). Keep it for classic-mode support, but mirror all metadata in `composer.json` — v15 will remove `ext_emconf.php` entirely.
+
+The `ext_emconf.php` range is a single min–max span, so `13.4.0-14.3.99` still includes 14.0–14.2, and `constraints` cannot exclude TYPO3 versions. That gap is unavoidable, not a defect: `composer.json` is the authoritative constraint, and TYPO3 14 requires it even in classic mode (#108310). State this in the PR description when a constraint changes — review bots otherwise raise the gap as a finding. The same range repeated for `typo3` and each core-extension dependency also trips SonarCloud's duplicate-literal rule (php:S1192); accept that finding, because `ext_emconf.php` must stay plain PHP for TER.
 
 ---
 

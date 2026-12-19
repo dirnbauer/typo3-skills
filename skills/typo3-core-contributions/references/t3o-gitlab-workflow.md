@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # git.typo3.org — GitLab workflow for t3o sites
 
 **When to load:** any work against `git.typo3.org` that is not reading Core CI
@@ -42,7 +45,7 @@ file keeps the old one, and the script reads the file.
 ```bash
 # pass through from wherever you keep it; nothing is written to disk
 export GIT_TYPO3_ORG_TOKEN="$(your-secret-store read .../git.typo3.org)"
-uv run scripts/t3o-gitlab.py access services/t3o-sites/common/t3olayout
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/t3o-gitlab.py" access services/t3o-sites/common/t3olayout
 
 # the same token against the raw API
 curl -sS -H "PRIVATE-TOKEN: $GIT_TYPO3_ORG_TOKEN" \
@@ -78,19 +81,60 @@ so prove it afterwards with the `curl` above.
 `${CLAUDE_SKILL_DIR}/scripts/t3o-gitlab.py` wraps the calls below — start there
 rather than hand-rolling curl.
 
-It covers a merge request's whole life: `mr create`, `mr update` (title,
-`--description-file`, `--label`, `--draft`/`--ready`) and `mr show` — which
-prints state, draft, `detailed_merge_status`, the head pipeline and whether
-threads are unresolved, i.e. the merge gate in one call — plus `pipeline
-status` and `pipeline wait --merge-request <iid>`, which polls to a terminal
-status and lists the failed jobs. Reach for those before a hand-rolled curl:
-one session re-inlined `PRIVATE-TOKEN: $(cat ~/.secrets/…)` about sixty times
-for exactly these operations, and one of its hand-written `sleep` watchers was
-killed by the OOM killer mid-wait (2026-09-14).
+It covers a merge request's whole life: `mr create` (with `--label`),
+`mr update` (title, `--description-file`, `--label`, `--draft`/`--ready`) and
+`mr show` — which prints state, draft, `detailed_merge_status`, the head
+pipeline and whether threads are unresolved, i.e. the merge gate in one call —
+plus `pipeline status` and `pipeline wait --merge-request <iid>`, which polls to
+a terminal status and lists the failed jobs. Reach for those before a
+hand-rolled curl: one session re-inlined `PRIVATE-TOKEN: $(cat ~/.secrets/…)`
+about sixty times for exactly these operations, and one of its hand-written
+`sleep` watchers was killed by the OOM killer mid-wait (2026-09-14).
+
+`pipeline wait --merge-request` waits for the pipeline whose `sha` equals the
+sha the merge request points at **now**, re-reading the merge request on every
+poll, and prints that sha (`waiting on !<iid> sha=<sha>`). Until GitLab has
+created a pipeline for it, the script keeps waiting rather than reporting the
+newest one it can find — right after a force-push that newest one is the
+previous commit's, usually green, and an earlier version of the script handed
+exactly that back as the result (ter, 2026-09-30). A push made during the wait
+moves the target with it. Each poll reads the pipeline list before the merge
+request, so a push that lands between the two requests leaves the new sha
+without a match instead of pairing the old sha with the old commit's finished
+pipeline. `pipeline status --merge-request` follows the same rule and exits `1` when no pipeline exists yet for the current sha. A `502`,
+`503` or `504` from the proxy in front of git.typo3.org is retried during a
+wait, reported as one line instead of the proxy's HTML page; outside a wait it
+ends the run with that one line. On `ter` the merge request pipelines are
+branch pipelines (`source: push`) whose `sha` is the head commit; a project
+running merged-results pipelines would carry the merge commit's sha there and
+never match.
+
+Three read commands cover what a rebase-and-review round otherwise does by
+hand (one session on 2026-10-20 sent 37 hand-written API calls next to 19 of
+the script's):
+
+- `mr list <project> --author <user> [--state opened|merged|closed|all]` —
+  one line per merge request with draft, sha, `detailed_merge_status` and
+  branch. `unchecked` or `checking` there only means GitLab has not
+  recomputed the status since the last push or target move — not yet a
+  verdict either way. `mr show` on that merge request triggers the check: on
+  `ter` `!948` went from `unchecked` through `checking` to `mergeable` within
+  20 seconds of one `mr show` (2026-10-27).
+- `mr discussions <project> <iid> --exclude-author <you>` — the human notes,
+  system notes left out, with `UNRESOLVED` on an open thread and `file:line`
+  on a diff note. With your own name excluded, "did anyone else say
+  anything?" comes back as `no notes from anyone but <you>`.
+- `pipeline failures <project> --id <pipeline>` — every failed job with the
+  lines of its trace that name the failure: PHPUnit's numbered defects and
+  summary, PHPStan's file headers and count; the last lines when none of
+  those match. Infection wraps PHPUnit's output, so for `test:mutation` the
+  count line is what names it.
+
+A full page of 100 is reported as a possible truncation, not as the count.
 
 Mind what it still does **not** wrap: closing or reopening an MR
-(`state_event`), merging, and reading discussions. Whenever you do fall back to
-curl, read the field back afterwards — the PUT answers `200` either way.
+(`state_event`) and merging. Whenever you do fall back to curl, read the
+field back afterwards — the PUT answers `200` either way.
 
 ### Which transport answers what
 
@@ -131,10 +175,37 @@ Do not use a `/dev/tcp` probe to decide any of this. It is blocked by the same
 sandbox and reports port 443 as closed on a host that `curl` reaches in the same
 second, so it produces a confident wrong answer about the network.
 
+### Reading the TER source
+
+The TER site is public: `services/t3o-sites/extensions.typo3.org/ter`,
+project id `4`, default branch `develop`; name that branch in raw-file and
+archive requests. Two access paths make the source look closed when it is not
+(measured 2026-11-20):
+
+- Use the host `git.typo3.org`. `gitlab.typo3.org` answers API calls with
+  `307` to `git.typo3.org`, so a `curl` without `-L` gets no JSON and reads
+  as "no such project".
+- Blob search (`/projects/4/search?scope=blobs`) answers `401` without a
+  token. Fetch the subtree as an archive and search it locally instead:
+
+```bash
+src=$(mktemp -d)
+curl -sSfL -o "$src/ter_rest.tar.gz" \
+  "https://git.typo3.org/api/v4/projects/4/repository/archive.tar.gz?sha=develop&path=extensions/ter_rest"
+tar -xzf "$src/ter_rest.tar.gz" -C "$src"
+grep -rn 'class VersionService' "$src"
+```
+
+Where the code sits: `extensions/ter_rest` holds the REST API (controllers,
+services, middleware), `extensions/ter_fe2` the domain model and
+`ext_tables.sql`, `extensions/ter` the site extension. Before writing that
+the source of a TYPO3 service is not available, run the request with `-L`
+against `git.typo3.org`.
+
 ## Check your access level before planning anything
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/t3o-gitlab.py" access services/t3o-sites/extensions.typo3.org/ter
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/t3o-gitlab.py" access services/t3o-sites/extensions.typo3.org/ter
 ```
 
 `permissions.project_access.access_level` decides which plan is even possible:
@@ -171,9 +242,35 @@ The binding rules:
 - **You cannot merge your own merge request.** A maintainer reviews and merges. This is not a formality — do not `merge` even with Developer rights.
 - **Branch naming** is documented as `feature/<issue-number>-<description>` and `hotfix/<description>`. Repo practice also uses `task/` and `bugfix/` prefixes; keep the issue number either way.
 - **The MR description must state the changes *and the testing done*.** An MR without a testing section is incomplete by their rules.
+- **Every claim about framework behaviour in a commit or MR text needs its source.** Quote the `vendor/` file and line, or the live measurement, before you write why something is or is not needed. Three such sentences in one session were wrong and only a review found them (2026-10-05): that TYPO3 13 still reads a FlexForm's `switchableControllerActions` (it reads none, the list is inert), that the site exposes Bootstrap "only through its data API" (the jQuery plugins are there, see *Frontend JavaScript on the live site*), and that a property-mapping exception "gives an HTTP 500" (in Production the plugin's exception handler renders a message with HTTP 200).
+- **Check a UI change on a local instance seeded from the public catalogue.** No TER database dump is available and the DDEV project `ter` comes without a database, but extension pages and the backend version form render from rows built out of `extensions.xml.gz` — see *Render extension pages on a local instance* below. Do this before approving a merge request that changes what a page or a form shows. Still missing from such an instance: Solr search and a frontend admin group. For a change that needs either, prove what can be proved — controller unit tests for the variables a template gets, the JavaScript against the live bundle — and say in the testing section, in bold, which part was not verified on a running instance, so a maintainer looks at it on a test system before merging.
 - **Commit subjects use the Core prefixes** — `[BUGFIX]`, `[TASK]`, `[FEATURE]` — so `validate-commit-message.py` still applies, minus the Gerrit-only `Change-Id`. Use `Relates: #<iid>` for the site issue.
-- **Maintainers merge with review threads still open.** Nothing in `ter` blocks a merge on unresolved discussions, and a merge can land while a review is being written. Read the merge request's `state` again immediately before posting review comments — a check of `sha` and `diff_refs` alone does not tell you. (`!911` was merged at 14:31 UTC; three review threads arrived at 14:52 and were never read.)
+- **Maintainers merge with review threads still open.** Nothing in `ter` blocks a merge on unresolved discussions, and a merge can land while a review is being written. Read the merge request's `state` again immediately before posting review comments — a check of `sha` and `diff_refs` alone does not tell you. (`!911` was merged at 14:31 UTC; three review threads arrived at 14:52 and were never read.) The same goes for pushing a fixup and for updating the description: a maintainer merged two merge requests while a third review round was running on them (2026-09-30), the fixup push then failed with `stale info` because the merge had deleted the branch, and the leftovers had to go into a follow-up merge request.
 - **Findings from a review go into the review, never into new issues.** When the merge request is already merged, the review has nowhere to land: turn the findings into a follow-up merge request that fixes them, target `develop`, and link the original threads from its description. The only exception is the case above where you cannot push and forking is refused: then no follow-up merge request can exist, and the issue with a ready-to-apply diff is the fallback.
+
+**Our own convention on top: label every merge request when it is opened** — one area label, one `Skill::` and one `Type::` label, plus `Process:: Review` once it leaves draft (see the label list below). The t3o workflow does not ask for labels and the maintainers' own MRs carry none; we label ours so they can be filtered and triaged. `mr create --label …` sets them in the create call and reads them back. One of ours went out ready for review without a single label (2026-09-30).
+
+### Security findings do not go through git.typo3.org
+
+Measured on `ter` (2026-09-30), none of the GitLab paths keeps a security
+finding private:
+
+- **The project is public**, so every branch and every merge request is
+  public the moment it is pushed or opened — including its diff.
+- **A confidential merge request needs a private fork**, and contributor
+  accounts cannot create one: they carry `projects_limit: 0` and
+  `can_create_project: false`.
+- **A confidential issue is possible, but not private.** It is visible to its
+  author, the instance admins and every project member with Reporter or
+  higher — 31 accounts on `ter`, bot accounts such as `renovate` among them.
+
+The channel for a security finding is the address in
+[`https://typo3.org/security.txt`](https://typo3.org/security.txt):
+`security@typo3.org`, with the PGP key the file names and
+`Preferred-Languages: en`. Read the file itself rather than a summary of it.
+The fix then goes in through a maintainer; do not push a branch, open a merge
+request or file an issue that describes the vulnerability. What the report has
+to contain, and how to check the package before it leaves: `security-report.md`.
 
 ### Stacking a merge request on another one
 
@@ -201,6 +298,23 @@ Two things follow, both observed on `ter` in one session:
   `git rebase <base-branch>` replays the *old* base commit too and conflicts with
   itself. Use `git rebase --onto <base-branch> <old-base-sha> <your-branch>` so
   only your own commits are replayed.
+- **Push a rebased stack in one atomic push.** Rebase the bottom branch, then
+  each one above it with `--onto <new parent head> <old parent head>`, and send
+  all of them together, each with its own lease. The old parent head is the
+  parent commit the upper branch was built on; if the parent was amended after
+  that, take it from the upper branch's own log, not from the parent branch:
+
+  ```bash
+  git -C .bare push --atomic \
+    --force-with-lease=refs/heads/a:<old a> --force-with-lease=refs/heads/b:<old b> \
+    origin <new a>:refs/heads/a <new b>:refs/heads/b
+  ```
+
+  Pushed one at a time, the stack is broken between two pushes: a pipeline or
+  a maintainer sees the upper merge request on its old parent, with a diff
+  that repeats the parent's old commits. With `--atomic` either every branch
+  moves or none does. Read the targets back afterwards; on `ter` (2026-11-16)
+  `!964` → `!965` → `!966` kept their targets and their commit counts.
 
 Say in the stacked MR's description which one has to land first; a reviewer
 otherwise reads a diff that assumes code they cannot see.
@@ -208,7 +322,8 @@ otherwise reads a diff that assumes code they cannot see.
 ### Rebasing your own open merge requests onto `develop`
 
 `develop` moves under open merge requests, usually several at once. Rebasing
-three of them on `ter` in one pass (2026-09-14) turned up four things:
+three of them on `ter` in one pass (2026-09-14) turned up the first four of
+these things:
 
 - **Check that nobody else is on the branch.** A merge request pushed minutes
   ago with its pipeline still running belongs to a session that is still
@@ -233,11 +348,86 @@ three of them on `ter` in one pass (2026-09-14) turned up four things:
   hunk. Re-read both for the dropped change, the base SHA they name and the
   test counts they quote. On `!880` a whole commit-message paragraph described
   an `!is_array()` removal that no longer existed after the rebase.
+- **A modify/delete conflict means `develop` moved the code somewhere else.**
+  `git diff --name-status <old base> origin/develop` shows the `D` and `R`
+  entries: which file was deleted and where its test went. Apply the change
+  where that role now lives rather than restoring the file. Then look at what
+  the merge request itself added: a test file it created can now cover the same
+  class as the moved one, and belongs merged into it. Facts in the description
+  pinned to the old base, such as a caller trace "on `develop` @ `<sha>`", need
+  checking again on the new one. On `!932` (2026-10-05) `develop` had deleted
+  `ter_rest`'s `ExtensionRepository` and moved its test to EXT:ter's
+  domain-layer repository, which the merge request also tested in a file of its
+  own. The fix was to move the new case into the moved test and drop the file.
+- **A clean rebase can still leave your hunks on dead code.** When `develop`
+  has merged a change that rewires callers, the class your merge request edits
+  may keep compiling while nothing runs it any more, and no conflict says so.
+  For every production class the merge request touches, list every mention of
+  its short name outside the tests — `use` lines, constructor type hints that
+  the container autowires, `::class` in `Services.yaml` or TCA, `new`. Search
+  the rebased branch, not `develop`: a caller the merge request adds itself
+  exists only there.
+
+  ```bash
+  git -C <worktree of the rebased branch> grep -nw ExtensionVersion HEAD \
+    -- extensions ':!extensions/*/Tests/*'
+  ```
+
+  Read each hit in context. When nothing is left but the class's own
+  definition, the hunk changes code nobody runs: drop it together with its
+  test, and rewrite the commit message and the description, which still claim
+  the old path. On `ter` that grep printed six lines at `1ac0b614` (two `use`
+  lines, three `new`, the definition) and only the definition after `!941`.
+  A name built at runtime (a string passed to `makeInstance()`, a class name
+  read from configuration) does not show up this way; where the class could be
+  reached like that, search for the fully qualified name as a string as well.
+  On `!948` and `!926` (2026-10-20) `!941` had moved the web form onto the
+  domain `VersionService`, so their changes to `Api\ExtensionVersion` rebased
+  without a conflict and no longer did anything.
+- **Read `develop`'s own pipeline before rebasing onto it.** `ter` merges with
+  `merge_method: merge` and runs branch pipelines on the head commit, so a
+  green merge request pipeline says nothing about the merge result. Two merge
+  requests that are each green can break `develop` together, and every branch
+  rebased onto it then inherits the failure. Ask for the pipeline of the
+  commit `develop` points at now, not the newest one of the branch: right
+  after a merge that is still the previous commit's, usually green.
+
+  ```bash
+  api=https://git.typo3.org/api/v4/projects/services%2Ft3o-sites%2Fextensions.typo3.org%2Fter
+  head=$(curl -sS -H "PRIVATE-TOKEN: $GIT_TYPO3_ORG_TOKEN" "$api/repository/branches/develop" \
+    | jq -r '.commit.id // empty')
+  : "${head:?could not read the head of develop}"
+  curl -sS -H "PRIVATE-TOKEN: $GIT_TYPO3_ORG_TOKEN" "$api/pipelines?ref=develop&sha=$head" \
+    | jq -r '.[] | "\(.id) \(.sha[0:8]) \(.status)"'
+  ```
+
+  Only `success` lets the rebase go ahead. No line yet means no pipeline
+  exists for that commit, and `created`, `pending` or `running` means it has
+  not finished: wait in both cases, and do not read an older pipeline in its
+  place. `canceled`, `skipped` or `manual` is no result either: run the
+  pipeline for that commit first. When it is `failed`, fix `develop` in a
+  merge request of its own first, then rebase the rest once that has landed.
+  On 2026-10-20 a test added by `!946` still built `RegisterkeyController`
+  with five arguments after `!941` had raised the constructor to eight;
+  `!957` fixed the test, and the three merge requests rebased in between all
+  went red on it.
+- **Run the local gates before pushing the rebase**, as listed under
+  [Reproducing the gates locally (ter)](#reproducing-the-gates-locally-ter):
+  without `--ignore-platform-reqs` the install stops on a host PHP that lacks
+  `ext-soap` (required by `t3o/ter-core`), and a harness that carries on runs
+  the suite against the previous `vendor/`. A run whose `composer install`
+  failed is no evidence, whatever the tests printed.
 - **A description written back through the API reads back one newline short**
   when the original was fetched with `jq -r`. Drop that one terminal newline
   and compare the rest exactly before concluding that the `PUT` did not apply
   — stripping all trailing whitespace would also swallow Markdown hard breaks
-  and make a changed description look unchanged.
+  and make a changed description look unchanged. `jq -j .description` prints
+  the field without the added newline, so `cmp` against the file you sent
+  answers exactly: `… | jq -j .description | cmp - sent.md` prints nothing
+  when both are identical and the first differing byte otherwise. The script
+  reads `--description-file` with Python's newline translation, so a file with
+  CRLF line endings goes out with LF; compare against
+  `<(sed 's/\r$//' sent.md)` in that case.
 
 ### Issue templates are not optional furniture
 
@@ -248,14 +438,26 @@ also wants Summary, Steps to reproduce, an Example URL, current vs expected
 behaviour, and logs.
 
 Their trailing `/label ~ter` quick action refers to a label that does not exist
-in `ter` — the real area labels are `TER Website`, `TER Extensions` and
-`extensions.typo3.org`. Set labels explicitly rather than relying on the
-template.
+in `ter` — the area labels are listed below. Set labels explicitly rather
+than relying on the template.
 
-House label taxonomy: `Type::Bug` / `Type::Feature` / `Type::Task`,
-`Skill:: Backend|Frontend|Ops|Design|Solr|Content`, `Process: To discuss`,
-`Process:: Review`, plus area labels. When the cause of a finding is not
-established, `Process: To discuss` is more honest than `Type::Bug`.
+House label taxonomy in `ter` (read from the project's label list,
+2026-10-01):
+
+- `Type::Bug`, `Type::Feature`, `Type::Task`, `Type::Good First Issue`,
+  `Type:: Concept`, `Type:: High Priority`, `Type:: User Feedback`
+- `Skill:: Backend|Frontend|Solr|Ops|Design|Content|Documentation|Integration`
+- `Process:: Review`, `Process:: Awaiting Feedback`, `Process:: Blocker`,
+  `Process:: needs refinement`, and the unscoped `Process: To discuss`
+- area: `TER Website`, `TER Extensions`, `extensions.typo3.org`,
+  `Extension management`, `Extension detail`,
+  `Extension listing (Solr results)`, `REST API`, `Packagist Integration`,
+  `DevOps`
+- other: `Discussion`, `Doing`, `To Do`, `technical-debt`
+
+When the cause of a finding is not established, `Process: To discuss` is more
+honest than `Type::Bug`. Re-read the list before relying on it:
+`GET /projects/:id/labels?include_ancestor_groups=true`.
 
 **`Type::`, `Skill::` and `Process::` are scoped labels — one value each.**
 GitLab treats a `key::value` label as exclusive within its key, so a second
@@ -305,6 +507,41 @@ an index comment instead.
 **URLs.** Issues resolve under both `/-/issues/<iid>` and `/-/work_items/<iid>`;
 the API returns the work-item form.
 
+### Labelling and closing many work items
+
+A triage pass over the whole tracker (75 open items in `ter`, 2026-10-05)
+worked first time with four rules:
+
+- **Read every item with its notes, related and closing merge requests first**
+  (`/issues/<iid>/notes`, `/related_merge_requests`, `/closed_by`). The reason to
+  close is usually in a comment, not in the description.
+- **Write with `add_labels`, never `labels`.** `labels` replaces the set and
+  silently drops what a maintainer chose. Before adding a scoped label, skip it
+  when the item already carries a value of that scope: a second `Type::` would
+  replace theirs.
+- **Verify the whole population afterwards with one predicate**, not by
+  reading the write responses: exactly one `Type::`, exactly one `Skill::`, at
+  least one area label.
+
+  ```bash
+  AREAS='["TER Website","TER Extensions","extensions.typo3.org","Extension management",
+          "Extension detail","Extension listing (Solr results)","REST API",
+          "Packagist Integration","DevOps"]'
+  curl -sf -H "PRIVATE-TOKEN: $GIT_TYPO3_ORG_TOKEN" "$API/issues?state=opened&per_page=100" \
+    | jq -r --argjson areas "$AREAS" '.[]
+        | select((.labels|map(select(startswith("Type::")))|length)!=1
+              or (.labels|map(select(startswith("Skill::")))|length)!=1
+              or (.labels|map(select(IN($areas[])))|length)<1) | .iid'
+  ```
+
+  The area set is `ter`'s, from the label list above; re-read it per project.
+- **Close with the evidence, then the state:** a note naming the commit, the
+  live measurement or the decision that settles it, then
+  `PUT /issues/<iid>` with `state_event=close`. For a duplicate, post the note
+  `/duplicate #<iid>` — the quick action works through the notes API and links
+  both items. Close only what a measurement settles; an item whose fix is
+  merged but whose stored data is still wrong stays open.
+
 ## CI: check whether it runs at all
 
 Ask the project, do not assume. `ter` used to have `builds_access_level:
@@ -321,7 +558,9 @@ A red pipeline is not automatically your change. Both retried MRs in one 2026-08
 session failed on `The "https://api.github.com/repos/…/zipball/…" file could not
 be downloaded (HTTP/2 504)` during `composer install` — a GitHub outage, not the
 diff. Read the job log before touching the branch; `POST /projects/:id/jobs/:job_id/retry`
-re-runs a single job.
+re-runs a single job. The same holds for `test:unit`: `Typo3VersionServiceTest`
+fetches `https://get.typo3.org` live, and a timeout there failed the job of
+ter !968 once (2026-11-01); one retry of the job passed.
 
 A job can also hang before it starts. `Create Badge` once sat for 25
 minutes in `Preparing the "docker-autoscaler" executor`, where it normally
@@ -377,6 +616,14 @@ instead of appending a dotted line (ter !920, 2026-09-14).
 `test:unit` needs `TYPO3_PATH_WEB="$PWD/public"` and an existing
 `public/fileadmin/currentcoredata.json`.
 
+With one worktree per merge request, `cp -a <other worktree>/vendor .` saves
+the download, but it is not enough on its own: the path-repository symlinks
+under `vendor/t3o/` are relative and keep working, while the files TYPO3's
+composer installer writes carry the absolute path of the worktree they came
+from, and PHPUnit then stops with `Unable to determine path to entry script`.
+Run `composer install --ignore-platform-reqs --no-scripts` once after the copy;
+with the packages already in place it takes about three seconds.
+
 The suite leaves `public/fileadmin` behind without read permission for its
 owner (`d-wxr----t`), so removing a scratch clone afterwards fails with
 `rm: cannot remove 'ter/public/fileadmin': Permission denied`. Give the
@@ -385,6 +632,65 @@ directory its permissions back first:
 ```bash
 chmod u+rwx ter/public/fileadmin && rm -rf ter
 ```
+
+**`test:functional` needs a database and `mysqli`.** When the host PHP lacks
+`mysqli`, run the suite in a throwaway `php:8.4-cli` container against a
+`mariadb:10.11` one. Mount the worktree at the **same absolute path** inside
+the container, so every absolute path the suite meets is the same on both
+sides, and use `--network host` so `127.0.0.1:33306` is the database in both.
+After a `composer install` on the host, from the repository root:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+repo="$PWD"
+docker run -d --rm --name ter-test-db -p 127.0.0.1:33306:3306 \
+  -e MARIADB_ROOT_PASSWORD=root -e MARIADB_DATABASE=typo3_test mariadb:10.11
+trap 'docker stop ter-test-db >/dev/null' EXIT
+docker run --rm -i --network host -v "$repo:$repo" -w "$repo" \
+  -e typo3DatabaseHost=127.0.0.1 -e typo3DatabasePort=33306 \
+  -e typo3DatabaseUsername=root -e typo3DatabasePassword=root \
+  -e typo3DatabaseName=typo3_test -e TYPO3_PATH_WEB="$repo/public" \
+  php:8.4-cli sh -e <<'SH'
+apt-get update -qq && apt-get install -y -qq libzip-dev >/dev/null
+docker-php-ext-install zip mysqli pdo_mysql >/dev/null
+# wait through the driver the tests use, and fail if it never connects
+php <<'PHP'
+<?php
+for ($i = 0; $i < 30; $i++) {
+    try { new mysqli('127.0.0.1', 'root', 'root', 'typo3_test', 33306); exit(0); }
+    catch (mysqli_sql_exception $e) { $last = $e->getMessage(); sleep(2); }
+}
+fwrite(STDERR, "database never answered: $last\n");
+exit(1);
+PHP
+rc=0
+php -d memory_limit=512M vendor/bin/phpunit -c .gitlab-ci/Tests/phpunit-functional.xml || rc=$?
+# the container runs as root: clear its scratch instances while still root
+rm -rf public/typo3temp/var/tests
+exit $rc
+SH
+```
+
+The PHP image runs as root, so every `public/typo3temp/var/tests/functional-*`
+instance the suite creates in the mounted worktree belongs to root. Left behind,
+they make `rm -rf` and `git worktree remove` fail with `Permission denied` on
+the host. The script therefore removes them inside the container, after
+PHPUnit and on a red run too, and passes PHPUnit's exit status on. If they are
+already there from an earlier run, remove them the same way:
+`docker run --rm -v "$PWD/public/typo3temp:/t" alpine rm -rf /t/var/tests`.
+
+**Wait for a database through the driver the tests use.** The `test:functional`
+job used to wait for MariaDB with `mysqladmin ping --silent`. That ping never
+succeeded in CI — all 30 attempts, in every run — and because running out of
+attempts was not fatal, the tests started anyway and nothing looked wrong. The
+job now waits by connecting through `mysqli` from PHP and fails with the last
+connection error. A readiness wait should use the driver the tests use, and a
+wait whose failure is not fatal hides that it never worked.
+
+A local test of a ping-based wait proves nothing either: the MariaDB 11.8
+client in Debian 13 reports `rc=0` for `Access denied` on a passwordless
+ping, so the wait looks healthy against a server that refused it.
 
 Infection (`composer test:mutation`) validates the PHPUnit configuration it
 generates against `https://schema.phpunit.de/<version>/phpunit.xsd`, and
@@ -513,6 +819,96 @@ compare against another extension published in the same window
 (`current_version.upload_date` on any actively released key), and remember that
 a fix merged into `develop` is not yet running — `main` is what serves the site.
 
+### Reproduce a failed upload on a local instance
+
+When the reason stays generic (`An error occured on handling the request.`,
+code `1603956982`), replay the upload against a local TER. In the `Development`
+context the API answers with the exception message itself instead of the
+generic one. Check out the commit production serves (`main`), not `develop`.
+On an empty DDEV database five things are missing before tailor gets that far:
+
+```bash
+ddev start
+ddev exec vendor/bin/typo3 database:updateschema   # no argument; '*' through ddev exec printed the usage
+ddev create-keys                                    # JWT signing keys for the REST API
+ddev exec mkdir -p public/fileadmin/ter             # "Repository directory is not accessible."
+H=$(ddev exec php -r 'echo password_hash("password", PASSWORD_ARGON2I);')
+ddev mysql -e "
+INSERT INTO pages (uid,pid,title,doktype,is_siteroot,slug) VALUES (1,0,'Root',1,1,'/');
+INSERT INTO pages (uid,pid,title,doktype,slug) VALUES (2,1,'Storage',254,'/storage');
+INSERT INTO fe_groups (uid,pid,title) VALUES (1,2,'activated');
+INSERT INTO fe_users (uid,pid,username,password,usergroup) VALUES (1,2,'tester','$H','1');
+INSERT INTO tx_terfe2_domain_model_extension (pid,ext_key,frontend_user) VALUES (2,'<key>','tester');"
+```
+
+Basic auth goes through the Keycloak provider first, which throws
+`Keycloak clientId must not be empty.` without configuration. Dummy values make
+its token request fail quietly, so the request falls through to `fe_users`.
+`config/system/additional.php` is git-ignored and regenerated on every
+`ddev start`, so append them after starting:
+
+```php
+$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['ter_rest']['keycloak'] = [
+    'tokenUrl' => 'http://127.0.0.1:9/token', 'clientId' => 'dummy', 'clientSecret' => 'dummy',
+];
+```
+
+Then publish the extension as CI does, from a checkout of the failing tag, with
+the tailor version and the upload comment taken from the job log:
+
+```bash
+TYPO3_REMOTE_BASE_URI=https://ter.ddev.site/ TYPO3_API_USERNAME=tester \
+TYPO3_API_PASSWORD=password TYPO3_EXTENSION_KEY=<key> \
+TYPO3_EXCLUDE_FROM_PACKAGING=Build/ExcludeFromPackaging.php \
+  php <tailor>/vendor/bin/tailor ter:publish --comment="$(cat comment.txt)" <version>
+```
+
+The stack trace lands in `var/log/` of the instance. To test a fix against the
+same data, `ddev stop --unlist ter` in the `main` checkout and `ddev start` in
+the bugfix worktree: the database volume belongs to the project name, so the
+seeded rows come along. Found this way (2026-10-05): `Data too long for column
+'title'`, a composer.json `description` whose only ` - ` sat near the end — ter !948.
+
+### Render extension pages on a local instance
+
+`scripts/ter-seed-from-catalogue.php` turns the public catalogue into SQL for a
+page tree, the plugin content, one author and a set of extensions with all
+their versions (12 keys by default, 552 versions; pass other keys as further
+arguments). Copy it into the checkout's git-ignored `var/`, so that the PHP
+inside DDEV can run it:
+
+```bash
+ddev start
+mkdir -p var && cp <skill>/scripts/ter-seed-from-catalogue.php var/
+curl -so var/extensions.xml.gz https://extensions.typo3.org/fileadmin/ter/extensions.xml.gz
+ddev exec php var/ter-seed-from-catalogue.php var/extensions.xml.gz > var/seed.sql
+ddev exec vendor/bin/typo3 database:updateschema
+ddev import-db --file=var/seed.sql --no-drop          # the post-import-db hook also creates the backend user admin / password
+ddev exec vendor/bin/typo3 ter:fetchCoreVersion   # without public/fileadmin/currentcoredata.json every extension page throws a TypeError
+ddev build-frontend          # without it every page fails: "Unable to render image tag"
+ddev exec vendor/bin/typo3 cache:flush
+curl -sk https://ter.ddev.site/extension/solr
+```
+
+What the script writes, and why:
+
+- The plugin rows carry `CType='terfe2_pi1'`. With `CType='list'` and
+  `list_type='terfe2_pi1'`, TYPO3 13 renders no plugin.
+- Every version gets `author=1` and `em_category='plugin'`. The backend version
+  form saved only after both were set.
+- `composer_info` is written as `''`, because the column has no default.
+- Relation rows are left out. A branch that still reads dependencies from them
+  shows "Dependencies none" for every version (`develop` before ter !897,
+  measured 2026-11-08); with the dependency JSON as the source, the pages list
+  the dependencies.
+
+Checked this way (2026-11-01): ter !897 at `7d19cd28` — extension pages, the
+read-only dependency field in the backend form with a real save, and the
+dependency commands against the seeded versions. Reset the database
+afterwards (`DROP DATABASE db; CREATE DATABASE db;` in `ddev exec -s db`),
+because the seed uses fixed uids and a second import collides. ter !971
+proposes the same script and steps for the project's README.
+
 ## extensions.typo3.org sits behind Anubis — every live probe is suspect
 
 Anubis is a bot wall in front of `extensions.typo3.org`. Its `policy.yaml`
@@ -535,7 +931,7 @@ with the identical byte size is the tell. A plain `curl` user agent passes
 through to the origin, as does `Chrome-Lighthouse`.
 
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scripts/t3o-gitlab.py" probe https://extensions.typo3.org/
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/scripts/t3o-gitlab.py" probe https://extensions.typo3.org/
 ```
 
 Do not conclude that a crawler is blocked because a `Googlebot` user agent gets
@@ -592,6 +988,31 @@ Fingerprint the same way as with `curl` — status, `<title>`, byte size — bef
 reasoning about anything you measured in the page. Two runs answering with the
 identical byte size mean you photographed the same thing twice, usually because
 a selector matched the wrong element.
+
+Navigating to a URL that differs only in its `#fragment` is a same-document
+navigation and does not reload the page, so markup injected in the previous
+round is still there. Go to `about:blank` first when each case needs a fresh
+page.
+
+### Frontend JavaScript on the live site
+
+Measured on extensions.typo3.org on 2026-10-05, with the user agent above:
+
+```js
+({ bootstrap: typeof window.bootstrap,   // "undefined"
+   jQuery: typeof window.jQuery,         // "function"
+   tabPlugin: typeof jQuery.fn.tab })    // "function"
+```
+
+t3olayout's bundle (`main.min.js`) is built with browserify, so Bootstrap 5's
+UMD wrapper exports to `module.exports` and never sets a global. What reaches
+page scripts are Bootstrap's data API (`data-bs-toggle` click handling) and the
+jQuery plugins Bootstrap registers because t3olayout sets `window.jQuery`
+before requiring it. In `ter_fe2`'s `Default.js` that means `$(el).tab('show')`
+and `.tooltip()` work, while every `typeof bootstrap !== 'undefined'` branch —
+the extension carousel's `new bootstrap.Carousel(…)` among them — never runs.
+`Default.js` is loaded on every page, so scope a selector to the page it is
+meant for: t3olayout's news and listing partials have tab groups of their own.
 
 ## Screenshots and attachments
 

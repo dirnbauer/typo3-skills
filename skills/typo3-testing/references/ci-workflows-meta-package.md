@@ -1,9 +1,12 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # netresearch/typo3-ci-workflows Meta-Package
 
 ## What It Is
 
 `netresearch/typo3-ci-workflows` is a Composer meta-package that bundles the full
-set of dev-time tools used across all Netresearch TYPO3 extensions into one
+set of dev-time tools used across all Lufox TYPO3 extensions into one
 `require-dev` entry. Instead of maintaining 10+ individual version constraints in
 each extension's `composer.json`, one line brings everything in:
 
@@ -74,6 +77,12 @@ are deliberate rather than leftovers:
    back by it; see the PHPUnit 13 section in
    [unit-testing.md](unit-testing.md).
 
+   These entries look like duplicates of what the meta package provides, and
+   removing them fails exactly the legs without it, with `.Build/bin/phpstan: not
+   found` or `phpunit: not found` (exit 127). A local `composer update` before
+   and after such a cleanup does not catch it: it resolves one cell, the one with
+   the meta package. Only the CI matrix covers the legs that remove it.
+
 Widening `saschaegerer/phpstan-typo3` to `^1.10 || ^2.0 || ^3.0` does not fix
 this. It resolves only if `phpstan/phpstan`, `phpstan-strict-rules`,
 `phpstan-deprecation-rules`, `phpstan-phpunit` and `ergebnis/phpstan-rules` are
@@ -102,28 +111,17 @@ Replace individual dev dependencies:
 }
 ```
 
-## composer install --no-plugins Workaround
+## composer install in a Git Worktree
 
-`captainhook/hook-installer` (bundled transitively) registers git hooks on every
-`composer install`. In git worktree environments the `.git` directory is a file
-(pointer), not a directory, which confuses the installer and emits warnings or
-errors.
+On the host, use a plain `composer install`. `captainhook/hook-installer` 1.0.5 or later, which the
+meta-package requires, skips the hook installation in a worktree and exits 0. In a container,
+mount the shared git directory at its identical path or set
+`CAPTAINHOOK_DISABLE=true`.
 
-**Workaround for local development in a worktree:**
-
-```bash
-composer install --no-plugins
-```
-
-This skips all Composer plugins, including the hook installer. Git hooks are
-managed by the bare repository's worktree setup instead.
-
-Create a shell alias or Makefile target:
-
-```makefile
-composer-install-local:
-	composer install --no-plugins
-```
+Before 1.0.5 the plugin aborted with `invalid .git path` in a worktree of a bare
+repository. Upgrade it. Where that is not possible, `CAPTAINHOOK_DISABLE=true composer
+install` switches off only this plugin. `composer install --no-plugins` is the last
+resort: it also skips `phpstan/extension-installer` and the TYPO3 installers.
 
 ## Build/phpstan.no-plugins.neon Pattern
 
@@ -165,7 +163,7 @@ Pair the meta-package with the reusable GitHub Actions workflow:
 # .github/workflows/ci.yml
 jobs:
   ci:
-    uses: netresearch/typo3-ci-workflows/.github/workflows/ci.yml@<SHA>
+    uses: lufox-digital/typo3-ci-workflows/.github/workflows/ci.yml@<SHA>
     with:
       php-versions: '["8.2", "8.3", "8.4"]'
       typo3-versions: '["13", "14"]'
@@ -230,7 +228,7 @@ the reusable workflow rather than trying to run both engines in one:
 
 ```yaml
   ci-functional-mariadb:
-    uses: netresearch/typo3-ci-workflows/.github/workflows/ci.yml@<SHA>  # pin to a commit SHA
+    uses: lufox-digital/typo3-ci-workflows/.github/workflows/ci.yml@<SHA>  # pin to a commit SHA
     with:
       php-versions: '["8.4"]'
       typo3-versions: '["^14.3"]'
@@ -249,7 +247,7 @@ Two traps that make the leg silently *not* test MariaDB, or fail to start:
   job health-checked the DB service with a hardcoded `mysqladmin ping`; MariaDB
   dropped the `mysql*` compatibility symlinks at 11.0 and ships only
   `mariadb-admin`, so `mariadb:11.x` never turned healthy → "Failed to initialize
-  container". Fixed in [typo3-ci-workflows#174](https://github.com/netresearch/typo3-ci-workflows/pull/174):
+  container". Fixed in [typo3-ci-workflows#174](https://github.com/lufox-digital/typo3-ci-workflows/pull/174):
   the health command now tries both binaries. A caller that still pins
   `mariadb:10.11` for this reason can move to a current series — but only if it
   references the workflow `@main`; a call pinned to an older SHA carries the old

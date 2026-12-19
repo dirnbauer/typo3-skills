@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # SonarCloud Integration
 
 > Enterprise-grade continuous code quality and security analysis platform
@@ -65,6 +68,40 @@ Aligns with:
 
 1. Account → Security → Generate Token
 2. Save as `SONAR_TOKEN` repository secret
+
+A token from Account → Security is a personal user token: CI runs as that
+person, and the token stops working when the person loses access or revokes
+it. Scoped Organization Tokens (prefix `sqco_`) belong to the organization
+instead, but SonarQube Cloud offers them only on the Team and Enterprise
+plans, and only an organization admin can create them. On the free plan a
+personal token is the only option; record whose it is next to the secret.
+
+### When a project stops getting analyses
+
+The project page shows the date of the last analysis
+(`api/project_analyses/search?project=<key>&ps=1`, readable without a token
+for a public project). If it is weeks old while the repository has commits,
+check two things before anything else:
+
+1. **Is there still a scan?** A CI workflow that calls the scanner, or
+   Automatic Analysis switched on. Replacing CI files from a template removes
+   a per-repository Sonar job without any check failing: the last analysis
+   simply stops. `git log -S sonar -- .github/workflows/` finds the commit
+   that removed it.
+2. **Is the token valid?** A scanner run with an invalid or revoked token ends
+   early with `Failed to query JRE metadata: GET https://api.sonarcloud.io/analysis/jres?... failed with HTTP 403 Forbidden`.
+   GitHub shows when a secret was last set, not whether its value still
+   works. A repository secret overrides an organization secret of the same
+   name, so read the repository one first
+   (`gh api repos/OWNER/REPO/actions/secrets/SONAR_TOKEN --jq .updated_at`),
+   then the organization one
+   (`gh api orgs/ORG/actions/secrets/SONAR_TOKEN --jq .updated_at`). A token
+   you hold can be checked with `api/authentication/validate`.
+
+Seen on `netresearch/t3x-rte_ckeditor_image`: a template adoption on
+2026-06-16 removed the inline Sonar job, the last analysis dated from
+2026-06-18, and once the job was back the organization secret from 2026-05-02
+answered 403. A new token restored the analysis.
 
 ### 3. Add Configuration
 
@@ -242,6 +279,60 @@ Two closed-source-analyzer behaviors verified in a live remediation
   input and truncate at the boundary with a second, simple regex in code.
   Verify byte-identical behavior against samples before shipping.
 
+Three more, from a 56-alert remediation (2026-10-28):
+
+- **`shell:S6506`** ("HTTPS should be enforced on HTTP clients following
+  redirects") is satisfied by `curl --proto '=https'` alone. `--proto`
+  already restricts every redirect hop: with curl 8.18.0, an https→http
+  redirect stopped at the 302 with `--proto '=https'`, exactly as with
+  `--proto-redir '=https'` added. Adding the second flag doubles the
+  `'=https'` literal, and a script with two such calls then trips
+  `shell:S1192` (duplicated literal). Where one file has three or more calls,
+  name the flag once (`CURL_HTTPS_ONLY=(--proto '=https')`, then
+  `curl "${CURL_HTTPS_ONLY[@]}" …`).
+- **`pythonsecurity:S2083` / `S6549` do not count a regex `fullmatch` as
+  validation.** A value checked with `re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", v)`
+  before it enters a path keeps the finding open after the fix. Read the
+  flow (`api/issues/search?issues=<key>&additionalFields=_all` →
+  `.flows[].locations`), confirm the guard sits between source and sink on
+  the merged code, then mark the issue a false positive with the guard's file
+  and line in the comment. Do not contort the code to a form the engine
+  models.
+- **A PR decoration's "new issues" count can include old issues in touched
+  files.** A PR that changed six lines of a shell script was reported with 65
+  new `shell:S7688` issues, all created months earlier on lines the PR did
+  not touch, while `api/qualitygates/project_status?pullRequest=<n>` was OK.
+  Before treating the count as introduced, compare each issue's
+  `creationDate` and `line` with the PR's changed hunks
+  (`git diff -U0 "origin/$BASE...HEAD" -- <file>`, with `BASE` from
+  `gh pr view <n> --json baseRefName --jq .baseRefName`).
+
+A fix that follows a rule's own remediation hint is still unverified until
+the analyzer says so. Push it, wait for the pull request analysis, and read the
+result back before calling it fixed. A finding the PR introduced is read from
+the PR's new issues
+(`api/issues/search?componentKeys=$PROJECT&pullRequest=<n>&rules=<rule>`); a
+finding that already exists on the target branch never appears there, so read
+it on that branch after its next analysis
+(`api/issues/search?componentKeys=$PROJECT&branch=<branch>&rules=<rule>`); a
+security hotspot is not an issue at all and is read from
+`api/hotspots/search?projectKey=$PROJECT&pullRequest=<n>` or the Security
+Hotspots view. A plausible fix can leave the finding open, trip a different rule, or
+break behavior the rule does not model. Two cases to read back that way:
+
+- **`php:S2003`** ("use `require_once` instead of `require`") breaks a file
+  that *returns* a value, such as a config array. `require_once` returns the
+  array on the first inclusion and `true` on every later one in the same
+  request (PHP 8.5), so a second caller gets `true` instead of its config.
+  Keep `require` there and mark the issue won't fix with that reason.
+- **`S5443`** (publicly writable directories) is raised on a `/tmp` path
+  literal, also where the path is harmless. Replace the literal with the
+  platform's temp API and a securely created file or directory
+  (`tempnam(sys_get_temp_dir(), ...)`, `tempfile.mkstemp()`,
+  `fs.mkdtempSync(path.join(os.tmpdir(), 'app-'))` with `node:fs` and
+  `node:path`), or review the hotspot with the reason the path is safe, and
+  confirm in the next analysis that the hotspot is gone or reviewed.
+
 ### Quality Gate vs Annotations vs Required Check
 
 These three concepts are independent — confusing them leads to wrong merge decisions:
@@ -300,7 +391,7 @@ curl -s -H "Authorization: Bearer $SONAR_TOKEN" -X POST \
   --data-urlencode "pullRequest=106"      # omit for a main-branch issue
 ```
 
-Available issue transitions: `falsepositive`, `wontfix`, `confirm`, `unconfirm`, `resolve`, `reopen`. Hotspots use a different endpoint:
+Available issue transitions: `falsepositive`, `wontfix`, `confirm`, `unconfirm`, `resolve`, `reopen`; SonarQube Cloud also offers `accept` (status `ACCEPTED`). Read the transitions an issue allows instead of guessing: `api/issues/search?issues=<key>&additionalFields=transitions`, plus `&pullRequest=<n>` for an issue found only on a pull request. Hotspots use a different endpoint:
 
 ```bash
 curl -s -H "Authorization: Bearer $SONAR_TOKEN" -X POST \
@@ -384,7 +475,7 @@ sonarqube:
         # PHP example
         vendor/bin/phpunit --coverage-clover .Build/logs/clover-unit.xml
         # JS example
-        npm ci && npm run test:coverage
+        npm ci --ignore-scripts && npm run test:coverage
     - uses: SonarSource/sonarqube-scan-action@59db25f34e16620e48ab4bb9e4a5dce155cb5432  # v8.0.0 — pin to 40-char SHA, comment with version; or use sonarcloud-github-action
 ```
 

@@ -20,11 +20,13 @@
     "directory": "enterprise-readiness",
     "skill_name": "enterprise-readiness",
     "description": "Use when evaluating projects for production or enterprise readiness, implementing supply chain security (SLSA, cosign, SBOMs, pnpm), hardening CI/CD pipelines, establishing quality gates (TYPO3: CI matrix PHP 8.2-8.5 x TYPO3 12.4/13.4/14.3 LTS), pursuing OpenSSF Best Practices Badge (Passing/Silver/Gold) or OSPS Baseline levels, reviewing code quality, writing ADRs, or configuring Git hooks and CI pipelines.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/enterprise-readiness-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/enterprise-readiness-skill",
     "file_path": "skills/enterprise-readiness/SKILL.md",
-    "line_count": 78,
+    "line_count": 82,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description",
       "license",
@@ -32,7 +34,9 @@
       "metadata",
       "allowed-tools"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -58,11 +62,13 @@
     "directory": "php-modernization",
     "skill_name": "php-modernization",
     "description": "Use when modernizing PHP code: PHP 8.1-8.5 features, PSR/PHP-FIG/PER-CS compliance, PHPStan/Rector/PHP-CS-Fixer/PHPat tooling, DTOs/enums/readonly/property hooks, type safety. Triggers: PHP modernization, type safety, PHPStan, Rector, PHP-CS-Fixer, enum, DTO, readonly, strict_types, property hooks, PHP 8.4, PHP 8.5.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/php-modernization-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/php-modernization-skill",
     "file_path": "skills/php-modernization/SKILL.md",
-    "line_count": 84,
+    "line_count": 105,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description",
       "license",
@@ -70,7 +76,9 @@
       "metadata",
       "allowed-tools"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -93,12 +101,14 @@
   {
     "directory": "security-audit",
     "skill_name": "security-audit",
-    "description": "Use when conducting security assessments \u2014 OWASP Top 10 / API / LLM, CWE Top 25, CVSS scoring \u2014 auditing PHP/TYPO3, APIs, frontend, Terraform/K8s/Docker IaC, AWS cloud, AI agent configs, or scanning dependencies.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/security-audit-skill",
+    "description": "Use when conducting security assessments \u2014 OWASP Top 10 / API / LLM, CWE Top 25, CVSS scoring \u2014 auditing PHP/TYPO3, APIs, frontend, Terraform/K8s/Docker IaC, AWS cloud, AI agent configs, or scanning dependencies. Also use when fixing a reported vulnerability or a repository security advisory.",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/security-audit-skill",
     "file_path": "skills/security-audit/SKILL.md",
-    "line_count": 68,
+    "line_count": 73,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description",
       "license",
@@ -106,7 +116,9 @@
       "metadata",
       "allowed-tools"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -150,15 +162,19 @@
     "directory": "typo3-a11y",
     "skill_name": "typo3-a11y",
     "description": "Use when building accessible navigation, forms, filters, tables, skip links, disclosure widgets, or reviewing frontend code for accessibility in TYPO3 v13/v14 LTS projects. Also covers frontend implementation patterns: sticky header, lazy loading, breadcrumb, language switcher, animations, scroll-to-anchor, skeleton loading, toast notifications, back-to-top. Covers WCAG 2.2 AA: ARIA attributes, focus management, keyboard navigation, screen reader support, color contrast, link identification, heading hierarchy, native dialog element modal (#107443), Camino theme a11y.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-a11y-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-a11y-skill",
     "file_path": "skills/typo3-a11y/SKILL.md",
-    "line_count": 68,
+    "line_count": 70,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -220,15 +236,19 @@
     "directory": "typo3-ckeditor5",
     "skill_name": "typo3-ckeditor5",
     "description": "Use when developing CKEditor 5 custom plugins for TYPO3 v12+ (v14.3 LTS bundles CKE5 v47; v13 shipped 41-42), configuring RTE presets, migrating from CKEditor 4, customizing toolbars, dark/light-mode context (on by default in v14, #106964), or fixing rich text editing issues. Triggers: CKE5, RTE config, YAML preset, editor plugin, jQuery removal, backend JS, CKEditor 47.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-ckeditor5-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-ckeditor5-skill",
     "file_path": "skills/typo3-ckeditor5/SKILL.md",
-    "line_count": 98,
+    "line_count": 110,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -236,16 +256,20 @@
     "directory": "typo3-conformance",
     "skill_name": "typo3-conformance",
     "description": "Use when checking which TYPO3 versions an extension says it supports, when composer.json and ext_emconf.php disagree, when a version bump has left some of the files that state it behind, when reviewing a TYPO3 extension for what needs attention, or when auditing coding standards, TER readiness, deprecations and modernization to v12/v13/v14 (v14.3 LTS is the default). Raising an extension to a newer TYPO3 version is not this skill: that belongs to typo3-extension-upgrade.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-conformance-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-conformance-skill",
     "file_path": "skills/typo3-conformance/SKILL.md",
-    "line_count": 89,
+    "line_count": 102,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description",
       "metadata"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -325,16 +349,21 @@
   {
     "directory": "typo3-core-contributions",
     "skill_name": "typo3-core-contributions",
-    "description": "Use when contributing to TYPO3 Core \u2014 Forge issues, Gerrit patches, cherry-picks, CI debugging \u2014 or when working on **git.typo3.org**, the t3o site GitLab (`services/t3o-sites/**`: extensions.typo3.org/ter, common/t3olayout, anubis): merge requests, issues, work items, labels, pipelines. Core `main` is v15-in-progress (PHP 8.4/8.5); v14.3 LTS fixes land on branch `14.3` via cherry-pick. Triggers on: forge.typo3.org, review.typo3.org, git.typo3.org, t3o-sites, core patch, Gerrit review, TYPO3 Core contribution, TER website, t3olayout.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-core-contributions-skill",
+    "description": "Use when contributing to TYPO3 Core \u2014 Forge issues, Gerrit patches, cherry-picks, CI debugging \u2014 or when working on **git.typo3.org**, the t3o site GitLab (`services/t3o-sites/**`: extensions.typo3.org/ter, common/t3olayout, anubis): merge requests, issues, work items, labels, pipelines. Also use it to report a vulnerability in TYPO3 or a TYPO3 extension to the TYPO3 Security Team (security.txt). Core `main` is v15-in-progress (PHP 8.4/8.5); v14.3 LTS fixes land on branch `14.3` via cherry-pick. Triggers on: forge.typo3.org, review.typo3.org, git.typo3.org, t3o-sites, core patch, Gerrit review, TYPO3 Core contribution, TER website, t3olayout, security report, vulnerability report, security@typo3.org, TYPO3-EXT-SA.",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-core-contributions-skill",
     "file_path": "skills/typo3-core-contributions/SKILL.md",
-    "line_count": 79,
+    "line_count": 86,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
-      "description"
+      "description",
+      "compatibility"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -361,15 +390,19 @@
     "directory": "typo3-ddev",
     "skill_name": "typo3-ddev",
     "description": "Use whenever a running TYPO3 instance is wanted, started or reached: ddev commands, backend URLs, DDEV setup, multi-version testing \u2014 and when DDEV cannot run, so the instance must be provisioned directly. Triggers on: I need an instance, install TYPO3 locally, ddev URLs, docker environment, CI or container without DDEV.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-ddev-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-ddev-skill",
     "file_path": "skills/typo3-ddev/SKILL.md",
-    "line_count": 90,
+    "line_count": 92,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -412,11 +445,13 @@
     "directory": "typo3-docs",
     "skill_name": "typo3-docs",
     "description": "Use when TYPO3 extension documentation has to render on docs.typo3.org, which builds a manual from Documentation/guides.xml and reads no Settings.cfg (a single README.rst serves an extension too small for one): when an extension has no documentation yet, or when creating, editing or reviewing Documentation/*.rst, guides.xml, README.md or XLF translations, rendering docs with Docker, TYPO3 RST directives, screenshots, or XLIFF 2-space indentation (TYPO3 v14+).",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-docs-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-docs-skill",
     "file_path": "skills/typo3-docs/SKILL.md",
-    "line_count": 124,
+    "line_count": 126,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description",
       "license",
@@ -424,7 +459,9 @@
       "metadata",
       "allowed-tools"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -468,15 +505,18 @@
     "directory": "typo3-extension-upgrade",
     "skill_name": "typo3-extension-upgrade",
     "description": "Use when an extension has to work with a newer or the current TYPO3 LTS, when a version bump breaks compatibility or leaves deprecated APIs behind, when upgrading v11->v12, v12->v13 or v13->v14 (v14.3 LTS is the current target), when one codebase must stay compatible with two versions, when running Extension Scanner, Rector, Fractor or PHPStan against a target version, or when a specific v14 breaker bites - Fluid 5 strict ViewHelpers, HashService removal, the ext_tables.php split.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-extension-upgrade-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-extension-upgrade-skill",
     "file_path": "skills/typo3-extension-upgrade/SKILL.md",
-    "line_count": 231,
+    "line_count": 237,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description"
     ],
     "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`",
       "description contains < or >, which upload validators reject as XML"
     ],
     "pass_2": [],
@@ -662,15 +702,19 @@
     "directory": "typo3-project-upgrade",
     "skill_name": "typo3-project-upgrade",
     "description": "Use when upgrading a deployed TYPO3 project/instance to a new LTS version (v14.3 LTS is the current target, released 2026-04-21) \u2014 migrating site configuration, TypoScript, templates, Docker infrastructure, and database. Includes #109585 post-upgrade wizard and Camino theme migration. Not for extension code upgrades (use typo3-extension-upgrade instead).",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-project-upgrade-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-project-upgrade-skill",
     "file_path": "skills/typo3-project-upgrade/SKILL.md",
-    "line_count": 88,
+    "line_count": 93,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -811,16 +855,20 @@
     "directory": "typo3-site-conformance",
     "skill_name": "typo3-site-conformance",
     "description": "Use when assessing or hardening a deployable TYPO3 SITE/PROJECT repo (composer type:project + Docker/Compose) \u2014 not an extension. Triggers on: compose.yaml/docker-compose.yml + config/sites or config/system in a TYPO3 repo, site conformance, gold standard, project conformance, container/Compose topology, Concourse pipeline review, supply-chain (Trivy/SBOM/cosign), secret-free settings.php/additional.php, Valkey cache, ofelia scheduler, image digest pinning, .gitlab-ci validate-only. For EXTENSION quality use typo3-conformance instead.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-site-conformance-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-site-conformance-skill",
     "file_path": "skills/typo3-site-conformance/SKILL.md",
-    "line_count": 65,
+    "line_count": 68,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description",
       "metadata"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -864,16 +912,20 @@
   {
     "directory": "typo3-testing",
     "skill_name": "typo3-testing",
-    "description": "Use when a reported defect has to be reproduced as a failing test before it is fixed, when a change to a template or to any rendered output has to be proved, or when setting up TYPO3 extension test infrastructure, writing unit/functional/E2E tests, configuring PHPUnit 11/12/13, mutation testing, mocking final classes (v14), CI/CD matrix across TYPO3 12/13/14.3 LTS, dev-dependency consolidation via typo3-ci-workflows meta-package, or debugging CI failures. Also triggers on: testing-framework setup, ensure proper testing, test matrix, integration testing, e2e testing, coverage, test generation.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-testing-skill",
+    "description": "Use when reproducing defects as failing tests, testing template or rendered output changes, confirming changes on a running TYPO3 instance, or setting up TYPO3 extension tests: unit/functional/E2E, PHPUnit 11-13, mutation testing, final-class mocks (v14), CI matrix across TYPO3 12/13/14.3 LTS, typo3-ci-workflows meta-package, CI failures. Also: transaction rollback, worker crashes, competing requests, testing-framework setup, test matrix, integration/e2e testing, coverage, test generation.",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-testing-skill",
     "file_path": "skills/typo3-testing/SKILL.md",
-    "line_count": 113,
+    "line_count": 120,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -903,15 +955,18 @@
     "directory": "typo3-typoscript-ref",
     "skill_name": "typo3-typoscript-ref",
     "description": "Use when writing, editing, reviewing or debugging TypoScript, TSconfig or Fluid templates in TYPO3 projects (v14.3 LTS is the current target). Also use for code reviews of .typoscript, .tsconfig and Fluid .html files, v13->v14 migration (INCLUDE_TYPOSCRIPT->@import, userFunc opt-in #108054, getTSFE() condition removed, updateReferenceIndex toggle removed, site.locale expression), Fluid 4->5 breaking changes, and when suggesting improvements or checking for deprecated patterns.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-typoscript-ref-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-typoscript-ref-skill",
     "file_path": "skills/typo3-typoscript-ref/SKILL.md",
-    "line_count": 75,
+    "line_count": 77,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description"
     ],
     "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`",
       "description contains < or >, which upload validators reject as XML"
     ],
     "pass_2": [],
@@ -977,16 +1032,20 @@
     "directory": "typo3-upgrade-effort-model",
     "skill_name": "typo3-upgrade-effort-model",
     "description": "Use when estimating effort for TYPO3 LTS major version upgrades (current target: v14.3 LTS, released 2026-04-21). Provides risk multipliers for v14 breaking changes (fact catalog owned by typo3-conformance's v14-deprecations.md), per-extension baselines, version-compatibility matrix, Rector coverage adjustments, 7-phase assessment workflow. Calibration-free; pair with your historical data for tuned estimates.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-upgrade-effort-model-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-upgrade-effort-model-skill",
     "file_path": "skills/typo3-upgrade-effort-model/SKILL.md",
-    "line_count": 77,
+    "line_count": 79,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description",
       "metadata"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },
@@ -1108,15 +1167,19 @@
     "directory": "typo3-vite",
     "skill_name": "typo3-vite",
     "description": "Use when configuring Vite 7 for TYPO3 v13/v14 LTS projects, setting up SCSS architecture with Bootstrap 5.3 theming, creating entrypoints per content element, optimizing SVGs, configuring PostCSS (autoprefixer, cssnano), loading local fonts, or customizing Bootstrap variables. v14 removed core asset concat/compression (#108055) \u2014 external build tool is now mandatory. Also triggers for: asset hashing, Gzip/Brotli compression, SCSS import chain, post-v14 frontend build pipelines, stale page cache after a build.",
-    "source_owner": "Netresearch",
-    "source_url": "https://github.com/netresearch/typo3-vite-skill",
+    "source_owner": "Lufox",
+    "source_url": "https://github.com/lufox-digital/typo3-vite-skill",
     "file_path": "skills/typo3-vite/SKILL.md",
-    "line_count": 55,
+    "line_count": 57,
     "frontmatter_keys": [
+      "# SPDX-License-Identifier",
+      "# SPDX-FileCopyrightText",
       "name",
       "description"
     ],
-    "pass_1": [],
+    "pass_1": [
+      "skill-creator schema drift: unexpected top-level keys `# SPDX-License-Identifier`, `# SPDX-FileCopyrightText`"
+    ],
     "pass_2": [],
     "pass_3": []
   },

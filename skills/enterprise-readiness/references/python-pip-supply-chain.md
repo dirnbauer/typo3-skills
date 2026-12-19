@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Python / pip Supply Chain
 
 Pinning Python dependencies for a build that a scanner will accept and an

@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
 # Risk Multipliers
 
 Per-version per-factor multipliers applied to baseline extension estimates.

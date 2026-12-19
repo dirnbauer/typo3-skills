@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Doctrine ORM × PHP Modernization: Edges Only
 
 This document covers only the edges where modern PHP features and Doctrine ORM interact. It is **not** a Doctrine guide. For Doctrine ORM usage — mapping, DQL, query builder, schema management, migrations — consult the official documentation at https://www.doctrine-project.org/projects/orm.html.
@@ -200,7 +203,7 @@ class Order
 
 ## The `readonly` Trap
 
-`final readonly class` on a Doctrine entity will fail at hydration. See `references/immutability-boundaries.md` for the full explanation. The short version: Doctrine bypasses the constructor and writes properties via reflection, which `readonly` blocks after first assignment.
+`final readonly class` on a Doctrine entity fails once Doctrine writes a property a second time (refresh, re-hydration) or builds a proxy, which cannot extend a `readonly` class. See `references/immutability-boundaries.md` for the full explanation. The first reflection write into a fresh instance works.
 
 Embeddables (above) and DTOs/VOs *outside* the entity graph are the right places for `readonly`. Entities themselves stay mutable.
 

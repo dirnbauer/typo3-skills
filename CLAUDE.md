@@ -34,4 +34,4 @@ Only webconsulting-owned skills are edited here. Follow `references/skill-update
 ## Licence
 
 Code MIT · Content CC-BY-SA-4.0 · vendored skills retain their original licences. Sixteen skills come
-from Netresearch DTT GmbH, with thanks; see the acknowledgements in [AGENTS.md](AGENTS.md).
+from Lufox Digital GmbH (formerly Netresearch DTT GmbH), with thanks; see the acknowledgements in [AGENTS.md](AGENTS.md).

@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Migration Guide: TYPO3 v13 to v14
 
 TypoScript, TSconfig, and Fluid template changes for the upgrade from TYPO3 v13 to v14.

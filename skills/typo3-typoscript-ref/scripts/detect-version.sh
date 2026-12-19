@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
+
 set -euo pipefail
 
 # Detect TYPO3 major version from composer.json or composer.lock

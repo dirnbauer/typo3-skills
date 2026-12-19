@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Enforce attribution guardrails for upstream-derived skills.
 
-This validator exists to keep the Netresearch attribution requested in
+This validator exists to keep the Lufox (formerly Netresearch) attribution requested in
 https://github.com/dirnbauer/webconsulting-skills/issues/2#issuecomment-4084733460
 from drifting out of the repository again and to apply the same guardrail pattern
 to other upstream-derived skills in the repository.
@@ -26,19 +26,19 @@ COMMON_REQUIRED_SKILL_SNIPPETS = (
     "Adapted by webconsulting.at for this skill collection",
 )
 REQUIRED_SKILL_SNIPPETS = (
-    "Netresearch DTT GmbH",
-    "Copyright (c) Netresearch DTT GmbH",
+    "Lufox Digital GmbH",
+    "Copyright (c) Lufox Digital GmbH",
 )
 
 
 def check_readme_origin_table(readme_text: str, skill_name: str) -> list[str]:
     pattern = re.compile(
-        rf"^\| `{re.escape(skill_name)}` \| .* \| Netresearch \|$",
+        rf"^\| `{re.escape(skill_name)}` \| .* \| Lufox \|$",
         re.MULTILINE,
     )
     if pattern.search(readme_text):
         return []
-    return [f"README origin table does not mark `{skill_name}` as Netresearch"]
+    return [f"README origin table does not mark `{skill_name}` as Lufox"]
 
 
 def check_readme_origin_owner(readme_text: str, skill_name: str, owner: str) -> list[str]:
@@ -84,7 +84,7 @@ def check_skill_file(skill_name: str, owner: str, source_url: str) -> list[str]:
             issues.append(
                 f"{skill_name} attribution is missing required text: {snippet}"
             )
-    for snippet in REQUIRED_SKILL_SNIPPETS if owner == "Netresearch" else ():
+    for snippet in REQUIRED_SKILL_SNIPPETS if owner == "Lufox" else ():
         if snippet not in text:
             issues.append(
                 f"{skill_name} attribution is missing required text: {snippet}"
@@ -113,7 +113,7 @@ def main() -> int:
         upstream_skills.append((skill_dir.name, owner, source_url))
 
     for skill_name, owner, source_url in upstream_skills:
-        if owner == "Netresearch":
+        if owner == "Lufox":
             issues.extend(check_readme_origin_table(readme_text, skill_name))
         elif owner != "webconsulting":
             issues.extend(check_readme_origin_owner(readme_text, skill_name, owner))

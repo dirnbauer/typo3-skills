@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # ADR 0001: Default to Valkey with Redis Alternative
 
 **Status:** Accepted
@@ -26,7 +29,7 @@ services:
     image: valkey/valkey:8-alpine
     restart: unless-stopped
     ports:
-      - "6379"
+      - "127.0.0.1::6379"
     volumes:
       - valkey-data:/data
     environment:

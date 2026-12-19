@@ -1,12 +1,14 @@
 ---
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 name: security-audit
-description: "Use when conducting security assessments — OWASP Top 10 / API / LLM, CWE Top 25, CVSS scoring — auditing PHP/TYPO3, APIs, frontend, Terraform/K8s/Docker IaC, AWS cloud, AI agent configs, or scanning dependencies."
+description: "Use when conducting security assessments — OWASP Top 10 / API / LLM, CWE Top 25, CVSS scoring — auditing PHP/TYPO3, APIs, frontend, Terraform/K8s/Docker IaC, AWS cloud, AI agent configs, or scanning dependencies. Also use when fixing a reported vulnerability or a repository security advisory."
 license: "(MIT AND CC-BY-SA-4.0). See LICENSE-MIT and LICENSE-CC-BY-SA-4.0"
-compatibility: "Requires grep, jq, gh CLI."
+compatibility: "Requires uv (runs the hook on Python 3.11 or later), grep, jq, gh CLI."
 metadata:
-  author: Netresearch DTT GmbH
-  version: "2.11.5"
-  repository: https://github.com/netresearch/security-audit-skill
+  author: Lufox Digital GmbH
+  version: "2.12.3"
+  repository: https://github.com/lufox-digital/security-audit-skill
 allowed-tools: Bash(grep:*) Bash(jq:*) Bash(gh:*) Read Glob Grep
 ---
 
@@ -18,7 +20,7 @@ Security audit patterns (OWASP Top 10, LLM Top 10 2025, CWE Top 25 2025, CVSS v4
 
 - **Vulnerabilities**: XXE, SQLi, XSS, CSRF, command injection, path traversal, file upload, deserialization, SSRF, SSTI, JWT, type juggling
 - **Standards**: OWASP Top 10 / API / LLM (2025), CWE Top 25, CVSS v3.1/v4.0, OWASP ASVS
-- **Cloud & IaC**: AWS; Terraform, Kubernetes, Docker, Helm
+- **Cloud & IaC**: AWS; Terraform, Kubernetes, Docker, Helm, Ansible
 - **API & Frontend**: REST/GraphQL authZ, rate limits, mass assignment, CSP, DOM-XSS
 - **AI Agents**: SKILL.md/AGENTS.md/CLAUDE.md/mcp.json/hooks.json audit; prompt injection; excessive agency
 
@@ -27,6 +29,7 @@ Security audit patterns (OWASP Top 10, LLM Top 10 2025, CWE Top 25 2025, CVSS v4
 - **Core**: owasp-top10, cwe-top25, xxe-prevention, cvss-scoring, api-key-encryption
 - **Prevention**: deserialization-prevention, path-traversal-prevention, file-upload-security, input-validation, error-message-sanitization, ssh-forced-command-hardening
 - **Architecture**: authentication-patterns, security-headers, security-logging, cryptography-guide, security-invariants, indistinguishability-defences
+- **Ordering-sensitive guarantees**: [formal-model-checking](references/formal-model-checking.md) — finite design checks for concurrency, commits and process loss; use when those orderings affect a specific security claim
 - **Language features** (`*-security-features`): php, python, javascript-typescript, nodejs, go
 - **Frameworks** (`*-security`): typo3, typo3-fluid, typo3-typoscript, symfony, react, vue
 - **Cloud & IaC**: aws-security, iac-security
@@ -35,6 +38,8 @@ Security audit patterns (OWASP Top 10, LLM Top 10 2025, CWE Top 25 2025, CVSS v4
 - **Threats**: modern-attacks, cve-patterns
 - **DevSecOps**: ci-security-pipeline, supply-chain-security, automated-scanning, gha-security, git-history-secrets
 - **Incident**: supply-chain-incident-response
+- **Fixing a reported vulnerability** in a client that builds request URLs from keys or ids: path-traversal-prevention § Identifiers in Outgoing Request Paths
+- **Fixing broken access control** by reading with the user's own credentials instead of a service account: authentication-patterns § Fixes That Change Which Identity Reads
 
 ## Security Checklist
 
@@ -64,4 +69,4 @@ Dispatcher detects the stack from indicator files and runs matching `scripts/sca
 
 ---
 
-> Contributing: https://github.com/netresearch/security-audit-skill
+> Contributing: https://github.com/lufox-digital/security-audit-skill

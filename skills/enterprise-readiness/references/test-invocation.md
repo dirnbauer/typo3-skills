@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Test Invocation Guide
 
 > OpenSSF Gold Badge requirements: `test_invocation`, `test_continuous_integration`,

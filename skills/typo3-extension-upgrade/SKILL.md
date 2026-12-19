@@ -1,4 +1,6 @@
 ---
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 name: typo3-extension-upgrade
 description: "Use when an extension has to work with a newer or the current TYPO3 LTS, when a version bump breaks compatibility or leaves deprecated APIs behind, when upgrading v11->v12, v12->v13 or v13->v14 (v14.3 LTS is the current target), when one codebase must stay compatible with two versions, when running Extension Scanner, Rector, Fractor or PHPStan against a target version, or when a specific v14 breaker bites - Fluid 5 strict ViewHelpers, HashService removal, the ext_tables.php split."
 ---
@@ -73,15 +75,19 @@ hook with `--no-verify`, and a fourth bypassed its own failing unit tests.
    finding, so `&& phpunit` after it does not run the suite over the fault.
    ```bash
    types='TypoScriptFrontendController|StandaloneView|TemplateView|HashService|LocalPreviewHelper|LocalCropScaleMaskHelper|FreezableBackendInterface'
+   strip='foreach (token_get_all(file_get_contents($argv[1])) as $t) { if (!is_array($t)) { echo $t; } elseif (!in_array($t[0], [T_COMMENT, T_DOC_COMMENT, T_CONSTANT_ENCAPSED_STRING, T_ENCAPSED_AND_WHITESPACE], true)) { echo $t[1]; } }'
    bad=0
-   for f in $(grep -rlE "\b($types)\b" Classes Tests 2>/dev/null); do
-     for t in $(grep -oE "\b($types)\b" "$f" | sort -u); do
-       grep -qE "^use .*\\\\$t;" "$f" || grep -qE "\\\\$t\b" "$f" \
+   for f in $(grep -rlE --include='*.php' "\b($types)\b" Classes Tests 2>/dev/null); do
+     code=$(php -r "$strip" "$f")
+     for t in $(grep -oE "\b($types)\b" <<<"$code" | sort -u); do
+       grep -qE "^use .*\\\\$t;" <<<"$code" || grep -qE "\\\\$t\b" <<<"$code" \
          || { echo "$f: $t used without import"; bad=1; }
      done
    done
    test "$bad" = 0
    ```
+   Comments and string literals are stripped first: a docblock naming a
+   removed type is not a reference PHP resolves.
    The same check is `TU-58` in this skill's `checkpoints.yaml`, for the
    runner in `automated-assessment`. The block is here because a script has
    to be reachable to be a shortcut. Measured on the same case and model, at
@@ -209,7 +215,7 @@ Config templates in `assets/`: `rector.php`, `fractor.php`, `phpstan.neon`, `php
 |-----------|-------------|
 | `references/pre-upgrade.md` | Planning checklist, version audit, risk assessment |
 | `references/api-changes.md` | Checking deprecated/removed APIs by TYPO3 version |
-| `references/api-traps.md` | Cross-version footguns: TCA restrictions, boot order, DI bypass; establishing an API fact against `TYPO3/typo3` at a ref |
+| `references/api-traps.md` | Cross-version footguns: TCA restrictions, boot order, DI bypass, a v12+ `redirect()` that is not returned; establishing an API fact against `TYPO3/typo3` at a ref |
 | `references/upgrade-v11-to-v12.md` | Upgrading from TYPO3 v11 to v12 |
 | `references/upgrade-v12-to-v13.md` | Upgrading from TYPO3 v12 to v13 |
 | `references/upgrade-v13-to-v14.md` | Upgrading from TYPO3 v13 to v14 |

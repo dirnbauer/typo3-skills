@@ -22,7 +22,7 @@ Upstream policy (for example a preferred build stack) must not be presented as a
 
 - Enumerated all 60 `skills/*/SKILL.md` files and inspected their line counts, headings,
   descriptions, local Markdown links and high-risk version/security/requirement language.
-- Read the relevant existing Netresearch/Supabase integration overlays. Their safety and routing
+- Read the relevant existing Lufox/Supabase integration overlays. Their safety and routing
   boundaries matter as much as the upstream entrypoint; upstream instructions alone are not the
   collection's behavior contract.
 - A filesystem-based Markdown-link scan of **686 Markdown files** under `skills/` found no
@@ -108,7 +108,7 @@ Current `typo3-records-list-types` accessibility language was also qualified: im
 keyboard and ARIA patterns do not establish full WCAG conformance without the installed
 version's audit evidence. The correction has a proposed behavior case.
 
-Netresearch's refreshed extension-upgrade clean-install command ends with `echo`, so the
+Lufox's refreshed extension-upgrade clean-install command ends with `echo`, so the
 printed prior status and the final shell status differ. The owned overlay now requires
 capturing the actual resolution/install/test status and inspecting or recoverably moving
 the reproducible vendor directory before replacing it.

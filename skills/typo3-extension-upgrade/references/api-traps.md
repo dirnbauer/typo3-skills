@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # TYPO3 API Traps (Cross-Version)
 
 Architectural rules and silent footguns that bite across TYPO3 v12, v13, and v14. Each one looks innocuous at the call site but produces wrong-but-not-fatal behavior — soft-deleted records vanish, registrations get silently dropped, paths double, DI breaks at runtime.
@@ -293,6 +296,163 @@ all versions since v10. On extensions.typo3.org one controller had the throwing
 form and another the discarding form in the same class, so `/extension/`
 without a key answered 200 with "No public version of this extension
 available." while `/package/` correctly answered 404.
+
+---
+
+## A `redirect()` That Is Not Returned No Longer Stops a Guard Since v12
+
+Up to v11, `ActionController::redirect()` and `redirectToUri()` ended the
+action by throwing `StopActionException` (deprecated in 11.0, `@return never`).
+Since v12 they return a `RedirectResponse` and throw nothing. A check written
+the v11 way still compiles, still runs any flash message added before the call,
+and no longer stops anything:
+
+```php
+// v11: redirect() threw, the save below never ran. v12+: it runs.
+if (!$this->permissions->mayEdit($booking)) {
+    $this->redirect('list');
+}
+$this->bookingRepository->update($booking);
+
+// Correct in v12+: the refusal is the action's response.
+if (!$this->permissions->mayEdit($booking)) {
+    return $this->redirect('list');
+}
+```
+
+Not every discarded redirect is a vulnerability. It becomes an authorization
+bypass when the redirect *was* the security decision — an ownership,
+permission, token or state check — and the processing it was meant to prevent
+(a write, an export, a mail, a password change) is still reachable after it. A
+discarded redirect after the work is done is a functional bug at most.
+
+Two published advisories show the pattern, years apart:
+
+- **sf_event_mgt** — [TYPO3-EXT-SA-2024-001](https://news.typo3.com/security/advisory/typo3-ext-sa-2024-001)
+  (CVE-2024-24751, versions 7.0.0–7.3.3): "The existing access control check
+  for events in the backend module got broken during the update of the
+  extension to TYPO3 12.4, because the `RedirectResponse` from the
+  `$this->redirect()` function was never handled"
+  ([GHSA-4576-pgh2-g34j](https://github.com/derhansen/sf_event_mgt/security/advisories/GHSA-4576-pgh2-g34j)).
+  Backend users could export participant data and mail participants of events
+  they had no access to.
+- **femanager** — [TYPO3-EXT-SA-2026-024](https://news.typo3.com/security/advisory/typo3-ext-sa-2026-024)
+  (CVE-2026-77146, 8.x up to 8.4.1): the invitation controller "fails to stop
+  processing after redirecting on invalid input", which let an
+  unauthenticated attacker set a new password for and re-enable an arbitrary
+  frontend user account.
+  The fix in 8.4.2 adds `return` in front of four `$this->redirect('status')`
+  calls in `InvitationController` — the trap was still shipping in 2026, long
+  after the first v12 migration wave.
+
+### Adding `return` Is Not Always the Fix
+
+`return` ends the method it is written in, so the response has to travel up
+the whole call chain to the action:
+
+- **Helpers.** A helper that calls `$this->redirect()` without `return`
+  discards the response itself; one that returns it is still discarded by
+  every caller that does not return the helper's result.
+- **`initialize<Name>Action()`.** The core calls it in
+  `ActionController::processRequest()` before argument mapping and the action,
+  as `$callable();`, and ignores its result (v12.4 and v13.4). A
+  `return $this->redirect(...)` there ends only the initialization method; the
+  action runs afterwards. **`initializeAction()`** has the same problem in
+  v12.4, where it has no return type; since v13 it is declared `void`, so an
+  override that returns a response is a fatal error and fails closed. Move the
+  check into the action, or abort by throwing the response:
+  `throw new PropagateResponseException($this->redirect('list'), 1727740800);`
+  (the code is optional; by TYPO3 convention a Unix timestamp unique to the
+  call site). The `ResponsePropagation` middleware (frontend and backend) turns it into the
+  response. The class is marked `@internal`, but its docblock recommends it
+  for exactly this early "denied" case, and the core uses it in
+  `throwStatus()` (and, since v13, in `handleArgumentMappingExceptions()`).
+
+Do not count on an automated migration having caught it: such a guard
+compiles, can go unnoticed by static analysis, and can survive several major
+versions.
+
+`forward()` is not part of this trap: v12 removed it in favour of returning a
+`ForwardResponse`, so a leftover call is a fatal error and fails closed.
+`forwardToReferringRequest()` (marked `@internal`) already returned
+`?ResponseInterface` in v11, so a discarded call to it is an older bug of the
+same shape rather than a v12 regression; the greps below find it too.
+
+### Before Fixing: What Would the Fix Unlock?
+
+A discarded redirect is not always the only defect in the action. Sometimes
+the action currently fails closed for another reason (a later type error, a
+missing argument, a 500), and adding `return` is what makes it work. Before
+writing the fix, especially in someone else's extension:
+
+- **Read the action's own access check.** If nothing but the broken path stops
+  an unauthenticated or non-owner request from reaching a write, then a fix
+  that only adds `return` turns a crashing action into a working
+  unauthorised write. Do not ship that. Park the fix until the owner decides,
+  or remove the action from the plugin registration when no released version
+  ever ran it.
+- **Check the released history.** The gap already shipped if any released
+  version registered the action and let a request reach the write without the
+  access check: typically one that still allowed TYPO3 11 or older, where the
+  failure that keeps the action closed today did not occur yet, but equally a
+  v12+ release without that failure. If one did, it is a security matter for
+  the vendor's or the TYPO3
+  Security Team's private channel, not a public pull request or issue.
+- **Dead code gets an issue, not a fix.** When the action is registered
+  neither in a plugin nor in a backend module's `controllerActions`
+  (`Configuration/Backend/Modules.php`), or the extension loads on no TYPO3
+  version from 12 on, a patch fixes
+  nothing a user can reach; report it as an issue and let the maintainer
+  decide.
+
+### Search Pattern
+
+```bash
+# a redirect whose response is neither returned nor thrown, at line start ...
+grep -rnE '^[[:space:]]*\$this->(redirect[[:alnum:]_]*|forwardToReferringRequest)\(' Classes/
+# ... and after a brace-less if/else or an opening brace on the same line
+grep -rnE '(\)|else|\{)[[:space:]]*\$this->(redirect[[:alnum:]_]*|forwardToReferringRequest)\(' Classes/
+# then read each hit: inside a permission or validity check, the action must
+# `return` it (or throw it, see the ErrorController section above)
+```
+
+A hit can be the inner line of a call that is used after all — wrapped over
+several lines in `throw new PropagateResponseException(` — so read the line
+above it before calling it the bug. Neither pattern finds a response assigned
+to a variable that is never returned (`$response = $this->redirect(...);`) or
+a call after `;`, `&&`, `||` or `?:` on the same line: look for those where an
+action has several exits.
+
+### When Was It Introduced?
+
+Not when the guard line last changed: `git log -S` on the call finds the last
+commit that touched it, not the one that changed its meaning. The behaviour
+flipped with the core bump — list the locked `typo3/cms-extbase` version per
+`composer.lock` commit and read where it goes from 11.x to 12.x:
+
+```bash
+git log --format='%h %ad' --date=short -- composer.lock | while read -r c d; do
+  echo "$c $d $(git show "$c:composer.lock" 2>/dev/null \
+    | jq -r '.packages[]|select(.name=="typo3/cms-extbase")|.version')"
+done
+```
+
+(`-G'typo3/cms-extbase'` does not find it: the package's `name` line never
+changes, only its `version` line does.) In one real case, `git log -S` on the
+guard named a later refactoring commit, months after the upgrade commit the
+lock file named.
+
+### Affected
+
+Every Extbase action migrated from v11 whose security check calls
+`redirect()`, `redirectToUri()` or a helper around them without `return`, or
+returns one from `initialize<Name>Action()` (or from `initializeAction()` on
+v12). Where the guarded
+object comes from a form, the guard is the only protection: the
+`__trustedProperties` HMAC signs the `__identity` field's name but not the uid
+it holds — see the [security-audit skill](https://github.com/lufox-digital/security-audit-skill),
+`references/modern-attacks.md` → *TYPO3: The HMAC Does Not Sign the
+`__identity` Value (IDOR)*.
 
 ---
 

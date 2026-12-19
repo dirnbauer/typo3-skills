@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # SLSA Level 3 Provenance Implementation Guide
 
 Complete guide for implementing SLSA Level 3 provenance.
@@ -35,7 +38,7 @@ GitHub ([Artifact attestations](https://docs.github.com/en/actions/concepts/secu
 
 Moving only the signing step into a reusable does not raise the level: the project can still change what gets built. For Level 3 the checkout, the build and the attestation all run inside the reusable, and the caller passes no command.
 
-At Netresearch these reusables exist, one per kind of artefact. Use them rather than writing a release workflow:
+At Lufox these reusables exist, one per kind of artefact. Use them rather than writing a release workflow:
 
 | Artefact | Reusable | Caller trigger |
 |---|---|---|

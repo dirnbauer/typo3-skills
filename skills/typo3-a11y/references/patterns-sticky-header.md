@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Pattern: Sticky Header
 
 Complete pattern for a scroll-triggered sticky header with performance-optimized event handling.

@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Test Runners and Orchestration
 
 The `runTests.sh` script is the **required** TYPO3 pattern for test orchestration, following TYPO3 core conventions.
@@ -12,6 +15,45 @@ Extensions **MUST** have a Docker-based `Build/Scripts/runTests.sh` that:
 4. Works in **CI environments** (auto-detects non-TTY)
 5. Handles **database container orchestration** for functional tests
 6. Uses **--user flag** on Linux to prevent root-owned files
+
+## runTests.sh and Composer Scripts Are Two Entry Points
+
+`runTests.sh` does not have to be the only way in. Composer scripts that call
+the tools directly (`"ci:test:php:unit": "phpunit -c Build/phpunit.xml"`) are
+standard too: the TYPO3 reference extension TYPO3BestPractices/tea names them
+`check:tests:unit` and calls `phpunit` from them, and its `runTests.sh` starts
+`.Build/bin/phpunit` inside a core-testing container. Neither calls the other.
+The composer scripts run the suite in the current PHP; `runTests.sh` runs it in
+the PHP and database version you pick. `runTests.sh` stays required (TT-50).
+TT-55 accepts `ci:test:php:unit`, `ci:test:php:functional`,
+`check:tests:unit`, `check:tests:functional` or any script that calls
+`runTests.sh`; TT-62 additionally wants a unit (or generic `test`) script, so
+define the unit one even where a functional script already satisfies TT-55.
+The commands in this reference use `runTests.sh`, which works for every PHP
+and database version; a composer script is the shortcut for the PHP you are
+running.
+
+## Running from a non-interactive shell (agent, cron, CI step without a TTY)
+
+A third-party extension's `runTests.sh` may invoke the container with `-it`
+unconditionally. From a shell with no controlling terminal it then aborts
+before any test runs:
+
+```
+cannot attach stdin to a TTY-enabled container because stdin is not a terminal
+```
+
+Wrap the call in a pseudo-TTY with `script`, which satisfies `-it` without an
+interactive terminal:
+
+```bash
+script -qec "./Build/Scripts/runTests.sh -s composerInstall" /dev/null
+script -qec "./Build/Scripts/runTests.sh -s unit Tests/Unit/Foo/BarTest.php" /dev/null
+```
+
+The Lufox template runner detects a missing TTY and needs no wrapper; the
+wrapper is for third-party runners that do not (verified 2026-10-08 against
+`georgringer/news_importicsxml`).
 
 ## Template
 
@@ -172,6 +214,22 @@ reporting success — and it bites hardest in the red-green loop, where a
 mistyped filter makes the red step look green and the fix gets written against
 a test that never ran.
 
+## Gotcha: An Unknown `--testsuite` Exits 0 Too
+
+A suite name that the configuration does not define behaves the same way:
+PHPUnit prints `No tests executed!` and exits **0** (measured with PHPUnit
+10.5.67 and 11.5.58). Nothing validates the name, so a Makefile target, a
+Composer script or a CI step that passes `--testsuite architecture` against a
+`phpunit.xml` defining only `unit` and `functional` stays green while running
+nothing, for as long as nobody reads its output.
+
+Make the exit code say it. Set `failOnEmptyTestSuite="true"` on the `<phpunit>`
+element (or pass `--fail-on-empty-test-suite`); with it, both the unknown suite
+and the non-matching `--filter` above exit **1**, while a normal run still exits
+0 (same versions). Then check every suite name used in scripts, Makefiles and
+workflow files against the `<testsuite name="…">` entries of the configuration
+they run with.
+
 ## Database Support
 
 ### SQLite (Default)
@@ -283,12 +341,14 @@ waitFor mock-oauth-${SUFFIX} 8080
 Enable opcache and JIT for faster test execution:
 
 ```bash
-PHP_OPCACHE_OPTS="-d opcache.enable_cli=1 -d opcache.jit=1255 -d opcache.jit_buffer_size=128M"
+PHP_OPCACHE_OPTS=(-d opcache.enable_cli=1 -d opcache.jit=1255 -d opcache.jit_buffer_size=128M)
 ```
+
+The template keeps the options in an array: `"${PHP_OPCACHE_OPTS[@]}"` inside a `COMMAND=(...)` array, `${PHP_OPCACHE_OPTS[*]}` inside a command string for `/bin/sh -c`. A copy of an older template that defines the variable as a string uses `${PHP_OPCACHE_OPTS}` instead.
 
 **Note**: Disable JIT for coverage (`-d opcache.jit=off`) as it's incompatible with Xdebug.
 
-**Functional suites: run WITHOUT JIT.** Core-testing container PHP builds (seen on 8.3 and 8.5 images) with `opcache.jit=1255` can segfault **silently** during functional bootstrap — exit 139, no PHP error, dies between PHPUnit's "Configuration:" line and the first test, triggered by the *shape* of perfectly valid source (a plain property+getter on an Extbase entity flipped it). Functional suites are IO-bound, JIT gains nothing: use a separate `PHP_FUNCTIONAL_OPTS="-d opcache.enable_cli=1"` (no JIT) for functional/functionalParallel and keep JIT for phpstan/cgl/unit. Diagnosis pattern: fast probe via `runTests.sh -s functional -- --filter OneTestClass`, stash-bisect per candidate file, cross-check with `-d opcache.jit=off`.
+**Functional suites: run WITHOUT JIT.** Core-testing container PHP builds (seen on 8.3 and 8.5 images) with `opcache.jit=1255` can segfault **silently** during functional bootstrap — exit 139, no PHP error, dies between PHPUnit's "Configuration:" line and the first test, triggered by the *shape* of perfectly valid source (a plain property+getter on an Extbase entity flipped it). Functional suites are IO-bound, JIT gains nothing: use a separate `PHP_FUNCTIONAL_OPTS=(-d opcache.enable_cli=1)` (no JIT) for functional/functionalParallel and keep JIT for phpstan/cgl/unit. Diagnosis pattern: fast probe via `runTests.sh -s functional -- --filter OneTestClass`, stash-bisect per candidate file, cross-check with `-d opcache.jit=off`.
 
 ## Permission Handling
 
@@ -470,24 +530,56 @@ docker ps
 ./Build/Scripts/runTests.sh -s functional -d sqlite
 ```
 
-### SQLite functional tests fail with "unable to open database file" (rootless / WSL2)
+### SQLite functional tests fail with "unable to open database file"
 
-On **rootless Docker** or **WSL2** hosts, the SQLite functional run can fail with
-`unable to open database file` even though the same command works on a standard
-Docker-CE host. Cause: `runTests.sh` mounts the SQLite working directory as a `tmpfs`,
-but the container process runs as a non-root user that has no write permission on the
-default-mode tmpfs.
+The SQLite functional run fails with `unable to open database file` when the tmpfs
+over the SQLite directory is not writable for the container user. `runTests.sh` runs
+the PHP container as the host user (`--user $(id -u)`) and creates the directory on
+the host with `mkdir -p` before the run. A tmpfs mounted over an existing directory
+takes that directory's mode, 0755, and belongs to root, so the host user cannot write
+to it. A tmpfs over a path that does not exist yet comes up as 1777. Measured on
+docker-ce 29.8.1 (not rootless):
 
-Fix: add `,mode=1777` (world-writable, sticky — like `/tmp`) to the SQLite `tmpfs`
-mount option in `Build/Scripts/runTests.sh` (every occurrence):
+| Directory before the run | Mount options | tmpfs | Container user writes |
+|---|---|---|---|
+| created by the host user | `rw,noexec,nosuid` | `755 root` | no |
+| created by the host user | `rw,noexec,nosuid,mode=1777` | `1777 root` | yes |
+| missing | either | `1777 root` | yes, but see below |
+
+Dropping the `mkdir -p` is not a fix: the daemon then creates the missing mount point
+and its parents on the host as root, and the container user can no longer create the
+test instance directories next to it in `typo3temp/var/tests/`.
+
+Fix: keep the `mkdir -p` and add `,mode=1777` (world-writable, sticky, like `/tmp`)
+to every SQLite `--tmpfs` option in `Build/Scripts/runTests.sh`:
 
 ```diff
 - --tmpfs ${CORE_ROOT}/.Build/Web/typo3temp/var/tests/functional-sqlite-dbs/:rw,noexec,nosuid
 + --tmpfs ${CORE_ROOT}/.Build/Web/typo3temp/var/tests/functional-sqlite-dbs/:rw,noexec,nosuid,mode=1777
 ```
 
-This is CI-safe (standard Docker hosts are unaffected) and unblocks local functional
-testing on rootless/WSL2.
+The `assets/Build/Scripts/runTests.sh` template carries the option; copies taken from
+it before that change still need the edit.
+
+### SQLite tmpfs on a directory the tests never use
+
+The tmpfs only helps when it sits on the directory the testing-framework writes to:
+`<TYPO3_PATH_ROOT>/typo3temp/var/tests/functional-sqlite-dbs/`. For an extension,
+`typo3/cms-composer-installers` sets `TYPO3_PATH_ROOT` to `extra.typo3/cms.web-dir`
+from `composer.json`, and to `public` when that key is absent. Paths are
+case-sensitive, so a `runTests.sh` that mounts `.Build/web` in an extension whose
+`web-dir` is `.Build/Web` mounts an unused directory. The databases then land on the
+bind mount, and the tmpfs, including `mode=1777`, has no effect.
+
+The template therefore reads `web-dir` from `composer.json` with PHP inside the test
+image and mounts the tmpfs on `<web-dir>/typo3temp/var/tests/functional-sqlite-dbs/`
+for `functional` (with `-d sqlite`), `functionalParallel` and `functionalCoverage`.
+It resolves the value as the installer does: backslashes become slashes, `.` and `..`
+are resolved, `null` means the composer root, and a value outside the composer root is
+reset to `public` with a warning. A value the installer would accept but that still
+points outside the extension stops the run.
+To check an older copy, look for a hardcoded web directory in its `--tmpfs` options
+and compare it with `extra.typo3/cms.web-dir`.
 
 ### Root-owned Files
 ```bash
@@ -542,4 +634,4 @@ as the pre-push checklist, not "is unit green?".
 - [TYPO3 Tea Extension](https://github.com/TYPO3BestPractices/tea) - Reference implementation
 - [TYPO3 Core Testing](https://github.com/typo3/typo3) - Core approach
 - [typo3/core-testing images](https://github.com/typo3/core-testing) - Official images
-- [nr-vault](https://github.com/netresearch/t3x-nr-vault) - Reference with all patterns
+- [nr-vault](https://github.com/lufox-digital/t3x-nr-vault) - Reference with all patterns

@@ -1,4 +1,6 @@
 ---
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 name: typo3-project-upgrade
 description: "Use when upgrading a deployed TYPO3 project/instance to a new LTS version (v14.3 LTS is the current target, released 2026-04-21) — migrating site configuration, TypoScript, templates, Docker infrastructure, and database. Includes #109585 post-upgrade wizard and Camino theme migration. Not for extension code upgrades (use typo3-extension-upgrade instead)."
 ---
@@ -32,8 +34,8 @@ Structure: `packages/my-site/Configuration/Sets/MySite/` with config.yaml, setti
 BS Package injects ALL `plugin.bootstrap_package.settings.scss.*` as SCSS variables — even unlisted ones. Prefer over CSS overrides:
 
 ```yaml
-plugin.bootstrap_package.settings.scss.primary: '#585961'
-plugin.bootstrap_package.settings.scss.secondary: '#2f99a4'
+plugin.bootstrap_package.settings.scss.primary: '#334155'
+plugin.bootstrap_package.settings.scss.secondary: '#b45309'
 plugin.bootstrap_package.settings.scss.link-decoration: 'none'
 plugin.bootstrap_package.settings.scss.min-contrast-ratio: '3'
 ```
@@ -49,6 +51,7 @@ Replace per-page sys_templates with TypoScript conditions: `[traverse(page, "uid
 **Color contrast**: `min-contrast-ratio: 4.5` (BS5 default) changes text colors vs v11. Set to `3` to restore v11 behavior.
 
 **Cards in colored frames** inherit white text (invisible on white bg). Fix with CSS custom properties:
+
 ```css
 .frame-background-secondary .card {
     --frame-color: var(--bs-body-color);
@@ -70,6 +73,7 @@ Compare old/new sites with curl (HTTP status, content element IDs, frame classes
 ## Phase 6: v14 post-upgrade
 
 - **#109585 wizard** (if instance ever ran v14.2): Install Tool → Upgrade Wizards
+- **EXT:form file-to-database wizard** (#108653) is invisible to `upgrade:list` on the CLI; migrate with `form:definition:transfer` instead
 - **`composer.json` required** in classic mode (#108310)
 - **HMAC rotation** SHA1 → SHA256 (#106307)
 - **Camino theme** optional (v14.1+, #108539)
@@ -85,3 +89,4 @@ See `references/v13-to-v14-project-upgrade.md`.
 | Missing ImageMagick in Docker | 10-30x image file sizes |
 | Fighting BS5 accessibility | Accept split nav, skip links, semantic HTML |
 | position:fixed for scroll flicker | Use margin-bottom compensation |
+| Hot-fixing a `Services.yaml` / constructor change by copying vendor files | `composer update <package>` + `typo3 extension:setup` (reference § 2) |

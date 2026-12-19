@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # TYPO3 v13 → v14 Upgrade Guide
 
 **Context:** TYPO3 v14.3 LTS released 2026-04-21. v14 introduces the largest breaking-change sweep in several cycles: 98 breaking + 31 deprecations + 105 features + 16 important entries, **all landed in v14.0**. v14.1/14.2/14.3 added zero breaking changes — the LTS stability promise.
@@ -268,6 +271,20 @@ private $context = null;
 | Frontend HTTP compression removed | #107943 | check TypoScript `config.compressionLevel` | Delegate to web server (nginx/Apache) |
 | Extbase `ActionController->view` typed | #105377 | — | Type-check any custom controller overrides |
 
+### A docblock `@Validate` is silently dropped (#107229)
+
+The breaker table greps for `@Extbase\Annotation`. A docblock validator rarely matches that: the common forms are `@Validate(...)` (via `use TYPO3\CMS\Extbase\Annotation\Validate;`), `@Extbase\Validate(...)` (via `use TYPO3\CMS\Extbase\Annotation as Extbase;`), and the fully-qualified `@TYPO3\CMS\Extbase\Annotation\Validate(...)`. On v14 `ClassSchema` reads validators from the `#[Validate]` **attribute** only (via `getAttributes()`), so a docblock `@Validate` is not evaluated and raises no error. An access or opt-out validator written that way **fails open**: the action runs with the argument unvalidated.
+
+`@IgnoreValidation` is not a validator — it suppresses validation of one argument. Dropped on v14, the argument is validated normally again, so a value that used to be accepted may now be rejected. That is a fail-closed break, not a hole, but it needs the same conversion to the attribute.
+
+Grep for the annotation in all three forms, including a namespace prefix:
+
+```bash
+grep -rnE '@([A-Za-z0-9_]+\\)*(Validate|IgnoreValidation)\(' Classes/
+```
+
+For each hit, confirm the corresponding declaration also carries the `#[Validate]` / `#[IgnoreValidation]` attribute, and preserve the original target when converting — a property annotation maps to the property, a method-argument annotation to the parameter. If only the docblock is present, convert it (a sibling declaration usually already uses the attribute). Seen on cleverreach: `optoutSubmitAction()` kept a docblock `@Validate`, so on v14 its opt-out validator never ran while the sibling `optinSubmitAction()` (attribute) was fine.
+
 ### A CType migration orphans TypoScript references, silently
 
 `ExtensionUtility::configurePlugin()` with `PLUGIN_TYPE_CONTENT_ELEMENT`
@@ -287,6 +304,29 @@ sitepackage or a sibling extension, not next to the registration. On
 extensions.typo3.org a page type did this for five months, from the CType
 migration on 2026-04-01 until someone read the response on 2026-09-14.
 
+### The `list_type` → `CType` wizard needs `typo3/cms-install` in `require` on 13.4
+
+An extension for `^13.4 || ^14.3` migrates existing plugin records with a
+wizard that extends `AbstractListTypeToCTypeUpdate` and carries
+`#[UpgradeWizard]`. On 13.4 both exist only in `typo3/cms-install`
+(`TYPO3\CMS\Install\Updates\…`, `TYPO3\CMS\Install\Attribute\…`). On 14.3
+the class is `TYPO3\CMS\Core\Upgrades\AbstractListTypeToCTypeUpdate`, and
+the `Install` names are deprecated aliases in `cms-core`, removed in v15.
+
+So `typo3/cms-install: ^13.4 || ^14.3` belongs in `require`, not
+`require-dev`: Composer does not install a dependency's `require-dev`, and
+on a 13.4 site without the package the wizard's parent class does not exist
+while the service scan of `Classes/` still finds the wizard, so the class
+cannot load and the migration cannot run. A 14-only extension extends the
+`Core` class and needs no `cms-install`. Seen on
+[lufox-digital/t3x-nr-saml-auth#135](https://github.com/lufox-digital/t3x-nr-saml-auth/pull/135),
+where CodeRabbit found it after the push.
+
+When the previous extension line supports 12.4 + 13.4 and the new one
+13.4 + 14.3, a 12.4 site cannot take the new release in one step. The
+migration guide orders it: TYPO3 12.4 → 13.4 with the old extension, then
+the new extension and its wizard, then TYPO3 14.3.
+
 ### v14.x deprecations (still callable, removed in v15.0)
 
 These are **not** v14.0 breakers — code keeps working — but you should migrate to silence deprecation notices and prepare for v15.
@@ -297,7 +337,7 @@ These are **not** v14.0 breakers — code keeps working — but you should migra
 
 > ⚠️ **AI-assistant warning**: Don't trust Gemini Code Assist on `getIndpEnv()` deprecation timing. It has hallucinated v13.0 deprecation / v14.0 removal, and falsely claimed `NormalizedParams::createFromServerParams()` was removed in v14.0 in favour of a non-existent `NormalizedParamsFactory`. All three claims are wrong — verified false against `typo3/cms-core` v14.3.0 vendor source. Always grep the `@deprecated` annotation in `vendor/typo3/cms-core/` to confirm.
 
-The migration is safe across **v12.4 + v13.4 + v14.3** without compatibility shims — `NormalizedParams` is in core since v9.4, `normalizedParams` request attribute since v10. Reference migration: [netresearch/t3x-nr-passkeys-be commit b2cfd8e](https://github.com/netresearch/t3x-nr-passkeys-be/commit/b2cfd8e) (v14.3 upgrade [PR #57](https://github.com/netresearch/t3x-nr-passkeys-be/pull/57)).
+The migration is safe across **v12.4 + v13.4 + v14.3** without compatibility shims — `NormalizedParams` is in core since v9.4, `normalizedParams` request attribute since v10. Reference migration: [lufox-digital/t3x-nr-passkeys-be commit b2cfd8e](https://github.com/lufox-digital/t3x-nr-passkeys-be/commit/b2cfd8e) (v14.3 upgrade [PR #57](https://github.com/lufox-digital/t3x-nr-passkeys-be/pull/57)).
 
 ### FAL / File handling
 
@@ -439,6 +479,18 @@ parameters:
 ### `AjaxRequest.withQueryArguments()` double-encodes on v14 — undocumented, JS-only
 
 v14 rewired `withQueryArguments()` to use the new `UrlFactory.createSearchParams()` instead of v12/v13's `InputTransformer.toSearchParams()`, silently dropping a `decodeURI()` step that used to neutralize one layer of manual pre-encoding. Any extension JS calling `.withQueryArguments({ key: encodeURIComponent(value) })` — a common pattern for a FAL combined identifier (`storage:/path`) — breaks on v14 (double-encoded value, server-side resolution fails) while the identical code stays correct on v12/v13. Not listed in `Documentation/Changelog/14.0/` as a Breaking change. Full writeup with the fix and verification method: `api-traps.md`.
+
+### `MultiStepWizard` can render its first slide empty on v14 — a race in the core
+
+With the native-`<dialog>` modal (#107443), `ModalElement.firstUpdated()` is `this.showModal(), this.callback && this.callback(this)`. `showModal()` is `async` and first awaits a `requestAnimationFrame`; only after that does it fire `typo3-modal-show`, and only that event's listener assigns the opening modal to `Modal.currentModal`. The callback therefore runs one frame earlier. `MultiStepWizard.initializeEvents()` ends with `Modal.currentModal.addEventListener('typo3-modal-hidden', …)`, reading a property the core has not set yet. Whether it throws depends on a race (the module imports in the callback against the frame). Read at v14.3.10 (`modal.js`, `multi-step-wizard.js`); on v13.4 the modal is still the Bootstrap one and does not take this path.
+
+The symptom is not the console error but what the throw skips: the rest of the callback, including `lockNextStep()` / `lockPrevStep()` and `runSlideCallback()` for slide 0. A wizard whose first slide is built in its slide callback opens with that step empty, which reads as "the form does not render", not as a JS error.
+
+Workaround in extension code: right after `MultiStepWizard.show()`, set `Modal.currentModal` yourself when it is not set: it is `null` before the first modal and `undefined` after the last open modal was closed (the `typo3-modal-hide` handler assigns `this.instances[s-1]`), so test for both. `generate()` has already attached the element to the DOM synchronously, and `typo3-modal-show` later overwrites the property with the same element. Query `document`, not `top.document`: `modal.js` attaches to the document of its own realm, and an eagerly evaluated `top.document` throws mid-open on a foreign origin.
+
+Do not claim a regression test for it: the race could not be forced in CI (opening twice, pre-importing the module — both green on the same 14.3.6). A test that says it guards this is a green no-op. The real fix belongs in the core: `initializeEvents()` already holds the modal element in its first line (`$carousel.closest('.modal')`) and need not read the singleton.
+
+Core status: still unfixed on the `14.3` branch as of `f6393f9294` (2026-11-07): `modal.ts` assigns the opening modal to `Modal.currentModal` only in the `typo3-modal-show` listener, and `multi-step-wizard.ts` line 321 still reads it. On `main` (v15), `62ebef805b` (`[!!!][TASK] Remove jQuery`, #109998) removed `@typo3/backend/multi-step-wizard.js` without a deprecation phase, so a core fix can only target 14.3. An extension using `MultiStepWizard` needs a replacement before v15; `Breaking-109998-RemovedJQuery.rst` offers none and says to bring an own wizard or copy the removed module together with a bundled jQuery.
 
 ---
 

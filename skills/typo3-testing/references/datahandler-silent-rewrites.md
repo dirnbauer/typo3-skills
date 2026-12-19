@@ -1,6 +1,9 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # What the DataHandler does not enforce, and what it rewrites in silence
 
-> **Source**: netresearch/t3x-nr-llm [PR 957](https://github.com/netresearch/t3x-nr-llm/pull/957) and [PR 958](https://github.com/netresearch/t3x-nr-llm/pull/958) — agent tools that create records through the DataHandler (2026-09). Line numbers: cms-core / cms-backend 14.3.7 unless stated.
+> **Source**: netresearch/t3x-nr-llm [PR 957](https://github.com/lufox-digital/t3x-nr-llm/pull/957) and [PR 958](https://github.com/lufox-digital/t3x-nr-llm/pull/958) — agent tools that create records through the DataHandler (2026-09). Line numbers: cms-core / cms-backend 14.3.7 unless stated.
 
 For anyone testing code that writes through `DataHandler` without FormEngine in front of it: agent tools, importers, API endpoints, CLI commands. `process_datamap()` reports no error for any row below. A test that only asserts "no error log entry" or "a uid came back" passes while the stored record differs from the request. Each row names what to assert instead.
 

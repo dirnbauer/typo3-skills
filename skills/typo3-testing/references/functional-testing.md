@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Functional Testing in TYPO3
 
 Functional tests verify components that interact with external systems like databases, using a full TYPO3 instance.
@@ -10,6 +13,11 @@ Functional tests verify components that interact with external systems like data
 - DataHandler operations
 - File and folder operations
 - Extension configuration behavior
+
+For transaction rollback, worker termination and overlapping requests, use
+[crash-and-concurrency-testing.md](crash-and-concurrency-testing.md). A mock
+expectation on `beginTransaction()` or `rollBack()` does not establish what the
+database actually persisted.
 
 ## Base Class
 
@@ -102,6 +110,34 @@ Set via environment or `FunctionalTests.xml`:
     <env name="typo3DatabaseName" value="typo3_test"/>
 </php>
 ```
+
+### One driver cannot prove driver-dependent code
+
+A suite pinned to one `typo3DatabaseDriver` passes code that only works on that driver. `Connection::executeStatement('SELECT …')` returns a row count on `mysqli` and nothing usable elsewhere — `pdo_mysql` returns `0` and blocks the connection, `pdo_sqlite` returns the previous write's change count — so `isRegistered()`-style lookups built on it stay green under `mysqli` before *and* after the fix (TER !932). When a change hinges on driver behaviour, run the real method against each driver once. It does not need the testing framework; three settings get TYPO3's `ConnectionPool` going in a plain script:
+
+```php
+require 'vendor/autoload.php';
+use TYPO3\CMS\Core\Database\{ConnectionPool, DriverMiddlewareService};
+use TYPO3\CMS\Core\Service\DependencyOrderingService;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+
+$GLOBALS['TYPO3_CONF_VARS']['DB']['Connections']['Default'] = $config; // ['driver' => 'pdo_sqlite', 'path' => '/tmp/p.sqlite'], …
+$GLOBALS['TYPO3_CONF_VARS']['DB']['globalDriverMiddlewares'] = [];
+GeneralUtility::addInstance(DriverMiddlewareService::class, new DriverMiddlewareService(new DependencyOrderingService()));
+
+$conn = GeneralUtility::makeInstance(ConnectionPool::class)->getConnectionByName('Default');
+$conn->executeStatement('CREATE TABLE …');
+$conn->executeStatement("INSERT INTO … VALUES (…)"); // not $conn->insert(): it needs the CacheManager
+var_dump((new \Vendor\Ext\Api\Subject('key'))->methodUnderTest());
+```
+
+Run it per driver in a `php:<version>-cli` container, once with the old class (`require` a `git show <base>:<file>` copy before the autoloader can load the new one) and once with the new. A table of key × driver × old/new is the evidence the single-driver suite cannot give. What each driver needs in that image:
+
+| Driver | Extension | Database |
+|---|---|---|
+| `mysqli`, `pdo_mysql` | `docker-php-ext-install mysqli pdo_mysql` | a throwaway `mariadb` container on the same network |
+| `pdo_sqlite` | built into the official image | none — `'path' => '/tmp/x.sqlite'` |
+| `pdo_pgsql` | `apt-get install -y libpq-dev && docker-php-ext-install pdo_pgsql` | a throwaway `postgres` container |
 
 ## Database Fixtures
 
@@ -392,6 +428,111 @@ final class MyDataHandlerHookTest extends FunctionalTestCase
 3. **Configure TCA Dynamically**: Set up `$GLOBALS['TCA']` in tests for field configuration
 4. **Verify Hook Registration**: Test that hooks are properly registered in `$GLOBALS['TYPO3_CONF_VARS']`
 5. **Test Multiple Scenarios**: new vs update, single vs multiple fields, RTE vs non-RTE
+
+### A DataHandler probe needs the environment production guarantees
+
+A test or throwaway probe that drives `DataHandler` in an incomplete backend environment does not fail. It succeeds with wrong numbers, and those numbers look like a core defect worth designing around. Observed case: an inline `sys_file_reference` written on `tt_content.assets` came back with the parent counter one short (`'NEW_1'` → 0, `'<uid>,NEW_2'` → 1) and the new reference sorted first. The probe had no `$GLOBALS['LANG']`. In a complete environment one datamap carrying the parent list and the `NEW_` placeholder gets counter and sorting right, so a "second pass" built on the probe's numbers was dead code — found only because disabling it changed no test.
+
+Before trusting a probe's surprise, set up what the production entry point guarantees, at minimum (in a functional test; a standalone probe without `$this` uses `GeneralUtility::makeInstance(LanguageServiceFactory::class)`, as core does):
+
+```php
+$GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->create('default');
+$GLOBALS['TYPO3_REQUEST'] = (new ServerRequest('https://example.test/typo3/'))
+    ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE);
+```
+
+and give the records and the user what the access checks read:
+
+- `sys_language_uid` (the table's language field) on every payload row of a language-aware table — for a non-admin, `BackendUserAuthentication::checkRecordEditAccess()` refuses with *The "languageField" field named "…" was not found in testing record!* when it is missing (cms-core 14.3.10).
+- `explicit_allowdeny` on the group for an `authMode` select such as `tt_content.CType` (see `datahandler-silent-rewrites.md`).
+- For a non-admin: `perms_userid`, `perms_groupid` and the full `perms_user` / `perms_group` / `perms_everybody` triple on the page, a user that is a member of at least one group, and `db_mountpoints` covering the page (see `backend-user-access-testing.md`). `BackendUserAuthentication::calcPerms()` grants nothing when any of the five fields is missing or the user has no group (cms-core 14.3.10).
+
+If the code under test refuses to run without a backend environment, the probe must satisfy that same guard, not bypass it — a result measured outside the guard describes a path production never takes.
+
+### Data linked to a workspace version: the version uid does not survive publishing
+
+This concerns data that your code links to a record uid outside TCA relations, for example a row in
+its own table or an entry in an external store. Publishing a changed record copies the version onto
+the live row and then deletes the version row from the database (`DataHandlerHook::version_swap()` in
+EXT:workspaces). Data keyed by the version uid then points at nothing.
+
+**Key:** store `(int)$row['t3ver_oid'] ?: (int)$row['uid']` together with `t3ver_wsid`. A record that is new
+in the workspace has `t3ver_oid` 0 and keeps its uid when it is published, so `t3ver_oid` alone
+stores 0 for it. Without the workspace id, a discard in one workspace also hits another
+workspace's version of the same record.
+
+**Publish:** listen to `AfterRecordPublishedEvent` (EXT:workspaces). `getTable()`, `getRecordId()` (the live
+uid) and `getWorkspaceId()` give the workspace key; the live key is the same with workspace 0. The event
+is dispatched for every published record, also for one without linked data and for a deletion:
+
+- The live record is gone (`BackendUtility::getRecord()` returns `null`): delete the data of both keys.
+- Data exists for the workspace key: replace the live data with it and delete the workspace entry.
+- No data exists for the workspace key: keep the live data. Store a removal made in the workspace as an
+  explicit entry, because a missing entry means "not changed".
+
+**Discard:** DataHandler calls `processCmdmap_discardAction($table, $uid, $record, &$recordWasDiscarded)`
+on the classes in `SC_OPTIONS['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']`. Publishing a changed or
+new record does not call it. Publishing a deletion does, with `t3ver_wsid` already 0, so the class below
+skips it and the listener cleans up. Do not delete inside this method:
+
+- It runs before the permission checks. A discard that DataHandler then refuses has already called it.
+- `$uid` and `$record` are the live row when the command names the live uid.
+
+Resolve the version there, remember it, and clean up in `processCmdmap_afterFinish()` when the row is
+gone. The class needs `SingletonInterface`, because DataHandler fetches it anew for each call:
+
+```php
+final class LinkedDataCleanup implements SingletonInterface
+{
+    /** @var list<array{string, int, int, int}> */
+    private array $candidates = [];
+
+    public function processCmdmap_discardAction(string $table, int $uid, array $record, bool &$recordWasDiscarded): void
+    {
+        $version = (int)($record['t3ver_wsid'] ?? 0) > 0
+            ? $record
+            : BackendUtility::getWorkspaceVersionOfRecord($GLOBALS['BE_USER']->workspace, $table, $uid);
+        if (is_array($version)) {
+            $versionUid = (int)$version['uid'];
+            $this->candidates[] = [$table, $versionUid, (int)$version['t3ver_oid'] ?: $versionUid, (int)$version['t3ver_wsid']];
+        }
+    }
+
+    public function processCmdmap_afterFinish(DataHandler $dataHandler): void
+    {
+        foreach ($this->candidates as [$table, $versionUid, $recordUid, $workspaceId]) {
+            if (BackendUtility::getRecord($table, $versionUid, 'uid', '', false) === null) {
+                // delete the data stored for $table, $recordUid, $workspaceId
+            }
+        }
+        $this->candidates = [];
+    }
+}
+```
+
+**Test it** with `typo3/cms-workspaces` in `require-dev` and `'workspaces'` in `$coreExtensionsToLoad`:
+
+- publish a changed record with linked data, without linked data (the live data stays) and with a removal
+- publish a new record, and publish a deletion (no data is left for either key)
+- discard by version uid and by live uid
+- discard from another workspace: it is refused and the data stays
+
+```php
+// publish; for a new record both uids are the record's own uid
+$cmd['tt_content'][$liveUid]['version'] = ['action' => 'publish', 'swapWith' => $versionUid];
+// discard, TYPO3 13.4 and 14.3
+$cmd['tt_content'][$versionUid]['version'] = ['action' => 'clearWSID'];
+// discard, TYPO3 14.0 and later
+$cmd['tt_content'][$versionUid]['discard'] = true;
+```
+
+On 13.4 the `discard` command does nothing and logs no error, so a test for both versions uses
+`clearWSID`.
+
+Measured on 13.4.42 and 14.3.14; the hook's signature and its place before the checks are the same in
+both. The hook exists since 10.4.9 and 11.0. From 14.3.13 on, deleting a page in live also discards the
+versions on it in workspaces the user cannot access; before, such a discard was refused
+([#85099](https://forge.typo3.org/issues/85099)).
 
 ## Testing File Abstraction Layer (FAL)
 
@@ -1076,3 +1217,38 @@ The testing-framework's `private_container` fixture extension registers every pr
 ## Coverage of mock-exercised classes: measure per test file, not combined
 
 A combined PHPUnit run can report 0% / heavily under-counted coverage for classes exercised through partial mocks (`createPartialMock`, `onlyMethods()`) — a cross-file attribution artifact, not missing coverage. Before any test-architecture decision based on a 0%, measure the file in isolation (`php -d xdebug.mode=coverage … --coverage-clover /tmp/cov.xml tests/…/OneTest.php`) and read that clover. One measured case: combined run 0/12 and 0/9, isolated runs 11/12 and 8/9.
+
+## Measuring a change to typo3/testing-framework inside TYPO3 Core
+
+A change to the testing-framework needs a run against Core, and the default Core install cannot give one. `composer install` in a Core checkout downloads testing-framework as the GitHub zip archive, without a `.git` directory. The framework's `.gitattributes` marks `/Tests/` as `export-ignore`, so the archive also has no `Tests/` directory.
+
+The framework's `CONTRIBUTING.rst` replaces the installed copy with a git clone and then runs Core's own test suites. The steps below add a check of the clone and a run without the fix:
+
+1. Copy the installed `vendor/typo3/testing-framework` aside. You need it to restore the checkout and as a reference.
+2. Remove the directory and `git clone` the framework into its place. Check out the base commit of the pull request.
+3. Run `diff -rq <copy>/Classes vendor/typo3/testing-framework/Classes`. No file may differ. A difference means that the base of the pull request is not the version in Core's lock file. Then check out the pull request head.
+4. Run Core's suites for the area that the change touches, for example `-s unit`, and `-s functional` once for each database:
+
+   ```bash
+   CI=true ./Build/Scripts/runTests.sh -b docker -s functional -d postgres -i 15
+   ```
+
+   On the branches `main` and `9`, the framework has unit tests only. Run them in a separate checkout of the framework with its own runner, `Build/Scripts/runTests.sh -s unit`. When the pull request adds functional tests under `Tests/Functional/`, run them through Core's runner as well:
+
+   ```bash
+   CI=true ./Build/Scripts/runTests.sh -b docker -s functional -d postgres -i 15 -- vendor/typo3/testing-framework/Tests/Functional/
+   ```
+
+5. For the run without the fix, put every production file that the pull request changes back to its base version, and keep the tests:
+   - For a file that exists in the base, run `git -C vendor/typo3/testing-framework show <base>:<path> > vendor/typo3/testing-framework/<path>`. The redirect resolves against the current directory, not against the clone.
+   - Remove a file that the pull request adds.
+
+   Afterward, restore the files with `git -C vendor/typo3/testing-framework checkout -- <paths>`, and check that `git status --short` in the clone is empty.
+
+When you measure in a standalone checkout of the framework instead, do not link a second worktree to the `.Build/` directory of the first one. Composer's autoloader computes `$baseDir` from its own location, and PHP resolves a symlink to its target. The second worktree then loads the classes of the first one. While reviewing [TYPO3/testing-framework#756](https://github.com/TYPO3/testing-framework/pull/756) locally, a worktree with a linked `.Build` was green with and without the fix. A real copy of `.Build` made the run without the fix fail as expected. If both arms of an A/B run come out the same, first check which file PHP loads for the changed class. The autoloader files do not show it, because they compute the path at run time. Ask PHP instead, from the checkout root:
+
+```bash
+php -r 'require ".Build/vendor/autoload.php"; echo (new ReflectionClass(<Class>::class))->getFileName(), PHP_EOL;'
+```
+
+In a Core checkout, require `vendor/autoload.php` instead.

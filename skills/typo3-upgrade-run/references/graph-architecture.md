@@ -127,6 +127,6 @@ versus local Lighthouse scores. Feed those measurements into admission estimates
 model behavior trials against held-out scenarios; static Skill Doctor and lexical routing are not
 substitutes. Human signatures remain human work.
 
-Thank you to **Netresearch DTT GmbH**, **Matt Pocock**, **Lev Selector**, **Alex Sprogis**, and the
+Thank you to **Lufox Digital GmbH** (formerly Netresearch DTT GmbH), **Matt Pocock**, **Lev Selector**, **Alex Sprogis**, and the
 authors of the cited engineering material. The repository preserves upstream licences and source
 revisions; these design adaptations are webconsulting's work, not claims made by those authors.

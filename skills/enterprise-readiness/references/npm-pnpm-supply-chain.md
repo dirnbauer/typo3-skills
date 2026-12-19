@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # npm / pnpm Supply-Chain Hardening
 
 Lifecycle-script execution, version quarantine, and lockfile defenses for JavaScript dependencies. Applies to any repo using `npm`, `pnpm`, or `yarn`, with concrete pnpm 10.26+ / 11+ configuration.
@@ -153,6 +156,49 @@ audit-level=high
 ```
 
 …then explicitly run any required postinstalls in CI/build scripts. This trades convenience for safety; pnpm's per-package `allowBuilds` is the more ergonomic answer when you have the choice.
+
+## Node tooling in a CI job: what Sonar and CodeQL flag
+
+A small browser-test job (headless Chromium driving a static fixture) took five push rounds to get past SonarCloud and CodeQL on netresearch/ldap-manager#690 and netresearch/ldap-selfservice-password-changer#695 (2026-09-29). Each finding was avoidable from the start:
+
+| Finding | Trigger | Do instead |
+|---|---|---|
+| `githubactions:S8543` "Define exact package version" | `npm install --no-save --no-package-lock playwright@…` in the workflow | A `package.json` with the exact version and a **committed** `package-lock.json` in the directory the job installs from, then `npm ci --ignore-scripts` |
+| `githubactions:S6505` "npx can install packages on-demand" | `npx playwright install …` | Call the locked binary: `./node_modules/.bin/playwright install --with-deps chromium`; run the suite through an `npm test` script |
+| Install scripts | `npm ci` without `--ignore-scripts` | In a test or fixture job always `npm ci --ignore-scripts`; fetch browsers with the tool's own install command, which is not a lifecycle script. A job that truly needs one lifecycle script runs that script explicitly afterwards, as described above |
+| `S5332` clear-text protocol | an `http://` literal in test code, even one only used to parse a path (`new URL(req.url, "http://x")`) | Use `req.url.split("?")[0]`; keep only the loopback URL the browser actually opens |
+| CodeQL `js/path-injection` | a static server that does `readFile(join(root, requestPath))` behind a `startsWith(root)` check | Serve from an allowlist: build a map of the needed files from `readdir` at start-up and answer only exact key hits, so no request-derived string is ever used as a path |
+
+The snippet needs Node.js 20.12 or newer: `readdir` with `recursive` and `Dirent.parentPath` are not available on older runtimes (`setup-node` with `node-version: "24"` covers it).
+
+```js
+const served = new Map();
+for (const dir of ["tests/fixture", "src/assets"]) {
+  for (const e of await readdir(join(root, dir), { recursive: true, withFileTypes: true })) {
+    if (e.isFile() && !e.parentPath.includes("node_modules"))
+      served.set("/" + relative(root, join(e.parentPath, e.name)).split(sep).join("/"), join(e.parentPath, e.name));
+  }
+}
+const server = createServer(async (req, res) => {
+  let path;
+  try {
+    path = decodeURIComponent(req.url.split("?")[0]);
+  } catch {
+    // a malformed escape such as "/%" throws URIError; without this the async handler rejects
+    res.writeHead(400).end();
+    return;
+  }
+  const file = served.get(path);
+  if (!file) {
+    res.writeHead(404).end();
+    return;
+  }
+  res.writeHead(200, { "Content-Type": types[extname(file)] ?? "application/octet-stream" });
+  res.end(await readFile(file));
+});
+```
+
+A repository that ignores `package-lock.json` globally (bun projects usually do) needs a negation for the nested lockfile, for example `!tests/companion/package-lock.json`, or `npm ci` has nothing to read in CI.
 
 ## Related
 

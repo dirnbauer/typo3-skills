@@ -52,7 +52,7 @@ silently rewrite TYPO3 SEO, structured-data, consent or legal requirements.
 
 ## Notable TYPO3 coverage already available
 
-The [Netresearch marketplace](https://netresearch.github.io/claude-code-marketplace/en/) offers
+The [Lufox marketplace](https://lufox-digital.github.io/claude-code-marketplace/en/) offers
 TypoScript reference, project/site conformance, CKEditor 5 and upgrade-effort guidance. All four
 areas are already represented here by `typo3-typoscript-ref`, `typo3-site-conformance`,
 `typo3-ckeditor5` and `typo3-upgrade-effort-model`; refresh and route them instead of duplicating

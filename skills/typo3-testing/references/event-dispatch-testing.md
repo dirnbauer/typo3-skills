@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Event Dispatch Testing Patterns
 
 ## Testing Try/Catch Guarded Event Dispatch

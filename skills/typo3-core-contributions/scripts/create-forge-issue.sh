@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 # Create TYPO3 Forge issue via Redmine REST API
 #
 # Usage:
@@ -35,7 +37,7 @@ echo -e "${GREEN}TYPO3 Forge Issue Creator${NC}"
 echo ""
 
 # Interactive prompts
-read -p "Issue subject (title): " SUBJECT
+read -r -p "Issue subject (title): " SUBJECT
 if [ -z "$SUBJECT" ]; then
     echo -e "${RED}Error: Subject is required${NC}"
     exit 1
@@ -54,7 +56,7 @@ echo "Select tracker type:"
 echo "  1) Bug"
 echo "  2) Feature"
 echo "  3) Task"
-read -p "Choice [1]: " TRACKER_CHOICE
+read -r -p "Choice [1]: " TRACKER_CHOICE
 TRACKER_CHOICE=${TRACKER_CHOICE:-1}
 
 case $TRACKER_CHOICE in
@@ -69,7 +71,7 @@ echo "Select priority:"
 echo "  1) Must have"
 echo "  2) Should have (recommended)"
 echo "  3) Could have"
-read -p "Choice [2]: " PRIORITY_CHOICE
+read -r -p "Choice [2]: " PRIORITY_CHOICE
 PRIORITY_CHOICE=${PRIORITY_CHOICE:-2}
 
 case $PRIORITY_CHOICE in
@@ -79,9 +81,14 @@ case $PRIORITY_CHOICE in
     *) echo -e "${RED}Invalid choice${NC}"; exit 1 ;;
 esac
 
-echo ""
-read -p "TYPO3 version affected (e.g., 13, 14) [13]: " TYPO3_VERSION
-TYPO3_VERSION=${TYPO3_VERSION:-13}
+# Forge has the "TYPO3 Version" field (id 4) on Bug and Task only. A Feature
+# accepts the value and drops it without an error, so it is not asked for.
+TYPO3_VERSION=""
+if [[ "$TRACKER_ID" != 2 ]]; then
+    echo ""
+    read -r -p "TYPO3 version affected (e.g., 13, 14) [13]: " TYPO3_VERSION
+    TYPO3_VERSION=${TYPO3_VERSION:-13}
+fi
 
 echo ""
 echo "Select category (common ones, or enter ID manually):"
@@ -94,7 +101,7 @@ echo "  6) Indexed Search (1000)"
 echo "  7) Extension Manager (976)"
 echo "  8) Documentation (1004)"
 echo "  9) Enter category ID manually"
-read -p "Choice [1]: " CATEGORY_CHOICE
+read -r -p "Choice [1]: " CATEGORY_CHOICE
 CATEGORY_CHOICE=${CATEGORY_CHOICE:-1}
 
 case $CATEGORY_CHOICE in
@@ -107,7 +114,7 @@ case $CATEGORY_CHOICE in
     7) CATEGORY_ID=976; CATEGORY_NAME="Extension Manager" ;;
     8) CATEGORY_ID=1004; CATEGORY_NAME="Documentation" ;;
     9)
-        read -p "Enter category ID: " CATEGORY_ID
+        read -r -p "Enter category ID: " CATEGORY_ID
         CATEGORY_NAME="Custom ($CATEGORY_ID)"
         ;;
     *) echo -e "${RED}Invalid choice${NC}"; exit 1 ;;
@@ -115,7 +122,7 @@ esac
 
 # Optional tags
 echo ""
-read -p "Tags (comma-separated, optional): " TAGS
+read -r -p "Tags (comma-separated, optional): " TAGS
 
 # Summary
 echo ""
@@ -124,11 +131,11 @@ echo "  Tracker: $TRACKER_NAME"
 echo "  Subject: $SUBJECT"
 echo "  Priority: $PRIORITY_NAME"
 echo "  Category: $CATEGORY_NAME"
-echo "  TYPO3 Version: $TYPO3_VERSION"
+[[ -n "$TYPO3_VERSION" ]] && echo "  TYPO3 Version: $TYPO3_VERSION"
 [ -n "$TAGS" ] && echo "  Tags: $TAGS"
 echo ""
 
-read -p "Create this issue? [Y/n]: " CONFIRM
+read -r -p "Create this issue? [Y/n]: " CONFIRM
 CONFIRM=${CONFIRM:-Y}
 
 if [[ ! $CONFIRM =~ ^[Yy]$ ]]; then
@@ -153,9 +160,9 @@ JSON_PAYLOAD=$(jq -n \
             tracker_id: $tracker,
             category_id: $category,
             priority_id: $priority,
-            custom_fields: [
-                {id: 4, value: $typo3_version}
-            ] + (if $tags != "" then [{id: 3, value: $tags}] else [] end)
+            custom_fields: (
+                (if $typo3_version != "" then [{id: 4, value: $typo3_version}] else [] end)
+                + (if $tags != "" then [{id: 3, value: $tags}] else [] end))
         }
     }')
 
@@ -163,9 +170,11 @@ JSON_PAYLOAD=$(jq -n \
 echo ""
 echo -e "${YELLOW}Creating issue...${NC}"
 
+# The key goes to curl as a header file (printf is a builtin), so it is on no
+# command line another process can read.
 RESPONSE=$(curl -s -X POST \
     -H "Content-Type: application/json" \
-    -H "X-Redmine-API-Key: $FORGE_API_KEY" \
+    -H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY") \
     -d "$JSON_PAYLOAD" \
     https://forge.typo3.org/issues.json)
 
@@ -187,6 +196,6 @@ echo "  Issue #: $ISSUE_ID"
 echo "  URL: $ISSUE_URL"
 echo ""
 echo -e "${YELLOW}Next steps:${NC}"
-echo "  1. Use in commit message: ${GREEN}Resolves: #${ISSUE_ID}${NC}"
-echo "  2. Create feature branch: ${GREEN}git checkout -b feature/${ISSUE_ID}-description${NC}"
+echo -e "  1. Use in commit message: ${GREEN}Resolves: #${ISSUE_ID}${NC}"
+echo -e "  2. Create feature branch: ${GREEN}git checkout -b feature/${ISSUE_ID}-description${NC}"
 echo ""

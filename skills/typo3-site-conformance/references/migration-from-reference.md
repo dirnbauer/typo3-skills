@@ -1,8 +1,10 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
 # Migrating a legacy site repo to gold conformance
 
 Transforming a `support/typo3-NN/app`-style repo (the de-facto pattern) into a
 gold-conformant one. The runnable reference end state is `typo3-14-gold`
-(Netresearch-internal); the authoritative rules are this skill's
+(Lufox-internal); the authoritative rules are this skill's
 `checker/rules.json`.
 
 ## The seven moves
@@ -41,7 +43,7 @@ gold-conformant one. The runnable reference end state is `typo3-14-gold`
 Run the bundled checker against the migrated repo:
 
 ```bash
-python3 <skill>/checker/check.py .   # the checker ships with this skill
+PY=$(env -u VIRTUAL_ENV -u CONDA_PREFIX uv python find --system --directory "${CLAUDE_SKILL_DIR}" ">=3.11") && env -u VIRTUAL_ENV -u CONDA_PREFIX uv run --python "$PY" "${CLAUDE_SKILL_DIR}/checker/check.py" .   # the checker ships with this skill
 ```
 
 Target: 100 % of repo-scope rules. The four advisory rules

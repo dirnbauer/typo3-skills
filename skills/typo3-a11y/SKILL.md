@@ -1,4 +1,6 @@
 ---
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 name: typo3-a11y
 description: "Use when building accessible navigation, forms, filters, tables, skip links, disclosure widgets, or reviewing frontend code for accessibility in TYPO3 v13/v14 LTS projects. Also covers frontend implementation patterns: sticky header, lazy loading, breadcrumb, language switcher, animations, scroll-to-anchor, skeleton loading, toast notifications, back-to-top. Covers WCAG 2.2 AA: ARIA attributes, focus management, keyboard navigation, screen reader support, color contrast, link identification, heading hierarchy, native dialog element modal (#107443), Camino theme a11y."
 ---
@@ -20,7 +22,7 @@ These rules should be followed in every TYPO3 sitepackage:
 
 1. **Skip links required** -- first focusable element on every page
 2. **Links underlined in body text** -- color alone is not sufficient for link identification
-3. **Never disable buttons** -- validate on click, show error messages
+3. **Never disable buttons for validation** -- validate on click, show error messages. Only a form a script must submit starts disabled until its handler is bound (`accessibility.md`, Don't Disable Buttons)
 4. **No `role="menu"` for navigation** -- use `<nav>` > `<ul role="list">` > `<a>`
 5. **`role="list"` on styled lists** -- preserves list semantics when `list-style: none` is applied
 6. **Viewport must allow zoom** -- never use `user-scalable=no` or `maximum-scale=1`

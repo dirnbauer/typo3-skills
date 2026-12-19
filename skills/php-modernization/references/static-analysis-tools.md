@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Static Analysis Tools
 
 Modern PHP projects require a comprehensive static analysis toolchain. This reference covers the **required tools** for quality PHP development.
@@ -81,6 +84,9 @@ public function process(mixed $data): void
     echo $data['key'];  // Safe
 }
 ```
+
+`JsonSerializable` is not generic: `@implements \JsonSerializable<…>` fails with
+`generics.notGeneric` (PHPStan 2.3.5). Put the shape on `jsonSerialize()` as `@return array{…}`.
 
 ### CI Integration
 
@@ -316,7 +322,6 @@ return RectorConfig::configure()
         SetList::DEAD_CODE,
         SetList::TYPE_DECLARATION,
         SetList::PRIVATIZATION,
-        SetList::EARLY_RETURN,
         SymfonySetList::SYMFONY_CODE_QUALITY,  // still non-deprecated
     ])
     ->withComposerBased(symfony: true)         // auto-detects Symfony major from composer.lock
@@ -359,7 +364,15 @@ vendor/bin/rector process --clear-cache
 | `SetList::DEAD_CODE` | Remove unused code |
 | `SetList::TYPE_DECLARATION` | Add type declarations |
 | `SetList::PRIVATIZATION` | Make code more private |
-| `SetList::EARLY_RETURN` | Convert to early returns |
+
+Rector 2.9 removed several `SetList` constants. A `rector.php` that still
+lists one of them stops with an undefined-constant error before it processes a
+file:
+
+- `EARLY_RETURN`, `INSTANCEOF` and `IF`: their rules moved into
+  `CODE_QUALITY` (some `IF` rules into `CODING_STYLE`).
+- `PHP_52` to `PHP_86`: use `withPhpSets()` or `withPhpLevel()`.
+- `NAMING` (empty before its removal) and `PHP_POLYFILLS`.
 
 If your installed Rector predates 2.4, the upper `UP_TO_PHP_*` constant
 will be `UP_TO_PHP_84` or lower — check `vendor/rector/rector/src/Set/ValueObject/LevelSetList.php`
@@ -446,6 +459,16 @@ someone adds one — a per-file skip would have looked complete and not been:
     RemoveDefaultValueFromAssignedPropertyRector::class,
 ])
 ```
+
+### phpstan 2.4 crashes Rector 2.8 — require `rector/rector` `^2.9.4`
+
+phpstan 2.4.0 (2026-12-04) makes `rector/rector` 2.8.x fail on every file with
+`array_values(): Argument #1 must be of type array, null given` at
+`phpstan.phar/src/PhpDoc/PhpDocNodeResolver.php:425`. Require
+`"rector/rector": "^2.9.4"` (it needs phpstan `^2.4`): a `~2.8.3` pin keeps the
+crash, and phpstan 2.3.x in the Rector job does not resolve against 2.9.4.
+Rector 2.9 then reports new rules, for example `InlineIfToExplicitIfRector`
+rewriting `defined('TYPO3') || exit('Access denied.');` to an explicit `if`.
 
 ## PHP-CS-Fixer (Coding Style)
 
@@ -655,7 +678,7 @@ analysis results keyed to `vendor/` stubs. After **any** of:
 Always purge before final verify:
 
 ```bash
-rm -rf /tmp/phpstan-* var/cache/phpstan
+rm -rf /tmp/phpstan /tmp/phpstan-* var/cache/phpstan
 vendor/bin/phpstan analyse --no-progress
 ```
 
@@ -706,6 +729,40 @@ Before trusting green gates on a complexity refactor:
 - **Add a unit test for the previously-uncovered branch FIRST**, watch it pass
   against the original, then refactor. A test that only covers the happy path
   cannot protect the fallback you are about to move.
+
+**Decide by measurement: count the mutants the tests miss inside each flagged
+method.** Run Infection with `--with-uncovered`. Without it, lines that no test
+executes produce no mutant, and zero escaped mutants proves nothing about them.
+Then count per method, with its first and last line:
+
+```bash
+rm -f infection-method.json   # a failed run writes no report; do not count an old one
+vendor/bin/infection --filter=src/Order/Pricing.php --with-uncovered \
+  --min-msi=0 --min-covered-msi=0 --logger-json=infection-method.json &&
+jq -c --arg file src/Order/Pricing.php --argjson from 40 --argjson to 95 '
+  def n: map(select((.mutator.originalFilePath | endswith("/" + $file))
+    and .mutator.originalStartLine >= $from and .mutator.originalStartLine <= $to)) | length;
+  {killed: (.killed | n), escaped: (.escaped | n), uncovered: (.uncovered | n),
+   killedByStaticAnalysis: (.killedByStaticAnalysis // [] | n),
+   errored: (.errored | n), timeouted: (.timeouted | n)}
+' infection-method.json
+```
+
+| Result for the method | Action |
+|---|---|
+| `escaped`, `uncovered` and `killedByStaticAnalysis` 0, `killed` above 0 | Refactor, then count again for the changed method and for each new helper: each range must land in this row again. |
+| `escaped`, `uncovered` or `killedByStaticAnalysis` above 0 | No test caught these mutants: add the missing tests first, or accept the finding and give the counts as the reason. |
+| only `errored` or `timeouted` above 0 | No assertion caught anything: read those mutants, then add tests or accept the finding. |
+| all counts 0 | Nothing was measured: the path or line range is wrong, the file is excluded, or the code has nothing to mutate. |
+
+`errored` and `timeouted` mutants count as detected in Infection's score, but no
+assertion caught them: read them before you rely on the first row.
+(`--logger-json` needs Infection 0.35.11; measured with 0.35.12.) In one
+extension, three of 181 complexity and method-length findings met the first row
+and were refactored; the others were accepted with their counts
+([lufox-digital/t3x-nr-llm#1512](https://github.com/lufox-digital/t3x-nr-llm/pull/1512)).
+The count covers results, not cost: review of that pull request still found a
+helper that did far more work on large input, with every mutant killed.
 
 Often the better call is to **accept** subjective complexity findings on
 controller / service / command layers rather than perform a risky extraction.

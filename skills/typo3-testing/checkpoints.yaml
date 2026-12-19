@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
+
 # Checkpoints for typo3-testing skill
 # Focuses on PHPUnit, test structure, CI, PHPStan, and code coverage
 #
@@ -25,7 +28,7 @@ mechanical:
   - id: TT-00
     type: regex
     target: .github/workflows/*.yml
-    pattern: 'uses:\s*netresearch/typo3-ci-workflows'
+    pattern: 'uses:\s*lufox-digital/typo3-ci-workflows'
     severity: info
     desc: "Detects netresearch/typo3-ci-workflows reusable workflow (relaxes TT-01..05, TT-21, TT-24)"
 
@@ -135,7 +138,7 @@ mechanical:
   - id: TT-24
     type: regex
     target: .github/workflows/*.yml
-    pattern: 'uses:.*@[a-f0-9]{40}|uses:\s*netresearch/typo3-ci-workflows'
+    pattern: 'uses:.*@[a-f0-9]{40}|uses:\s*lufox-digital/typo3-ci-workflows'
     severity: error
     desc: "GitHub Actions must be pinned to SHA (or use trusted reusable workflow)"
 
@@ -239,7 +242,19 @@ mechanical:
     severity: info
     desc: "README should display Codecov badge"
 
-  # === RUNTESTS.SH SCRIPT (mandatory for all Netresearch TYPO3 extensions) ===
+  # === RUNTESTS.SH SCRIPT (mandatory for all Lufox TYPO3 extensions) ===
+  # TT-51/52/53/57/59 read the shared runner when the extension only carries
+  # the stub. The Lufox standard Build/Scripts/runTests.sh is a stub
+  # (typo3-ci-workflows assets/Build/Scripts/runTests.stub.sh) that only execs
+  # .Build/bin/runTests.sh, so grepping the stub measured nothing. That bin
+  # file is not the runner either: it is Composer's ~1 KB bin proxy, which
+  # execs the package file. When the stub is detected, the checks read the
+  # package file directly, at <vendor-dir from composer.json, default
+  # "vendor">/netresearch/typo3-ci-workflows/assets/Build/Scripts/runTests.sh.
+  # When that file is absent (a clean checkout), the check passes by
+  # delegation as long as composer.json requires
+  # netresearch/typo3-ci-workflows, and fails when the stub has nothing to
+  # hand over to.
   - id: TT-50
     type: file_exists
     target: Build/Scripts/runTests.sh
@@ -247,23 +262,53 @@ mechanical:
     desc: "Build/Scripts/runTests.sh must exist as the unified test runner for all TYPO3 extensions"
 
   - id: TT-51
-    type: regex
-    target: Build/Scripts/runTests.sh
-    pattern: 'TYPO3_VERSION|typo3/core'
+    type: script
+    command: |
+      f=Build/Scripts/runTests.sh
+      [ -f "$f" ] || exit 1
+      if grep -q 'typo3-ci-workflows' "$f" && grep -qE '^exec[[:blank:]]+"[$][{]?RUNNER[}]?"' "$f"; then
+        vd=$(jq -r '.config["vendor-dir"] // "vendor"' composer.json 2>/dev/null) || vd=vendor
+        f="${vd:-vendor}/netresearch/typo3-ci-workflows/assets/Build/Scripts/runTests.sh"
+        if [ ! -f "$f" ]; then
+          jq -e '((.require // {}) + (."require-dev" // {})) | has("netresearch/typo3-ci-workflows")' composer.json >/dev/null 2>&1
+          exit $?
+        fi
+      fi
+      grep -qE 'TYPO3_VERSION|typo3/core' "$f"
     severity: warning
     desc: "runTests.sh should support TYPO3 version selection"
 
   - id: TT-52
-    type: regex
-    target: Build/Scripts/runTests.sh
-    pattern: 'PHP_VERSION|php.*version'
+    type: script
+    command: |
+      f=Build/Scripts/runTests.sh
+      [ -f "$f" ] || exit 1
+      if grep -q 'typo3-ci-workflows' "$f" && grep -qE '^exec[[:blank:]]+"[$][{]?RUNNER[}]?"' "$f"; then
+        vd=$(jq -r '.config["vendor-dir"] // "vendor"' composer.json 2>/dev/null) || vd=vendor
+        f="${vd:-vendor}/netresearch/typo3-ci-workflows/assets/Build/Scripts/runTests.sh"
+        if [ ! -f "$f" ]; then
+          jq -e '((.require // {}) + (."require-dev" // {})) | has("netresearch/typo3-ci-workflows")' composer.json >/dev/null 2>&1
+          exit $?
+        fi
+      fi
+      grep -qE 'PHP_VERSION|php.*version' "$f"
     severity: warning
     desc: "runTests.sh should support PHP version selection (-p flag)"
 
   - id: TT-53
-    type: regex
-    target: Build/Scripts/runTests.sh
-    pattern: 'suite|SUITE'
+    type: script
+    command: |
+      f=Build/Scripts/runTests.sh
+      [ -f "$f" ] || exit 1
+      if grep -q 'typo3-ci-workflows' "$f" && grep -qE '^exec[[:blank:]]+"[$][{]?RUNNER[}]?"' "$f"; then
+        vd=$(jq -r '.config["vendor-dir"] // "vendor"' composer.json 2>/dev/null) || vd=vendor
+        f="${vd:-vendor}/netresearch/typo3-ci-workflows/assets/Build/Scripts/runTests.sh"
+        if [ ! -f "$f" ]; then
+          jq -e '((.require // {}) + (."require-dev" // {})) | has("netresearch/typo3-ci-workflows")' composer.json >/dev/null 2>&1
+          exit $?
+        fi
+      fi
+      grep -qE 'suite|SUITE' "$f"
     severity: warning
     desc: "runTests.sh should support test suite selection (-s flag)"
 
@@ -275,9 +320,14 @@ mechanical:
 
   # Two valid entry-point layouts, and this check accepts both:
   #   1. composer scripts call Build/Scripts/runTests.sh directly;
-  #   2. the Netresearch convention — composer scripts (ci:test:php:unit,
-  #      ci:test:php:functional, ...) ARE the entry point, and runTests.sh is
-  #      reserved for Docker-based multi-version runs.
+  #   2. composer scripts (ci:test:php:unit, ci:test:php:functional, ...) call
+  #      phpunit directly, and runTests.sh runs the suites in TYPO3
+  #      core-testing containers for multi-version runs. The TYPO3 reference
+  #      extension TYPO3BestPractices/tea does exactly this (check:tests:unit
+  #      calls phpunit; runTests.sh starts .Build/bin/phpunit in a container),
+  #      and 17 of 25 netresearch/t3x-* extensions did on 2026-10-07. tea names
+  #      its scripts check:tests:unit / check:tests:functional, so those count too.
+  # runTests.sh itself stays mandatory (TT-50) either way.
   # Requiring shape 1 alone reported an error-free repo as non-conformant.
   # A composer.json with neither shape still fails: it defines no test entry
   # point at all.
@@ -289,9 +339,9 @@ mechanical:
   - id: TT-55
     type: json_path
     target: composer.json
-    pattern: '(.scripts // {}) | (has("ci:test:php:unit") or has("ci:test:php:functional") or (tostring | contains("Build/Scripts/runTests.sh")))'
+    pattern: '(.scripts // {}) | (has("ci:test:php:unit") or has("ci:test:php:functional") or has("check:tests:unit") or has("check:tests:functional") or (tostring | contains("Build/Scripts/runTests.sh")))'
     severity: warning
-    desc: "composer.json should define a test entry point — either a script invoking Build/Scripts/runTests.sh, or ci:test:php:unit / ci:test:php:functional scripts"
+    desc: "composer.json should define a test entry point — either a script invoking Build/Scripts/runTests.sh, or ci:test:php:unit / ci:test:php:functional scripts, or check:tests:unit / check:tests:functional scripts (TYPO3BestPractices/tea)"
 
   - id: TT-56
     type: regex
@@ -300,11 +350,34 @@ mechanical:
     severity: info
     desc: "Makefile should include shared targets from typo3-ci-workflows"
 
+  # The TYPO3 standard build layout is .Build/ (TYPO3BestPractices/tea:
+  # vendor-dir .Build/vendor, bin-dir .Build/bin, web-dir .Build/public), and
+  # runTests.sh, the CI templates and the PHPUnit configs in assets/ assume it.
+  # Lowercase .build/vendor and an unset vendor-dir are legacy: a warning, not
+  # an error, so existing extensions keep passing until their build setup is
+  # touched. typo3-conformance checks the same value as TC-194.
+  - id: TT-137
+    type: json_path
+    target: composer.json
+    pattern: '.config["vendor-dir"] == ".Build/vendor"'
+    severity: warning
+    desc: "composer.json config.vendor-dir should be .Build/vendor (TYPO3 standard, see TYPO3BestPractices/tea); .build/vendor or an unset vendor-dir is a legacy layout - migrate when touching the build setup"
+
   # === RUNTESTS.SH QUALITY ===
   - id: TT-57
-    type: regex
-    target: Build/Scripts/runTests.sh
-    pattern: 'ghcr\.io/typo3/core-testing|CONTAINER_BIN|docker\s+run'
+    type: script
+    command: |
+      f=Build/Scripts/runTests.sh
+      [ -f "$f" ] || exit 1
+      if grep -q 'typo3-ci-workflows' "$f" && grep -qE '^exec[[:blank:]]+"[$][{]?RUNNER[}]?"' "$f"; then
+        vd=$(jq -r '.config["vendor-dir"] // "vendor"' composer.json 2>/dev/null) || vd=vendor
+        f="${vd:-vendor}/netresearch/typo3-ci-workflows/assets/Build/Scripts/runTests.sh"
+        if [ ! -f "$f" ]; then
+          jq -e '((.require // {}) + (."require-dev" // {})) | has("netresearch/typo3-ci-workflows")' composer.json >/dev/null 2>&1
+          exit $?
+        fi
+      fi
+      grep -qE 'ghcr\.io/typo3/core-testing|CONTAINER_BIN|docker\s+run' "$f"
     severity: warning
     desc: "runTests.sh should use Docker containers (TYPO3 core-testing images) for consistent test environments"
 
@@ -340,9 +413,19 @@ mechanical:
     desc: "Makefile recipes that invoke runTests.sh must pass the -s flag (e.g. $(RUNTESTS) -s unit, not $(RUNTESTS) unit). A Makefile that wraps composer scripts instead, or no Makefile at all, satisfies this check."
 
   - id: TT-59
-    type: regex
-    target: Build/Scripts/runTests.sh
-    pattern: 'NETWORK=.*\$\{?SUFFIX'
+    type: script
+    command: |
+      f=Build/Scripts/runTests.sh
+      [ -f "$f" ] || exit 1
+      if grep -q 'typo3-ci-workflows' "$f" && grep -qE '^exec[[:blank:]]+"[$][{]?RUNNER[}]?"' "$f"; then
+        vd=$(jq -r '.config["vendor-dir"] // "vendor"' composer.json 2>/dev/null) || vd=vendor
+        f="${vd:-vendor}/netresearch/typo3-ci-workflows/assets/Build/Scripts/runTests.sh"
+        if [ ! -f "$f" ]; then
+          jq -e '((.require // {}) + (."require-dev" // {})) | has("netresearch/typo3-ci-workflows")' composer.json >/dev/null 2>&1
+          exit $?
+        fi
+      fi
+      grep -qE 'NETWORK=.*\$\{?SUFFIX' "$f"
     severity: warning
     desc: "Docker network name should include per-run suffix to avoid conflicts with concurrent runs"
 
@@ -375,9 +458,9 @@ mechanical:
   - id: TT-62
     type: json_path
     target: composer.json
-    pattern: '.scripts.test // .scripts["ci:test"] // .scripts["test:unit"] // .scripts["ci:test:php:unit"]'
+    pattern: '.scripts.test // .scripts["ci:test"] // .scripts["test:unit"] // .scripts["ci:test:php:unit"] // .scripts["check:tests:unit"]'
     severity: warning
-    desc: "composer.json should define test script (test, ci:test, test:unit, or ci:test:php:unit)"
+    desc: "composer.json should define test script (test, ci:test, test:unit, ci:test:php:unit, or check:tests:unit as in TYPO3BestPractices/tea)"
 
 # === ARCHITECTURE TESTING ===
   - id: TT-14
@@ -506,12 +589,21 @@ mechanical:
     desc: "Test classes creating filesystem artifacts (tempDir, tempFile) must implement tearDown() for cleanup"
     note: "Check manually: only flag when setUp() creates files/dirs but tearDown() is missing"
 
+  # Was `type: regex` — it FAILED every test suite that does not use the
+  # attribute and passed the ones that do. The attribute exists from PHPUnit
+  # 12.5.2 on; PHPUnit 11.5 skips attributes whose class does not exist
+  # (Metadata/Parser/AttributeParser.php, `if (!class_exists(...)) continue`),
+  # so on 11.5 it has no effect, it is not fatal. Kept as an info-level hint
+  # towards createStub(), the approach references/unit-testing.md prefers.
   - id: TT-76
-    type: regex
+    type: regex_not
     target: Tests/**/*Test.php
     pattern: 'AllowMockObjectsWithoutExpectations'
-    severity: error
-    desc: "#[AllowMockObjectsWithoutExpectations] is PHPUnit 12 only — causes fatal error on PHPUnit 11 (PHP 8.2 CI). Use createStub() instead."
+    severity: info
+    provenance: upstream
+    source: https://github.com/sebastianbergmann/phpunit/blob/12.5.2/src/Framework/Attributes/AllowMockObjectsWithoutExpectations.php
+    verified: 2026-09-27
+    desc: "Prefer createStub() for test doubles without expectations: #[AllowMockObjectsWithoutExpectations] exists only from PHPUnit 12.5.2 and has no effect on PHPUnit 11.5"
 
   # === NEGATIVE CHECKS (should NOT exist) ===
 
@@ -524,7 +616,7 @@ mechanical:
     tags: [ci, ddev, e2e]
 
   # === GIT HOOKS ===
-  # Netresearch convention: keep testing/CI config under Build/ so the repo
+  # Lufox convention: keep testing/CI config under Build/ so the repo
   # root stays focused on end-user files (README, LICENSE, composer.json,
   # ext_emconf.php). captainhook/hook-installer reads the config path from
   # composer.json "extra.captainhook.config", so Build/captainhook.json is
@@ -535,8 +627,8 @@ mechanical:
     severity: error
     desc: >-
       captainhook config must exist for local git hook automation (pre-commit,
-      commit-msg, pre-push) — mandatory for Netresearch extensions.
-      Netresearch default: Build/captainhook.json (declared in composer.json
+      commit-msg, pre-push) — mandatory for Lufox extensions.
+      Lufox default: Build/captainhook.json (declared in composer.json
       "extra.captainhook.config"). Root captainhook.json or
       .captainhook/captainhook.json are accepted for backward compatibility
       but root location is flagged by TT-71a.
@@ -546,7 +638,7 @@ mechanical:
     target: captainhook.json
     severity: warning
     desc: >-
-      captainhook.json should live under Build/captainhook.json (Netresearch
+      captainhook.json should live under Build/captainhook.json (Lufox
       convention — keeps repo root clean). Move to Build/ and declare
       "extra": {"captainhook": {"config": "Build/captainhook.json"}} in
       composer.json so captainhook/hook-installer picks it up.
@@ -593,29 +685,116 @@ mechanical:
   # PCRE-free extraction for the same reason as TT-35: with `grep -oP …\K` on a
   # grep without PCRE the capture is empty and the check reported "declares no
   # minMsi" against a config that declares one.
+  #
+  # Reads minCoveredMsi as well as minMsi and judges the higher of the two. Since
+  # Infection 0.31 uncovered code is not mutated without --with-uncovered, so MSI
+  # equals Covered MSI and the higher threshold is the one that gates. The skill
+  # recommends minCoveredMsi alone (references/mutation-testing.md), which this
+  # check used to reject as "declares no minMsi".
+  #
+  # json5_num reads a key the way Infection does: `//` and `/* */` comments are
+  # dropped first (outside strings, so the `https://` of `$schema` survives), so
+  # a commented-out `// "minCoveredMsi": 95` is not taken for the active value.
+  # Keys may be double-quoted, single-quoted or bare, values may be decimal
+  # (both JSON5). A string value such as `"90"` is not a number and reads as
+  # unset. Plain POSIX awk; TT-106 carries the same function.
   - id: TT-105
     type: script
     command: |
       [ -f infection.json5 ] || exit 0
-      msi=$(grep -m1 -oE '"minMsi":[[:space:]]*[0-9]+' infection.json5 2>/dev/null)
-      msi="${msi##*[[:space:]:]}"
-      if [ -z "$msi" ]; then
-        echo "FAIL: infection.json5 declares no minMsi"
+      json5_num() {
+        awk -v key="$1" '
+          { text = text $0 "\n" }
+          END {
+            n = length(text); i = 1; q = ""; out = ""
+            while (i <= n) {
+              c = substr(text, i, 1)
+              if (q != "") {
+                out = out c
+                if (c == "\\") { out = out substr(text, i + 1, 1); i += 2; continue }
+                if (c == q) q = ""
+                i++; continue
+              }
+              d = substr(text, i, 2)
+              if (d == "//") { j = index(substr(text, i), "\n"); if (j == 0) break; i += j - 1; continue }
+              if (d == "/*") { j = index(substr(text, i + 2), "*/"); if (j == 0) break; out = out " "; i += j + 3; continue }
+              if (c == "\"" || c == "\047") q = c
+              out = out c; i++
+            }
+            re = "(^|[^A-Za-z0-9_$])[\"\047]?" key "[\"\047]?[ \t\r\n]*:[ \t\r\n]*[0-9]+([.][0-9]+)?"
+            if (match(out, re)) {
+              v = substr(out, RSTART, RLENGTH)
+              sub(/^.*:[ \t\r\n]*/, "", v)
+              print v
+            }
+          }' "$2" 2>/dev/null
+      }
+      msi=$(json5_num minMsi infection.json5)
+      cmsi=$(json5_num minCoveredMsi infection.json5)
+      if [ -z "$msi" ] && [ -z "$cmsi" ]; then
+        echo "FAIL: infection.json5 declares neither minCoveredMsi nor minMsi"
         exit 1
       fi
-      [ "$msi" -ge 90 ] && exit 0
-      echo "FAIL: infection minMsi is $msi; expected >= 90"
+      gate=$(awk -v a="$msi" -v b="$cmsi" 'BEGIN { if (a == "" || (b != "" && b + 0 >= a + 0)) print b; else print a }')
+      awk -v g="$gate" 'BEGIN { exit !(g + 0 >= 90) }' && exit 0
+      echo "FAIL: infection MSI threshold is $gate (minCoveredMsi=${cmsi:-unset}, minMsi=${msi:-unset}); expected >= 90"
       exit 1
     severity: warning
-    desc: "Infection minMsi should be >= 90% for mature test suites"
+    desc: "Infection minCoveredMsi (or minMsi) should be >= 90% for mature test suites"
 
+  # Printed "consistent" or "mismatch: …" and relied on an `expected:` field the
+  # runner never reads; the runner judges a script by its exit status, and the
+  # final `echo` made that 0 either way, so a mismatch passed. It now exits 1 on
+  # a mismatch. Only a threshold declared in BOTH files can disagree; a missing
+  # file or a file without the key is TT-104's and TT-105's concern. Compares
+  # minMsi and minCoveredMsi separately, because a config that follows the
+  # skill declares only minCoveredMsi and would otherwise never be compared.
+  #
+  # PCRE-free extraction for the same reason as TT-35 and TT-105, with the same
+  # json5_num as TT-105: comments are ignored, whitespace before the colon
+  # (`"minMsi" : 90`), single-quoted and bare keys are read. Values compare as
+  # numbers, so 80 and 80.0 agree and 80 and 80.5 do not.
   - id: TT-106
-    type: command
+    type: script
     command: |
-      MSI1=$(grep -oP '"minMsi":\s*\K[0-9]+' infection.json5 2>/dev/null || echo 0)
-      MSI2=$(grep -oP '"minMsi":\s*\K[0-9]+' infection-full.json5 2>/dev/null || echo $MSI1)
-      [ "$MSI1" = "$MSI2" ] && echo "consistent" || echo "mismatch: $MSI1 vs $MSI2"
-    expected: "^consistent$"
+      [ -f infection.json5 ] && [ -f infection-full.json5 ] || exit 0
+      json5_num() {
+        awk -v key="$1" '
+          { text = text $0 "\n" }
+          END {
+            n = length(text); i = 1; q = ""; out = ""
+            while (i <= n) {
+              c = substr(text, i, 1)
+              if (q != "") {
+                out = out c
+                if (c == "\\") { out = out substr(text, i + 1, 1); i += 2; continue }
+                if (c == q) q = ""
+                i++; continue
+              }
+              d = substr(text, i, 2)
+              if (d == "//") { j = index(substr(text, i), "\n"); if (j == 0) break; i += j - 1; continue }
+              if (d == "/*") { j = index(substr(text, i + 2), "*/"); if (j == 0) break; out = out " "; i += j + 3; continue }
+              if (c == "\"" || c == "\047") q = c
+              out = out c; i++
+            }
+            re = "(^|[^A-Za-z0-9_$])[\"\047]?" key "[\"\047]?[ \t\r\n]*:[ \t\r\n]*[0-9]+([.][0-9]+)?"
+            if (match(out, re)) {
+              v = substr(out, RSTART, RLENGTH)
+              sub(/^.*:[ \t\r\n]*/, "", v)
+              print v
+            }
+          }' "$2" 2>/dev/null
+      }
+      rc=0
+      for key in minMsi minCoveredMsi; do
+        v1=$(json5_num "$key" infection.json5)
+        v2=$(json5_num "$key" infection-full.json5)
+        [ -z "$v1" ] || [ -z "$v2" ] && continue
+        awk -v a="$v1" -v b="$v2" 'BEGIN { exit !(a + 0 == b + 0) }' && continue
+        echo "FAIL: $key is $v1 in infection.json5 and $v2 in infection-full.json5"
+        rc=1
+      done
+      exit "$rc"
     severity: warning
     desc: "All infection config files must use consistent MSI thresholds"
 
@@ -661,11 +840,17 @@ mechanical:
   #
   # Spelled `type: script` + `command: |` — the only multi-line shape both the
   # runner and validate-checkpoints.sh accept (see TD-05 in typo3-docs).
+  #
+  # Only files that declare behaviour need a test of their own: interfaces,
+  # abstract classes (tested through their concrete subclasses) and classes or
+  # enums without a single method (constants holders, backed enums) are
+  # skipped. The PHP tokenizer decides, so a docblock mentioning `interface`
+  # does not count, and neither does a `use function` import.
   - id: TT-120
     type: script
     command: |
       missing=0
-      while IFS= read -r -d '' f; do
+      while IFS= read -r f; do
         base=$(basename "$f" .php)
         rel=${f#Classes/}
         dir=$(dirname "$rel")
@@ -673,16 +858,38 @@ mechanical:
           echo "Missing test for $f"
           missing=$((missing+1))
         fi
-      done < <(find Classes/Service -name '*.php' -not -path '*/.Build/*' -not -path '*/vendor/*' -not -path '*/node_modules/*' -print0 2>/dev/null)
+      done < <(find Classes/Service -name '*.php' -not -path '*/.Build/*' -not -path '*/vendor/*' -not -path '*/node_modules/*' 2>/dev/null | php -r '
+      foreach (array_filter(explode("\n", stream_get_contents(STDIN))) as $f) {
+          $t = array_values(array_filter(token_get_all(file_get_contents($f)), fn($x) => !(is_array($x) && in_array($x[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true))));
+          $kind = null; $abstract = false; $methods = 0;
+          foreach ($t as $i => $x) {
+              if (!is_array($x)) continue;
+              if ($kind === null && in_array($x[0], [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], true) && !(is_array($t[$i - 1] ?? null) && $t[$i - 1][0] === T_DOUBLE_COLON)) {
+                  $kind = $x[0];
+                  for ($j = $i - 1; $j >= 0 && is_array($t[$j]) && in_array($t[$j][0], [T_ABSTRACT, T_FINAL, T_READONLY], true); $j--) {
+                      if ($t[$j][0] === T_ABSTRACT) $abstract = true;
+                  }
+              }
+              if ($x[0] === T_FUNCTION && !(is_array($t[$i - 1] ?? null) && $t[$i - 1][0] === T_USE)) $methods++; // `use function foo;` is an import, not a method
+          }
+          if ($kind === null || $kind === T_INTERFACE || $abstract || $methods === 0) continue;
+          echo $f, "\n";
+      }')
       [ "$missing" -eq 0 ]
     severity: warning
-    desc: "Every class in Classes/Service/ (including subdirectories) should have a corresponding test"
+    desc: "Every class or enum with methods in Classes/Service/ (including subdirectories) should have a corresponding test; interfaces and abstract classes are exempt"
 
+  # Abstract ViewHelper bases are exempt: they are tested through their
+  # concrete subclasses. Interfaces, traits and enums are skipped too, since
+  # none of them is a ViewHelper. Unlike TT-120 a concrete class without own
+  # methods is NOT
+  # exempt: `final class FooViewHelper extends AbstractFooViewHelper {}`
+  # inherits render() and is a ViewHelper that templates call, so it needs a test.
   - id: TT-121
     type: script
     command: |
       missing=0
-      while IFS= read -r -d '' f; do
+      while IFS= read -r f; do
         base=$(basename "$f" .php)
         rel=${f#Classes/}
         dir=$(dirname "$rel")
@@ -690,10 +897,25 @@ mechanical:
           echo "Missing test for $f"
           missing=$((missing+1))
         fi
-      done < <(find Classes/ViewHelpers -name '*ViewHelper.php' -not -path '*/.Build/*' -not -path '*/vendor/*' -not -path '*/node_modules/*' -print0 2>/dev/null)
+      done < <(find Classes/ViewHelpers -name '*ViewHelper.php' -not -path '*/.Build/*' -not -path '*/vendor/*' -not -path '*/node_modules/*' 2>/dev/null | php -r '
+      foreach (array_filter(explode("\n", stream_get_contents(STDIN))) as $f) {
+          $t = array_values(array_filter(token_get_all(file_get_contents($f)), fn($x) => !(is_array($x) && in_array($x[0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true))));
+          $kind = null; $abstract = false;
+          foreach ($t as $i => $x) {
+              if (!is_array($x)) continue;
+              if ($kind === null && in_array($x[0], [T_CLASS, T_INTERFACE, T_TRAIT, T_ENUM], true) && !(is_array($t[$i - 1] ?? null) && $t[$i - 1][0] === T_DOUBLE_COLON)) {
+                  $kind = $x[0];
+                  for ($j = $i - 1; $j >= 0 && is_array($t[$j]) && in_array($t[$j][0], [T_ABSTRACT, T_FINAL, T_READONLY], true); $j--) {
+                      if ($t[$j][0] === T_ABSTRACT) $abstract = true;
+                  }
+              }
+          }
+          if ($kind !== T_CLASS || $abstract) continue;
+          echo $f, "\n";
+      }')
       [ "$missing" -eq 0 ]
     severity: warning
-    desc: "Every ViewHelper in Classes/ViewHelpers/ (including subdirectories) should have a corresponding test"
+    desc: "Every concrete ViewHelper in Classes/ViewHelpers/ (including subdirectories) should have a corresponding test; abstract bases are exempt"
 
   # === ADDITIONAL CHECKPOINTS (t3x-nr-vault v0.5.0 session) ===
 

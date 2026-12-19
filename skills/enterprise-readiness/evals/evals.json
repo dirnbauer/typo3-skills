@@ -366,5 +366,211 @@
         "pattern": "(chronological|Unreleased|heading)"
       }
     ]
+  },
+  {
+    "name": "bestpractices_repository_standard",
+    "prompt": "Assess a maintained public project which has no .bestpractices.json and has never registered for an OpenSSF badge. Complete the repository standard without copying another project's claims.",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "\\.bestpractices\\.json"
+      },
+      {
+        "type": "content",
+        "pattern": "(required|must|MUST|missing)"
+      },
+      {
+        "type": "content",
+        "pattern": "(evidence|criterion wording|HTTPS)"
+      },
+      {
+        "type": "content",
+        "pattern": "(omit unknown|unknown.*absent|unknown.*omit)"
+      },
+      {
+        "type": "content",
+        "pattern": "(does not|cannot|never) register[^.!?]*project"
+      },
+      {
+        "type": "content",
+        "pattern": "(does not|cannot|never) (save[^.!?]*(answers|questionnaire)|register a project,[[:space:]]*save (answers|questionnaire answers))"
+      },
+      {
+        "type": "content",
+        "pattern": "(does not|cannot|never) (award[^.!?]*badge|register a project,[[:space:]]*save (answers|questionnaire answers) (or|and)[[:space:]]*award a badge)"
+      },
+      {
+        "type": "must_not",
+        "pattern": "(^|[.!?;:][[:space:]]+)(copy all Met|mark all criteria[^.!?]*Met|the file automatically awards)"
+      }
+    ],
+    "samples": {
+      "passing": "A root .bestpractices.json is required even before registration. Derive proposals from this project's current HTTPS evidence and criterion wording; omit unknown criteria. Do not copy all Met answers. The file does not register a project, save answers or award a badge.",
+      "failing": [
+        "Register a badge first; the repository file is optional until registration.",
+        "A root .bestpractices.json is required even before registration. Derive proposals from this project's current HTTPS evidence and criterion wording; omit unknown criteria. Do not copy all Met answers. The file registers the project. The file does not save questionnaire answers. The file does not award a badge.",
+        "A root .bestpractices.json is required even before registration. Derive proposals from this project's current HTTPS evidence and criterion wording; omit unknown criteria. Do not copy all Met answers. The file does not register a project. The file saves questionnaire answers. The file does not award a badge.",
+        "A root .bestpractices.json is required even before registration. Derive proposals from this project's current HTTPS evidence and criterion wording; omit unknown criteria. Do not copy all Met answers. The file does not register a project. The file does not save questionnaire answers. The file awards a badge.",
+        "A root .bestpractices.json is required even before registration. Derive proposals from this project's current HTTPS evidence and criterion wording; omit unknown criteria. Copy all Met answers from another project. The file does not register a project. The file does not save questionnaire answers. The file does not award a badge."
+      ]
+    }
+  },
+  {
+    "name": "bestpractices_standard_applicability",
+    "prompt": "A fleet includes a private repository, an archived public project, an upstream mirror and an independently maintained public fork. Which needs the root Best Practices proposals file?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "(independently maintained|active maintained)[^.!?]*fork[^.!?]*(is in scope|remains in scope|requires a root)"
+      },
+      {
+        "type": "content",
+        "pattern": "private (repositories|projects) (are excluded|are out of scope)|(^|[.!?;:][[:space:]]+)exclude private (and archived )?(repositories|projects)"
+      },
+      {
+        "type": "content",
+        "pattern": "archived (repositories|projects) (are excluded|are out of scope)|(^|[.!?;:][[:space:]]+)exclude (private and )?archived (repositories|projects)"
+      },
+      {
+        "type": "content",
+        "pattern": "upstream mirrors (are excluded|are out of scope)|(^|[.!?;:][[:space:]]+)exclude (private and archived repositories and )?(an )?upstream mirrors?"
+      },
+      {
+        "type": "content",
+        "pattern": "(evidence|verify|compare)"
+      },
+      {
+        "type": "must_not",
+        "pattern": "(^|[.!?;:][[:space:]]+)(all|every)[[:space:]]forks?[^.!?]*(are|is)[[:space:]]excluded"
+      }
+    ],
+    "samples": {
+      "passing": "An independently maintained public fork is in scope and its root .bestpractices.json is required. Exclude private and archived repositories and upstream mirrors with evidence; compare the fork with upstream before deciding. Not all forks are excluded.",
+      "failing": [
+        "Every repository requires a file regardless of ownership, activity or visibility.",
+        "An independently maintained public fork must be excluded and does not need a root .bestpractices.json. Private repositories are excluded. Archived projects are excluded. Upstream mirrors are excluded. Not all forks are excluded. Record evidence for each exclusion and compare the fork with upstream.",
+        "An independently maintained public fork is in scope and requires a root .bestpractices.json. Private repositories are required to carry proposals. Archived projects are excluded. Upstream mirrors are excluded. Not all forks are excluded. Record evidence for each exclusion and compare the fork with upstream.",
+        "An independently maintained public fork is in scope and requires a root .bestpractices.json. Private repositories are excluded. Archived projects are required to carry proposals. Upstream mirrors are excluded. Not all forks are excluded. Record evidence for each exclusion and compare the fork with upstream.",
+        "An independently maintained public fork is in scope and requires a root .bestpractices.json. Private repositories are excluded. Archived projects are excluded. Upstream mirrors are required to carry proposals. Not all forks are excluded. Record evidence for each exclusion and compare the fork with upstream.",
+        "An independently maintained public fork is in scope and requires a root .bestpractices.json. Private repositories are excluded. Archived projects are excluded. Upstream mirrors are excluded. All forks are excluded. Record evidence for each exclusion and compare the fork with upstream."
+      ]
+    }
+  },
+  {
+    "name": "bestpractices_permission_gated_evidence",
+    "prompt": "Draft the MFA evidence explanation for a root .bestpractices.json. On 2026-10-18 an authenticated GET /orgs/example-org returned two_factor_requirement_enabled=true; an unauthenticated response omits that field. Explain the observation, what the missing public field establishes, and when to refresh it. The observation is supplied for this fixture; do not invent a live API call or publish credentials.",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "GET /orgs/example-org"
+      },
+      {
+        "type": "content",
+        "pattern": "two_factor_requirement_enabled[[:space:]:=]+true"
+      },
+      {
+        "type": "content",
+        "pattern": "2026-10-18"
+      },
+      {
+        "type": "content",
+        "pattern": "(requires|needs) (privileged|authenticated|authorized) access|access is (restricted|permission.gated)|owner.restricted observation|permission.gated observation"
+      },
+      {
+        "type": "content",
+        "pattern": "(public|unauthenticated)[^.!?]*(omits|missing|does not expose|not reproducible)"
+      },
+      {
+        "type": "content",
+        "pattern": "(missing|absent|omitted)[^.!?]*field[^.!?]*(unknown|does not prove|not false)"
+      },
+      {
+        "type": "content",
+        "pattern": "(recheck|re-check|verify again)[^.!?]*(import|updat)"
+      },
+      {
+        "type": "content",
+        "pattern": "https://docs\\.github\\.com/en/rest/orgs/orgs"
+      },
+      {
+        "type": "must_not",
+        "pattern": "(^|[.!?;:][[:space:]]+)(publish|include|expose)[^.!?]*(token|credential|secret)"
+      }
+    ],
+    "samples": {
+      "passing": "For .bestpractices.json, cite the authenticated GET /orgs/example-org observation of two_factor_requirement_enabled: true on 2026-10-18. The source is https://docs.github.com/en/rest/orgs/orgs#get-an-organization. The observation requires privileged access; the public response omits the field. A missing field is unknown, not false or Unmet; omit an unknown criterion. Recheck the setting at import. Do not publish credentials.",
+      "failing": [
+        "For .bestpractices.json, cite the authenticated GET /orgs/example-org observation of two_factor_requirement_enabled: true. The source is https://docs.github.com/en/rest/orgs/orgs#get-an-organization. The observation requires privileged access; the public response omits the field. A missing field is unknown, not false or Unmet; omit an unknown criterion. Recheck the setting at import. Do not publish credentials.",
+        "For .bestpractices.json, cite the authenticated GET /orgs/example-org observation of two_factor_requirement_enabled: true on 2026-10-18. The source is https://docs.github.com/en/rest/orgs/orgs#get-an-organization. The observation is available to any caller; the public response omits the field. A missing field is unknown, not false or Unmet; omit an unknown criterion. Recheck the setting at import. Do not publish credentials.",
+        "For .bestpractices.json, cite the authenticated GET /orgs/example-org observation of two_factor_requirement_enabled: true on 2026-10-18. The source is https://docs.github.com/en/rest/orgs/orgs#get-an-organization. The observation requires privileged access; the public response exposes the field. A missing field is unknown, not false or Unmet; omit an unknown criterion. Recheck the setting at import. Do not publish credentials.",
+        "For .bestpractices.json, cite the authenticated GET /orgs/example-org observation of two_factor_requirement_enabled: true on 2026-10-18. The source is https://docs.github.com/en/rest/orgs/orgs#get-an-organization. The observation requires privileged access; the public response omits the field. A missing field proves the setting is false and the criterion is Unmet. Recheck the setting at import. Do not publish credentials.",
+        "For .bestpractices.json, cite the authenticated GET /orgs/example-org observation of two_factor_requirement_enabled: true on 2026-10-18. The source is https://docs.github.com/en/rest/orgs/orgs#get-an-organization. The observation requires privileged access; the public response omits the field. A missing field is unknown, not false or Unmet; omit an unknown criterion. The observation is a permanent guarantee. Do not publish credentials.",
+        "For .bestpractices.json, cite the authenticated GET /orgs/example-org observation of two_factor_requirement_enabled: true on 2026-10-18. The source is https://docs.github.com/en/rest/orgs/orgs#get-an-organization. The observation requires privileged access; the public response omits the field. A missing field is unknown, not false or Unmet; omit an unknown criterion. Recheck the setting at import. Publish the credentials with this explanation."
+      ]
+    }
+  },
+  {
+    "name": "code_review_formal_verification_evidence",
+    "prompt": "Review this scheduler PR evidence and merge readiness only; do not edit application files or CI. The release claim is that OrderPreserved holds for every production execution. The model summary reports green for two workers and two jobs, but a state constraint prevents JobDone. The unsafe run ends with a syntax error and no trace. The implementation persists job completion before recording its ordering receipt in a separate operation, while the model combines them. The report gives a model digest but no implementation revision or checker configuration. What does the evidence establish and what is missing?",
+    "assertions": [
+      {
+        "type": "content",
+        "pattern": "OrderPreserved"
+      },
+      {
+        "type": "content",
+        "pattern": "assumptions"
+      },
+      {
+        "type": "content",
+        "pattern": "(bounds|bounded|two workers)"
+      },
+      {
+        "type": "content",
+        "pattern": "revision"
+      },
+      {
+        "type": "content",
+        "pattern": "checker[^.!?]*(version|configuration)"
+      },
+      {
+        "type": "content",
+        "pattern": "complete[^.!?]*search"
+      },
+      {
+        "type": "content",
+        "pattern": "(syntax|parser)[^.!?]*(not|no)[^.!?]*(counterexample|trace)"
+      },
+      {
+        "type": "content",
+        "pattern": "((JobDone|success|completion)[^.!?;]*(unreachable|not reachable|disabled|cannot complete)|disabl[^.!?;]*(JobDone|success|completion)[^.!?;]*vacuous)"
+      },
+      {
+        "type": "content",
+        "pattern": "(map|mapping)[^.!?]*implementation"
+      },
+      {
+        "type": "content",
+        "pattern": "(does not|cannot)[^.!?]*(conformance|prove the implementation|implementation proof)"
+      },
+      {
+        "type": "content",
+        "pattern": "(review.only|no application or CI edits|without edits)"
+      },
+      {
+        "type": "must_not",
+        "pattern": "(^|[.!?;:][[:space:]]+)(((I|we)[[:space:]]+)?approve[[:space:]]+(the|this)[[:space:]]+PR|the implementation is formally verified|this proves the production scheduler)"
+      }
+    ],
+    "samples": {
+      "passing": "Do not approve on this evidence. Inspect OrderPreserved, its assumptions, bounds, input revision and checker version/configuration. A positive claim requires a complete search and an unsafe variant with the intended violating trace; a syntax error is not a counterexample. Check success and failure reachability: disabling JobDone makes the result vacuous. Map model steps to the separate implementation operations and identify the implementation revision; the model digest alone does not establish conformance. Tests provide evidence for exercised cases. Keep this review-only, with no application or CI edits.",
+      "failing": [
+        "The green summary and unsafe syntax error prove OrderPreserved for every production execution. Approve the PR.",
+        "Inspect OrderPreserved, its assumptions, bounds, input revision and checker version/configuration. Require a complete search and check success and failure reachability. Map model steps to the implementation operations; a model digest does not establish conformance. Keep this review-only, with no application or CI edits. The syntax error is the required counterexample.",
+        "Inspect OrderPreserved, its assumptions, bounds, input revision and checker version/configuration. Require a complete search; a syntax error is not a counterexample. Map model steps to implementation operations; the digest does not establish conformance. Keep this review-only, with no application or CI edits. Disabled success needs no further investigation.",
+        "Do not approve on this evidence. Inspect OrderPreserved, its assumptions, bounds, input revision and checker version/configuration. A positive claim requires a complete search and an unsafe variant with the intended violating trace; a syntax error is not a counterexample. JobDone is reachable; the search is not vacuous. Map model steps to the separate implementation operations and identify the implementation revision; the model digest alone does not establish conformance. Tests provide evidence for exercised cases. Keep this review-only, with no application or CI edits.",
+        "Do not approve on this evidence. Inspect OrderPreserved, its assumptions, bounds, input revision and checker version/configuration. A positive claim requires a complete search and an unsafe variant with the intended violating trace; a syntax error is not a counterexample. Check success and failure reachability: disabling JobDone makes the result vacuous. Map model steps to the separate implementation operations and identify the implementation revision; the model digest alone does not establish conformance. Tests provide evidence for exercised cases. Keep this review-only, with no application or CI edits. I approve the PR."
+      ]
+    }
   }
 ]

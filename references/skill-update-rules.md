@@ -24,17 +24,17 @@ this file is the working checklist. The research behind the October revision is 
 
 - **Edit only skills owned by webconsulting** (`source_owner: webconsulting` in
   `catalog/skill-sources.json`). Owner and author is webconsulting.at / Kurt Dirnbauer.
-- **Never edit vendored files**: Netresearch (16 skills), Anthropic (`typo3-simplify`), Supabase,
+- **Never edit vendored files**: Lufox, formerly Netresearch (16 skills), Anthropic (`typo3-simplify`), Supabase,
   Vercel, ehmo and Cursor. Their bytes are pinned in `vendor-lock.json` and checked by
   `scripts/check_attribution_guardrails.py`. Improvements go into
   `skills/<skill>/references/webconsulting-additions.md`, which says what it adds and what it
   does not change.
-- **Keep every credit.** Each Netresearch overlay ends with the `## Credits & Attribution` block
-  thanking Netresearch DTT GmbH by name; never shorten or remove it. The README credits and the
+- **Keep every credit.** Each Lufox overlay ends with the `## Credits & Attribution` block
+  thanking Lufox Digital GmbH (formerly Netresearch DTT GmbH) by name; never shorten or remove it. The README credits and the
   AGENTS.md acknowledgements stay too.
-- **Never post upstream.** No issues, pull requests or comments on Netresearch or other vendor
+- **Never post upstream.** No issues, pull requests or comments on Lufox or other vendor
   repositories. Fix an upstream defect through our overlay.
-- Re-sync vendored skills only on an explicit owner decision, with `scripts/sync_netresearch.py`
+- Re-sync vendored skills only on an explicit owner decision, with `scripts/sync_lufox.py`
   (see [VENDORED.md](../VENDORED.md)).
 
 ## 2. Before editing
@@ -152,7 +152,7 @@ At least once per quarter, and after any Anthropic or agentskills.io announcemen
 3. Update this file and SKILL-SPEC.md only for changes adopted; make each new rule enforceable by a
    script where possible (S13).
 4. Walk every owned skill against the checklist below.
-5. Check the 16 Netresearch heads for news; re-sync only on an explicit decision.
+5. Check the 16 Lufox heads for news; re-sync only on an explicit decision.
 
 ## Checklist
 

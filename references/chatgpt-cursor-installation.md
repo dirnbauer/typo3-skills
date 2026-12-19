@@ -1,7 +1,7 @@
 # ChatGPT and Cursor installation
 
 The source collection remains 59 skills. ChatGPT distribution adds a package, not another
-skill or a second upgrade orchestrator. Thank you to Netresearch DTT GmbH and the other
+skill or a second upgrade orchestrator. Thank you to Lufox Digital GmbH (formerly Netresearch DTT GmbH) and the other
 upstream authors: original skill files, licences, overlays and `vendor-lock.json` are retained.
 
 ## Verified on 2026-09-05

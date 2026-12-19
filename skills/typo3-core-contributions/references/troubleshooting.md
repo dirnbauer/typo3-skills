@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # TYPO3 Contribution Troubleshooting Guide
 
 Failures specific to contributing to TYPO3 Core through Gerrit. Generic Git,
@@ -229,6 +232,24 @@ Run the same analysis the job runs, rather than a locally installed PHPStan:
 The frequent finding in test code is an assertion that cannot fail — asserting
 non-null on a value the signature already types as `string`. `assertNotEmpty()`
 is usually what was meant.
+
+### Problem: "grunt scss ts html pre-merge" failed after a SCSS or TypeScript change
+
+The compiled CSS and JavaScript under `typo3/sysext/*/Resources/Public/` are
+committed. The job runs `runTests.sh -s checkGruntClean`, which rebuilds them
+and fails when the result differs from the patchset. Rebuild and commit the
+output together with the source change:
+
+```bash
+./Build/Scripts/runTests.sh -s build
+```
+
+In SCSS, a change to comments alone needs no rebuild: `Build/Gruntfile.js`
+runs the compiled Sass through `cssnano` with its default preset, which drops
+every comment except one opened with `/*!`. This does not hold for TypeScript,
+where a comment can reach the generated JavaScript, and a SCSS change that
+reaches no output (inside an unused mixin, say) leaves the CSS as it was.
+When in doubt, rebuild and let `git status` show whether anything changed.
 
 ### Problem: "Unit tests failed"
 

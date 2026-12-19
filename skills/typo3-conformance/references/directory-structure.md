@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Directory Structure Standards
 
 **Purpose:** Validate proper separation of committed configuration vs generated/temporary files in TYPO3 extensions
@@ -150,8 +153,10 @@ git ls-files .Build/
 # Extract composer paths
 cat composer.json | jq -r '.config."bin-dir"'      # Should be .Build/bin
 cat composer.json | jq -r '.config."vendor-dir"'   # Should be .Build/vendor
-cat composer.json | jq -r '.extra.typo3.cms."web-dir"'  # Should be .Build/public
+cat composer.json | jq -r '.extra."typo3/cms"."web-dir"'  # Should be .Build/public
 ```
+
+Checkpoint TC-194 enforces `vendor-dir` = `.Build/vendor` as a warning. Lowercase `.build/` is a legacy layout: it is flagged, not rejected — migrate it when touching the build setup.
 
 **Expected composer.json:**
 
@@ -191,12 +196,18 @@ grep -r "tmpDir" Build/phpstan.neon
 
 **Example CORRECT patterns:**
 
+`ci:cgl` fixes the code; the dry-run check is `ci:test:php:cgl`, the script the
+shared CI workflow (netresearch/typo3-ci-workflows) runs first.
+
 ```json
 // composer.json
 {
     "scripts": {
         "ci:cgl": [
-            "php-cs-fixer fix --cache-file .Build/.php-cs-fixer.cache --dry-run --diff"
+            "php-cs-fixer fix --cache-file .Build/.php-cs-fixer.cache"
+        ],
+        "ci:test:php:cgl": [
+            "@ci:cgl --dry-run --diff"
         ]
     }
 }
@@ -303,7 +314,10 @@ return (new PhpCsFixer\Config())
 {
     "scripts": {
         "ci:cgl": [
-            "php-cs-fixer fix --cache-file .Build/.php-cs-fixer.cache --dry-run --diff"
+            "php-cs-fixer fix --cache-file .Build/.php-cs-fixer.cache"
+        ],
+        "ci:test:php:cgl": [
+            "@ci:cgl --dry-run --diff"
         ]
     }
 }
@@ -497,9 +511,11 @@ else
 fi
 
 # Check 5: Composer paths should reference .Build/
-BIN_DIR=$(jq -r '.config."bin-dir" // ".Build/bin"' composer.json)
-VENDOR_DIR=$(jq -r '.config."vendor-dir" // ".Build/vendor"' composer.json)
-WEB_DIR=$(jq -r '.extra.typo3.cms."web-dir" // ".Build/public"' composer.json)
+# No default: an unset path means Composer's own default (vendor/, vendor/bin,
+# public/), which is not .Build/ — the same reading as checkpoint TC-194.
+BIN_DIR=$(jq -r '.config."bin-dir" // "unset"' composer.json)
+VENDOR_DIR=$(jq -r '.config."vendor-dir" // "unset"' composer.json)
+WEB_DIR=$(jq -r '.extra."typo3/cms"."web-dir" // "unset"' composer.json)
 
 if [ "${BIN_DIR}" = ".Build/bin" ]; then
     echo "✅ Composer bin-dir: ${BIN_DIR}"

@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # TYPO3 CI Configuration Patterns
 
 ## 1. ext_emconf.php and strict_types
@@ -61,6 +64,15 @@ When using `typo3-ci-workflows`, fractor, or infection, add their installers to 
     }
 }
 ```
+
+Verify a change to `allow-plugins`, or to dependencies that bring a plugin, with an install that loads plugins. `composer install --no-plugins` skips the allow-plugins check entirely: measured with Composer 2.11.2 and `phpstan/extension-installer` missing from `allow-plugins`, `--no-plugins` installs succeeded with and without an existing `vendor` directory, while the plain install failed with `phpstan/extension-installer contains a Composer plugin which is blocked by your allow-plugins config`. Run the check in a checkout where a plain install works (any checkout with `captainhook/hook-installer` 1.0.5 or later; with an older version, a regular clone and not a worktree), from no vendor directory and no lock file; where no such checkout exists, the install in CI is the check:
+
+```bash
+rm -rf "$(composer config vendor-dir)" composer.lock
+composer install --no-interaction
+```
+
+To drop a platform override, use `composer config --unset platform`. `composer config --unset platform.php` removes only the PHP entry and leaves an empty `"platform": {}` block in `composer.json`.
 
 ## 5. TYPO3 v14.3 LTS CI matrix
 

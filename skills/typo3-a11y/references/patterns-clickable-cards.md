@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Pattern: Clickable Cards
 
 Cards and teasers often need to be entirely clickable while remaining accessible. Naive approaches create problems for screen readers, keyboard users, or break native browser behavior.
@@ -41,7 +44,7 @@ The heading link gets a `::after` pseudo-element stretched over the entire card.
 <article class="ce-teaser">
     <f:if condition="{image}">
         <div class="ce-teaser__media">
-            <f:image image="{image}" alt="" class="ce-teaser__image" loading="lazy" />
+            <f:image image="{image}" alt="" title="" class="ce-teaser__image" loading="lazy" />
         </div>
     </f:if>
     <div class="ce-teaser__body">

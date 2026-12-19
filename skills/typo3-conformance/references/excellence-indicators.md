@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Excellence Indicators Reference
 
 **Purpose:** Document optional features that indicate exceptional TYPO3 extension quality beyond basic conformance
@@ -422,6 +425,9 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -430,6 +436,8 @@ jobs:
       TYPO3_API_TOKEN: ${{ secrets.TYPO3_TER_ACCESS_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Validate tag
         run: |
           [[ "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
@@ -437,10 +445,13 @@ jobs:
         with:
           php-version: '8.3'
       - run: composer global require typo3/tailor
-      - run: |
+      - env:
+          COMMENT: ${{ github.event.release.body || github.event.release.name }}
+        run: |
           VERSION="${GITHUB_REF_NAME#v}"
           tailor set-version "$VERSION"
-          tailor ter:publish --comment "${{ github.event.release.body }}" "$VERSION"
+          # "=" keeps a comment starting with "-" attached (see ter-publishing.md)
+          tailor ter:publish --comment="${COMMENT:-Released version $VERSION}" "$VERSION"
 ```
 
 **Upload Comment Format:**
@@ -503,7 +514,7 @@ With u = documented share of user features, d = of developer features:
 | large | (u+d)/2 ≥90% → **4** · ≥75% → 3 · ≥60% → 2 · ≥40% → 1 · else 0 |
 
 Thresholds follow the model in
-[typo3-conformance-skill#102](https://github.com/netresearch/typo3-conformance-skill/issues/102),
+[typo3-conformance-skill#102](https://github.com/lufox-digital/typo3-conformance-skill/issues/102),
 which resolves three ambiguities in the typo3-docs prose deliberately:
 focused caps at 3 (developer docs are optional there — never penalized),
 medium triggers at u≥90% rather than 100%, large aggregates as the average

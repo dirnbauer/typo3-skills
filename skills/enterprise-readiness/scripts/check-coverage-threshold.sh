@@ -1,10 +1,22 @@
 #!/bin/bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 # check-coverage-threshold.sh - Validate test coverage meets requirements
-# Usage: ./check-coverage-threshold.sh [--threshold 80] [--coverage-file coverage.out]
+# Usage: ./check-coverage-threshold.sh [THRESHOLD] [COVERAGE_FILE]
+#   THRESHOLD      required coverage in percent (default: 80)
+#   COVERAGE_FILE  Go profile, Python report or any text with a percentage
+#                  (default: coverage.out)
 set -euo pipefail
 
 THRESHOLD="${1:-80}"
 COVERAGE_FILE="${2:-coverage.out}"
+
+# Reject malformed thresholds rather than letting awk coerce them during comparison.
+if [[ ! "$THRESHOLD" =~ ^[0-9]+([.][0-9]+)?$ ]] ||
+    ! awk -v value="$THRESHOLD" 'BEGIN {exit !(value >= 0 && value <= 100)}'; then
+    echo "Error: Threshold must be a number between 0 and 100"
+    exit 1
+fi
 
 echo "=== Coverage Threshold Check ==="
 echo "Required: ${THRESHOLD}%"
@@ -31,13 +43,20 @@ elif grep -q "TOTAL" "$COVERAGE_FILE"; then
     COVERAGE=$(grep "TOTAL" "$COVERAGE_FILE" | awk '{print $NF}' | tr -d '%')
     echo "Format: Python coverage report"
 else
-    # Try to extract any percentage (POSIX-compatible, works on macOS and Linux)
-    COVERAGE=$(grep -E '[0-9]+\.?[0-9]*%' "$COVERAGE_FILE" 2>/dev/null | tail -1 | sed 's/.*[^0-9]\([0-9][0-9]*\.[0-9]*\)%.*/\1/' | sed 's/.*[^0-9]\([0-9][0-9]*\)%.*/\1/' | head -1)
+    # Take the last percentage in the file, keeping a leading minus and a bare ".5" form whole,
+    # so the range check below rejects them (POSIX-compatible, works on macOS and Linux)
+    COVERAGE=$(grep -oE -- '-?([0-9]+([.][0-9]+)?|[.][0-9]+)%' "$COVERAGE_FILE" 2>/dev/null | tail -1 | tr -d '%' || true)
     echo "Format: Generic"
 fi
 
 if [[ -z "$COVERAGE" ]]; then
     echo "Error: Could not extract coverage percentage"
+    exit 1
+fi
+
+if [[ ! "$COVERAGE" =~ ^[0-9]+([.][0-9]+)?$ ]] ||
+    ! awk -v value="$COVERAGE" 'BEGIN {exit !(value >= 0 && value <= 100)}'; then
+    echo "Error: Extracted coverage must be a number between 0 and 100"
     exit 1
 fi
 

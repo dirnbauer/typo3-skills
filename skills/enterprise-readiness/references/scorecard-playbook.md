@@ -1,6 +1,9 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # OpenSSF Scorecard Optimization Playbook
 
-Proven playbook to raise OpenSSF Scorecard from ~6.8 to ~9.0. Applied successfully on [t3x-rte_ckeditor_image](https://github.com/netresearch/t3x-rte_ckeditor_image).
+Proven playbook to raise OpenSSF Scorecard from ~6.8 to ~9.0. Applied successfully on [t3x-rte_ckeditor_image](https://github.com/lufox-digital/t3x-rte_ckeditor_image).
 
 ## Check-by-Check Guide
 
@@ -60,7 +63,7 @@ gh api repos/OWNER/REPO/rulesets/RULESET_ID -X PUT --input - <<'EOF'
 EOF
 ```
 
-> **`require_last_push_approval` MUST be `false` with merge queues.** The merge queue creates a new merge commit (a new "push") which dismisses the existing approval. The auto-approve bot cannot re-approve within the merge queue context, permanently blocking PRs. Verified on [netresearch/ofelia#543](https://github.com/netresearch/ofelia/pull/543).
+> **`require_last_push_approval` MUST be `false` with merge queues.** The merge queue creates a new merge commit (a new "push") which dismisses the existing approval. The auto-approve bot cannot re-approve within the merge queue context, permanently blocking PRs. Verified on [lufox-digital/ofelia#543](https://github.com/lufox-digital/ofelia/pull/543).
 
 **Release branch ruleset** (e.g., `TYPO3_*`, `release/*`):
 
@@ -101,7 +104,7 @@ Pair with `pr-quality.yml` auto-approve workflow (see `github-project` skill) th
 
 **Codeowner review:** `require_code_owner_review: true` works when the CODEOWNERS file lists the solo maintainer (`@username`) or a team they belong to. The auto-approve bot's approval satisfies the "approved review" requirement, and the codeowner rule is satisfied because the PR author IS the codeowner. Ensure the CODEOWNERS file exists on the default branch BEFORE enabling this rule.
 
-> **Previous finding (outdated):** We previously reported that `require_code_owner_review` was incompatible with bot auto-approve. This was because the CODEOWNERS file didn't exist on the default branch when the rule was enabled. With CODEOWNERS properly configured, it works. Verified on [netresearch/ofelia](https://github.com/netresearch/ofelia) (2026-03-23).
+> **Previous finding (outdated):** We previously reported that `require_code_owner_review` was incompatible with bot auto-approve. This was because the CODEOWNERS file didn't exist on the default branch when the rule was enabled. With CODEOWNERS properly configured, it works. Verified on [netresearch/ofelia](https://github.com/lufox-digital/ofelia) (2026-03-23).
 
 **Unresolved review threads:** `required_review_thread_resolution: true` will block merge if automated reviewers (Gemini Code Assist, Copilot) leave unresolved threads. Resolve via:
 

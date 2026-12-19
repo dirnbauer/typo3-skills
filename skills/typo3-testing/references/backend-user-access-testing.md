@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Backend-User Access in Functional Tests (non-admin, page & file mounts)
 
 > **Source**: netresearch/t3x-nr-llm — testing per-user access enforcement on tools that egress data to an external LLM (2026-07). Verified on TYPO3 v13.4 / v14.3.
@@ -68,7 +71,7 @@ self::assertFalse($GLOBALS['BE_USER']->doesUserHaveAccess($openPageRow, Permissi
 // control, same editor: groupData['webmounts'] = '2' → assertTrue
 ```
 
-> Source: netresearch/t3x-nr-llm [PR 958](https://github.com/netresearch/t3x-nr-llm/pull/958) — `anEditorOutsideTheirWebMountsIsRefusedWithTheNeutralWords` passed without a code change, and the issue claiming the writers skipped the web mount ([#960](https://github.com/netresearch/t3x-nr-llm/issues/960)) was closed as not planned.
+> Source: netresearch/t3x-nr-llm [PR 958](https://github.com/lufox-digital/t3x-nr-llm/pull/958) — `anEditorOutsideTheirWebMountsIsRefusedWithTheNeutralWords` passed without a code change, and the issue claiming the writers skipped the web mount ([#960](https://github.com/lufox-digital/t3x-nr-llm/issues/960)) was closed as not planned.
 
 ## A non-admin confined to a file mount (real FAL enforcement)
 

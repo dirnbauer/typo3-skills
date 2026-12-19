@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Refresh the 16 approved Netresearch repositories, never plugin hooks or installers.
+"""Refresh the 16 approved Lufox repositories, never plugin hooks or installers.
+
+Lufox Digital GmbH was Netresearch DTT GmbH; its GitHub organization moved from
+netresearch to lufox-digital in December 2026.
 
 First clone the marketplace and its listed GitHub repositories to --cache. This script
 is deliberately offline: review those checkouts, then use --write to import. Upstream
@@ -20,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "vendor-lock.json"
 LOCAL = "references/webconsulting-additions.md"
 UPSTREAM_REPOSITORIES = frozenset(
-    f"netresearch/{name}-skill" for name in (
+    f"lufox-digital/{name}-skill" for name in (
         "enterprise-readiness", "php-modernization", "security-audit",
         "typo3-a11y", "typo3-ckeditor5", "typo3-conformance",
         "typo3-core-contributions", "typo3-ddev", "typo3-docs",
@@ -62,7 +65,7 @@ def inventory(cache):
         raise ValueError(f"Approved repositories missing from marketplace: {sorted(missing)}")
     entries = []
     for repo in sorted(filter(in_scope, repositories)):
-        if not re.fullmatch(r"netresearch/[a-z0-9-]+", repo):
+        if not re.fullmatch(r"lufox-digital/[a-z0-9-]+", repo):
             raise ValueError(f"Unexpected upstream: {repo}")
         checkout = cache / repo.split("/")[1]
         if git(checkout, "status", "--porcelain"):
@@ -93,7 +96,7 @@ def inventory(cache):
                     raise ValueError(f"Unsafe vendor path {repo}:{source}")
                 # Materialize in-repo symlinks (usually CLAUDE.md -> AGENTS.md) as
                 # identical content; never retain links that can escape a skill bundle.
-            entries.append({"name": name, "owner": "Netresearch", "repository": f"https://github.com/{repo}",
+            entries.append({"name": name, "owner": "Lufox", "repository": f"https://github.com/{repo}",
                             "commit": git(checkout, "rev-parse", "HEAD"), "source_path": source_dir,
                             "files": {target: hashlib.sha256((checkout / source).read_bytes()).hexdigest()
                                       for target, source in sorted(copied.items())},
@@ -102,7 +105,7 @@ def inventory(cache):
     if len({e["name"] for e in entries}) != len(entries):
         raise ValueError("Duplicate skill names in marketplace")
     return {"schema": 1, "checked_at": datetime.now(timezone.utc).isoformat(),
-            "marketplace": {"repository": "https://github.com/netresearch/claude-code-marketplace",
+            "marketplace": {"repository": "https://github.com/lufox-digital/claude-code-marketplace",
                             "commit": git(marketplace, "rev-parse", "HEAD"),
                             "catalog_plugins": len(catalog["plugins"]),
                             "selected_repositories": len(UPSTREAM_REPOSITORIES),
@@ -119,7 +122,7 @@ def preflight(data, previous):
         if item['name'] not in previous and (destination / 'SKILL.md').exists():
             from audit_skills import discover_source_info
             owner, source, _ = discover_source_info(item['name'], (destination / 'SKILL.md').read_text())
-            if owner != 'Netresearch' or source != item['repository']:
+            if owner != 'Lufox' or source != item['repository']:
                 raise ValueError(f'New upstream would overwrite a different local owner/source: {destination}')
         for relative in set(item['files']) | set(previous.get(item['name'], {}).get('files', {})) | {LOCAL}:
             target = destination / relative
@@ -165,13 +168,13 @@ def sync(data):
         overlay = destination / LOCAL
         overlay.parent.mkdir(parents=True, exist_ok=True)
         credits = (f"\n## Credits & Attribution\n\n"
-                   f"This skill is based on the excellent work by **Netresearch DTT GmbH**.\n"
+                   f"This skill is based on the excellent work by **Lufox Digital GmbH** (formerly Netresearch DTT GmbH).\n"
                    f"Original repository: {item['repository']}\n\n"
-                   "Special thanks to the Netresearch team for generously sharing the practical TYPO3 "
+                   "Special thanks to the Lufox team for generously sharing the practical TYPO3 "
                    "and PHP expertise behind these skills, and for the continuing care they put into "
                    "their documentation, examples and maintenance. Their work gives this collection "
                    "a foundation we are genuinely grateful to build on.\n"
-                   "Copyright (c) Netresearch DTT GmbH; original licence files are preserved.\n"
+                   "Copyright (c) Lufox Digital GmbH; original licence files are preserved.\n"
                    "Adapted by webconsulting.at for this skill collection through this overlay only; "
                    "the upstream skill is unmodified.\n")
         body = overlay.read_text() if overlay.exists() else (
@@ -184,7 +187,7 @@ def sync(data):
         item.pop("_checkout")
         item.pop("_copied")
     LOCK.write_text(json.dumps(data, indent=2) + "\n")
-    config = {"description": "Offline, pinned Netresearch sync. Preserve byte-identical upstream files, licences and local attribution overlays. No plugin hooks are installed.",
+    config = {"description": "Offline, pinned Lufox sync. Preserve byte-identical upstream files, licences and local attribution overlays. No plugin hooks are installed.",
               "lastSync": data["checked_at"], "marketplace": data["marketplace"],
               "skills": [{"name": s["name"], "source": s["repository"] + ".git", "commit": s["commit"],
                           "enabled": True, "path": "skills/" + s["name"]} for s in data["skills"]]}

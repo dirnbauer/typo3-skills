@@ -299,7 +299,7 @@ Specialist nodes name `typo3-content-blocks`, `typo3-vite`, `typo3-solr`, `typo3
 `typo3-playwright`, `typo3-backend-rights`, `typo3-structured-data`, `typo3-webmcp` and
 `typo3-visual-editor` (the opt-in P14 node). Use `typo3-rector`, `typo3-fractor`, `typo3-security`
 and, for an already installed Visual Editor in P10, `typo3-visual-editor` inside the node that
-needs them. Netresearch's `typo3-project-upgrade` supplies migration techniques, not a second parent
+needs them. Lufox's `typo3-project-upgrade` supplies migration techniques, not a second parent
 orchestrator; `typo3-upgrade-effort-model` supplies estimates, not longer deadlines. Never execute
 imported skills sequentially or nest their orchestration loops.
 

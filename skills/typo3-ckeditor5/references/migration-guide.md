@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # CKEditor 4 to 5 Migration Guide
 
 ## Overview
@@ -53,6 +56,7 @@ import { Plugin } from '@ckeditor/ckeditor5-core';
 import { Widget, toWidget } from '@ckeditor/ckeditor5-widget';
 import { Command } from '@ckeditor/ckeditor5-core';
 import { ButtonView } from '@ckeditor/ckeditor5-ui';
+import { getBackendLabel } from './backend-label.js';
 
 export default class MyPlugin extends Plugin {
     static get requires() {
@@ -100,7 +104,8 @@ export default class MyPlugin extends Plugin {
     _defineUI() {
         this.editor.ui.componentFactory.add('myWidget', locale => {
             const button = new ButtonView(locale);
-            button.set({ label: 'Insert Widget', tooltip: true });
+            // XLIFF label with English fallback (plugin-development.md, "User-Visible Labels")
+            button.set({ label: getBackendLabel('my_extension.insertWidget', 'Insert Widget'), tooltip: true });
             button.on('execute', () => {
                 this.editor.execute('insertMyWidget');
             });
@@ -303,7 +308,9 @@ _defineUI() {
         const button = new ButtonView(locale);
 
         button.set({
-            label: editor.t('Insert Info Box'),
+            // XLIFF label with English fallback; getBackendLabel from ./backend-label.js
+            // (plugin-development.md, User-Visible Labels)
+            label: getBackendLabel('my_extension.insertInfoBox', 'Insert Info Box'),
             icon: infoBoxIcon,
             tooltip: true
         });

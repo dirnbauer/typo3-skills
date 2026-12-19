@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Mandatory Requirements
 
 Every project MUST have ALL of these. Do not skip any.
@@ -31,11 +34,11 @@ to the netresearch reusable workflow.
 
 | Capability | Dedicated file | Reusable-workflow alternative |
 |------------|----------------|-------------------------------|
-| CI | `ci.yml` | `uses: netresearch/typo3-ci-workflows/.github/workflows/ci.yml@…` |
-| CodeQL | `codeql.yml` | `uses: netresearch/.github/.github/workflows/codeql.yml@…` (or `github/codeql-action`) |
-| Scorecard | `scorecard.yml` | `uses: netresearch/.github/.github/workflows/scorecard.yml@…` (or `ossf/scorecard-action`) |
-| Dependency Review | `dependency-review.yml` | `uses: netresearch/.github/.github/workflows/dependency-review.yml@…` (or `actions/dependency-review-action`) |
-| Security (composer audit + SBOM) | `security.yml` | `uses: netresearch/typo3-ci-workflows/.github/workflows/security.yml@…` |
+| CI | `ci.yml` | `uses: lufox-digital/typo3-ci-workflows/.github/workflows/ci.yml@…` |
+| CodeQL | `codeql.yml` | `uses: lufox-digital/.github/.github/workflows/codeql.yml@…` (or `github/codeql-action`) |
+| Scorecard | `scorecard.yml` | `uses: lufox-digital/.github/.github/workflows/scorecard.yml@…` (or `ossf/scorecard-action`) |
+| Dependency Review | `dependency-review.yml` | `uses: lufox-digital/.github/.github/workflows/dependency-review.yml@…` (or `actions/dependency-review-action`) |
+| Security (composer audit + SBOM) | `security.yml` | `uses: lufox-digital/typo3-ci-workflows/.github/workflows/security.yml@…` |
 
 ## CI Must Include
 
@@ -114,6 +117,8 @@ See `slsa-provenance.md` for detailed SLSA implementation guide.
 
 ## OpenSSF Registration
 
+Before registration, maintained public projects MUST already include an evidence-backed root `.bestpractices.json`. This is a repository standard, independent of having a registry account or an awarded badge. Scope, format limits, criterion validation and the ER-74/ER-75 assessment gates are in [`bestpractices-json.md`](bestpractices-json.md). Exclude private/archived repositories and upstream mirrors/patch-only forks with recorded evidence; independently maintained forks remain in scope.
+
 1. Register at https://www.bestpractices.dev/en/projects/new
 2. Note the Project ID assigned after registration
 3. Add badge to README with correct PROJECT_ID
@@ -182,7 +187,7 @@ coverage: {
 - uses: actions/setup-node@SHA # vX.Y.Z
   with:
     node-version: '22'
-- run: npm install
+- run: npm ci --ignore-scripts
 - run: npm run test:coverage
 ```
 
@@ -196,6 +201,7 @@ Before marking enterprise-readiness complete, verify ALL:
 - [ ] README has Codecov badge (not "unknown")
 - [ ] README has OpenSSF Scorecard badge (correct URL with `api.securityscorecards.dev`)
 - [ ] README has OpenSSF Best Practices badge (correct PROJECT_ID, not placeholder)
+- [ ] Applicable maintained public projects have root `.bestpractices.json`; ER-74 format and ER-75 evidence/applicability reviews pass, with saved registry answers assessed separately
 - [ ] `.github/workflows/ci.yml` exists and uploads coverage
 - [ ] `.github/workflows/codeql.yml` exists
 - [ ] `.github/workflows/scorecard.yml` exists

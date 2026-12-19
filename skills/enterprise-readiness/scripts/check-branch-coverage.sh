@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 # check-branch-coverage.sh - Check branch (decision) coverage for Go projects
 # Usage: ./check-branch-coverage.sh [--threshold 80] [--package ./...]
 # OpenSSF Badge Criteria: test_branch_coverage80 (Gold)
@@ -86,9 +88,9 @@ echo ""
 echo "3. Analyzing conditional complexity in codebase..."
 
 # Count if/else and switch statements (Go has no ternary operator)
-IF_COUNT=$(grep -rn "if " --include="*.go" . 2>/dev/null | grep -v "_test.go" | grep -v "vendor/" | wc -l | tr -d ' ')
-SWITCH_COUNT=$(grep -rn "switch " --include="*.go" . 2>/dev/null | grep -v "_test.go" | grep -v "vendor/" | wc -l | tr -d ' ')
-SELECT_COUNT=$(grep -rn "select {" --include="*.go" . 2>/dev/null | grep -v "_test.go" | grep -v "vendor/" | wc -l | tr -d ' ')
+IF_COUNT=$(grep -rn "if " --include="*.go" . 2>/dev/null | grep -v "_test.go" | grep -vc "vendor/" || true)
+SWITCH_COUNT=$(grep -rn "switch " --include="*.go" . 2>/dev/null | grep -v "_test.go" | grep -vc "vendor/" || true)
+SELECT_COUNT=$(grep -rn "select {" --include="*.go" . 2>/dev/null | grep -v "_test.go" | grep -vc "vendor/" || true)
 
 echo "   Conditional statements in source code:"
 echo "   - if statements: $IF_COUNT"

@@ -1,11 +1,22 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Derived from Build/Scripts/runTests.sh of TYPO3 CMS Core
+# (https://github.com/TYPO3/typo3), which is licensed GPL-2.0-or-later;
+# this adaptation is distributed under the same licence.
+#
+# ShellCheck SC2086 is disabled for the whole file: CONTAINER_COMMON_PARAMS,
+# CI_PARAMS, XDEBUG_MODE and CONTAINERPARAMS each hold several options and
+# are split into words on purpose, as in TYPO3 Core's runner. Every other
+# expansion that ends up on a command line is quoted.
+# shellcheck disable=SC2086
 
 #
 # TYPO3 Extension Test Runner
 # Docker/podman-based test orchestration following TYPO3 core conventions.
 #
-# Template from: https://github.com/netresearch/typo3-testing-skill
-# Reference: https://github.com/netresearch/t3x-nr-vault
+# Template from: https://github.com/lufox-digital/typo3-testing-skill
+# Reference: https://github.com/lufox-digital/t3x-nr-vault
 #
 # CUSTOMIZATION REQUIRED:
 #   1. Replace 'my-extension' in NETWORK variable with your extension key
@@ -30,12 +41,15 @@ waitFor() {
             COUNT=\$((COUNT + 1));
         done;
     "
-    ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name wait-for-${SUFFIX} ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${IMAGE_ALPINE} /bin/sh -c "${TESTCOMMAND}"
-    if [[ $? -gt 0 ]]; then
+    if ! "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "wait-for-${SUFFIX}" ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" "${IMAGE_ALPINE}" /bin/sh -c "${TESTCOMMAND}"; then
         kill -SIGINT -$$
     fi
 }
 
+# Not called by the suites below; kept for suites that start an HTTP service
+# (see references/test-runners.md, "waitForHttp").
+# ShellCheck before 0.11 reports this as SC2317 (unreachable), 0.11 as SC2329.
+# shellcheck disable=SC2317,SC2329
 waitForHttp() {
     local URL=${1}
     local MAX_ATTEMPTS=${2:-30}
@@ -51,18 +65,17 @@ waitForHttp() {
         done;
         echo \"HTTP endpoint ${URL} is ready.\";
     "
-    ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name wait-for-http-${SUFFIX} ${IMAGE_ALPINE} /bin/sh -c "${TESTCOMMAND}"
-    if [[ $? -gt 0 ]]; then
+    if ! "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "wait-for-http-${SUFFIX}" "${IMAGE_ALPINE}" /bin/sh -c "${TESTCOMMAND}"; then
         kill -SIGINT -$$
     fi
 }
 
 cleanUp() {
-    ATTACHED_CONTAINERS=$(${CONTAINER_BIN} ps --filter network=${NETWORK} --format='{{.Names}}' 2>/dev/null)
+    ATTACHED_CONTAINERS=$("${CONTAINER_BIN}" ps --filter "network=${NETWORK}" --format='{{.Names}}' 2>/dev/null)
     for ATTACHED_CONTAINER in ${ATTACHED_CONTAINERS}; do
-        ${CONTAINER_BIN} rm -f ${ATTACHED_CONTAINER} >/dev/null 2>&1
+        "${CONTAINER_BIN}" rm -f "${ATTACHED_CONTAINER}" >/dev/null 2>&1
     done
-    ${CONTAINER_BIN} network rm ${NETWORK} >/dev/null 2>&1
+    "${CONTAINER_BIN}" network rm "${NETWORK}" >/dev/null 2>&1
 }
 
 cleanCacheFiles() {
@@ -231,6 +244,7 @@ CGLCHECK_DRY_RUN=0
 CI_PARAMS="${CI_PARAMS:-}"
 CONTAINER_BIN=""
 CONTAINER_HOST="host.docker.internal"
+SUITE_EXIT_CODE=0
 
 # Parse options
 OPTIND=1
@@ -258,7 +272,7 @@ COMPOSER_ROOT_VERSION="1.x-dev"
 
 HOST_UID=$(id -u)
 USERSET=""
-if [ $(uname) != "Darwin" ]; then
+if [ "$(uname)" != "Darwin" ]; then
     USERSET="--user $HOST_UID"
 fi
 
@@ -270,7 +284,6 @@ ROOT_DIR="${PWD}"
 
 # Create cache directories
 mkdir -p .Build/.cache
-mkdir -p .Build/web/typo3temp/var/tests
 
 IMAGE_PREFIX="docker.io/"
 TYPO3_IMAGE_PREFIX="ghcr.io/typo3/"
@@ -305,18 +318,18 @@ IMAGE_PLAYWRIGHT="mcr.microsoft.com/playwright:v1.57.0-noble"
 shift $((OPTIND - 1))
 
 # CUSTOMIZE: Replace 'my-extension' with your extension key
-SUFFIX=$(echo $RANDOM)
+SUFFIX=${RANDOM}
 NETWORK="my-extension-${SUFFIX}"
-${CONTAINER_BIN} network create ${NETWORK} >/dev/null
+"${CONTAINER_BIN}" network create "${NETWORK}" >/dev/null
 
-if [ ${CONTAINER_BIN} = "docker" ]; then
+if [ "${CONTAINER_BIN}" = "docker" ]; then
     CONTAINER_COMMON_PARAMS="${CONTAINER_INTERACTIVE} --rm --network ${NETWORK} --add-host "${CONTAINER_HOST}:host-gateway" ${USERSET} -v ${ROOT_DIR}:${ROOT_DIR} -w ${ROOT_DIR}"
 else
     CONTAINER_HOST="host.containers.internal"
     CONTAINER_COMMON_PARAMS="${CONTAINER_INTERACTIVE} ${CI_PARAMS} --rm --network ${NETWORK} -v ${ROOT_DIR}:${ROOT_DIR} -w ${ROOT_DIR}"
 fi
 
-if [ ${PHP_XDEBUG_ON} -eq 0 ]; then
+if [ "${PHP_XDEBUG_ON}" -eq 0 ]; then
     XDEBUG_MODE="-e XDEBUG_MODE=off"
     XDEBUG_CONFIG=" "
 else
@@ -325,7 +338,7 @@ else
 fi
 
 # PHP performance options
-PHP_OPCACHE_OPTS="-d opcache.enable_cli=1 -d opcache.jit=1255 -d opcache.jit_buffer_size=128M"
+PHP_OPCACHE_OPTS=(-d opcache.enable_cli=1 -d opcache.jit=1255 -d opcache.jit_buffer_size=128M)
 # Functional/e2e-backend suites run WITHOUT the JIT: the tracing JIT in the
 # container PHP builds (reproduced on 8.3 and 8.5) can segfault silently
 # during suite bootstrap for certain - perfectly valid - source shapes
@@ -333,17 +346,110 @@ PHP_OPCACHE_OPTS="-d opcache.enable_cli=1 -d opcache.jit=1255 -d opcache.jit_buf
 # flipped it). Identical runs with opcache.jit=off pass; functionalCoverage
 # below already ran without the JIT. Functional tests are IO-bound, so the
 # JIT buys nothing here anyway.
-PHP_FUNCTIONAL_OPTS="-d opcache.enable_cli=1"
+PHP_FUNCTIONAL_OPTS=(-d opcache.enable_cli=1)
+
+# SQLite functional databases: the testing-framework writes them to
+# <TYPO3_PATH_ROOT>/typo3temp/var/tests/functional-sqlite-dbs/, and
+# typo3/cms-composer-installers sets TYPO3_PATH_ROOT to extra.typo3/cms.web-dir
+# from composer.json. The tmpfs has to sit on exactly that directory, or the
+# databases land on the bind mount instead. composer.json is parsed by PHP
+# inside the test image, so the host needs no JSON tool.
+#
+# The PHP step resolves web-dir the way typo3/cms-composer-installers 5.0.1 and
+# 5.0.2 do (src/Plugin/Config.php, line numbers of 5.0.2):
+#   35       default "public"
+#   71       extra.typo3/cms is used only when it is a non-empty array
+#   213      root package typo3/cms: web-dir "."
+#   91       trailing "/" and "\" are stripped; null becomes "", the composer root
+#   170-179  "" is the composer root, "/..." or "X:..." is absolute,
+#            anything else is relative to the composer root
+#   230-236  the result, normalised by Composer's Filesystem::normalizePath
+#            ("\" to "/", "." and ".." resolved), must start with the composer
+#            root, or web-dir is reset to "public" with a warning
+# It prints web-dir relative to the composer root. The installer checks against
+# a placeholder root, "/fake/root", so it also accepts values that point
+# outside the extension: an absolute path below that placeholder, or a ".."
+# path that climbs out and back in under a name starting with "root"
+# ("../root", "../root/public", "../rootx"). Of the values the installer keeps,
+# any absolute one and any relative one whose segments climb above the composer
+# root at some point stop the run, and so do "{$...}" placeholders.
+# PHP exits 3 for a composer.json it cannot use; any other failure is the
+# container step itself.
+#
+# The sqlite branches create the directory on the host before the run and pass
+# mode=1777. A tmpfs over an existing directory takes that directory's 0755 and
+# is owned by root, so the container user cannot write to it without the mode.
+# Without the mkdir, the daemon creates the missing mount point and its parents
+# as root, and the container user can no longer create the test instances
+# next to it in typo3temp/var/tests/.
+if [[ ${TEST_SUITE} =~ ^functional(Parallel|Coverage)$ ]] || [[ ${TEST_SUITE} == "functional" && ${DBMS} == "sqlite" ]]; then
+    WEB_DIR_EXIT=0
+    # SC2016: the single-quoted $ are PHP variables. SC2086: CI_PARAMS holds
+    # several options and is split on purpose, as in every other run below.
+    # shellcheck disable=SC2016,SC2086
+    WEB_DIR=$("${CONTAINER_BIN}" run --rm -i ${CI_PARAMS} "${IMAGE_PHP}" php -r '
+        $c = json_decode(stream_get_contents(STDIN), true);
+        if (!is_array($c)) { fwrite(STDERR, "composer.json is not valid JSON\n"); exit(3); }
+        if (($c["name"] ?? "") === "typo3/cms") { echo "."; exit(0); }
+        $t = $c["extra"]["typo3/cms"] ?? [];
+        if (!is_array($t) || $t === [] || !array_key_exists("web-dir", $t)) { echo "public"; exit(0); }
+        $v = $t["web-dir"];
+        if ($v === null) {
+            $v = "";
+        } elseif (is_string($v) || is_int($v) || is_float($v)) {
+            $v = (string)$v;
+        } else {
+            fwrite(STDERR, "extra.typo3/cms.web-dir must be a string\n"); exit(3);
+        }
+        if (str_contains($v, "{" . chr(36))) { fwrite(STDERR, "placeholders in extra.typo3/cms.web-dir are not supported\n"); exit(3); }
+        $v = rtrim($v, "/\\");
+        $base = "/fake/root";
+        $isAbs = $v !== "" && ($v[0] === "/" || (isset($v[1]) && $v[1] === ":"));
+        $path = strtr($v === "" ? $base : ($isAbs ? $v : $base . "/" . $v), "\\", "/");
+        $parts = [];
+        foreach (explode("/", $path) as $p) {
+            if ($p === "..") { array_pop($parts); } elseif ($p !== "." && $p !== "") { $parts[] = $p; }
+        }
+        $n = (str_starts_with($path, "/") ? "/" : "") . implode("/", $parts);
+        if (!str_starts_with($n, $base)) {
+            fwrite(STDERR, "Warning: extra.typo3/cms.web-dir is not below the composer root; like typo3/cms-composer-installers, using public\n");
+            echo "public"; exit(0);
+        }
+        $depth = 0;
+        foreach (explode("/", strtr($v, "\\", "/")) as $p) {
+            if ($p === "..") { $depth--; } elseif ($p !== "." && $p !== "") { $depth++; }
+            if ($depth < 0) { break; }
+        }
+        if ($isAbs || $depth < 0) {
+            fwrite(STDERR, "extra.typo3/cms.web-dir points outside the extension, which runTests.sh does not support\n"); exit(3);
+        }
+        if ($n === $base) { echo "."; exit(0); }
+        if (!str_starts_with($n, $base . "/")) {
+            fwrite(STDERR, "extra.typo3/cms.web-dir points outside the extension, which runTests.sh does not support\n"); exit(3);
+        }
+        echo substr($n, strlen($base) + 1);
+    ' < "${ROOT_DIR}/composer.json") || WEB_DIR_EXIT=$?
+    if [[ ${WEB_DIR_EXIT} -eq 3 ]]; then
+        echo "Cannot use extra.typo3/cms.web-dir from ${ROOT_DIR}/composer.json (reason above)" >&2
+        cleanUp
+        exit 1
+    elif [[ ${WEB_DIR_EXIT} -ne 0 || -z ${WEB_DIR} ]]; then
+        echo "The ${IMAGE_PHP} container that reads web-dir from composer.json failed (exit ${WEB_DIR_EXIT})" >&2
+        cleanUp
+        exit 1
+    fi
+    SQLITE_DB_DIR="${ROOT_DIR}/${WEB_DIR}/typo3temp/var/tests/functional-sqlite-dbs/"
+fi
 
 # Suite execution
 case ${TEST_SUITE} in
     cgl)
         if [ "${CGLCHECK_DRY_RUN}" -eq 1 ]; then
-            COMMAND="php ${PHP_OPCACHE_OPTS} -dxdebug.mode=off .Build/bin/php-cs-fixer fix -v --dry-run --diff"
+            SHELL_COMMAND="php ${PHP_OPCACHE_OPTS[*]} -dxdebug.mode=off .Build/bin/php-cs-fixer fix -v --dry-run --diff"
         else
-            COMMAND="php ${PHP_OPCACHE_OPTS} -dxdebug.mode=off .Build/bin/php-cs-fixer fix -v"
+            SHELL_COMMAND="php ${PHP_OPCACHE_OPTS[*]} -dxdebug.mode=off .Build/bin/php-cs-fixer fix -v"
         fi
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name cgl-${SUFFIX} -e COMPOSER_CACHE_DIR=.Build/.cache/composer -e COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION} ${IMAGE_PHP} /bin/sh -c "${COMMAND}"
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "cgl-${SUFFIX}" -e COMPOSER_CACHE_DIR=.Build/.cache/composer -e "COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION}" "${IMAGE_PHP}" /bin/sh -c "${SHELL_COMMAND}"
         SUITE_EXIT_CODE=$?
         ;;
     clean)
@@ -351,13 +457,13 @@ case ${TEST_SUITE} in
         ;;
     composer)
         COMMAND=(composer "$@")
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name composer-${SUFFIX} -e COMPOSER_CACHE_DIR=.Build/.cache/composer -e COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION} ${IMAGE_PHP} "${COMMAND[@]}"
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "composer-${SUFFIX}" -e COMPOSER_CACHE_DIR=.Build/.cache/composer -e "COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION}" "${IMAGE_PHP}" "${COMMAND[@]}"
         SUITE_EXIT_CODE=$?
         ;;
     composerUpdate)
         rm -rf .Build/bin/ .Build/vendor ./composer.lock
         COMMAND=(composer install --no-ansi --no-interaction --no-progress)
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name composer-${SUFFIX} -e COMPOSER_CACHE_DIR=.Build/.cache/composer -e COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION} ${IMAGE_PHP} "${COMMAND[@]}"
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "composer-${SUFFIX}" -e COMPOSER_CACHE_DIR=.Build/.cache/composer -e "COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION}" "${IMAGE_PHP}" "${COMMAND[@]}"
         SUITE_EXIT_CODE=$?
         ;;
     e2e)
@@ -375,45 +481,45 @@ case ${TEST_SUITE} in
             exit 1
         fi
 
-        COMMAND="npm ci && npx playwright test $*"
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name e2e-${SUFFIX} \
+        SHELL_COMMAND="npm ci && npx playwright test $*"
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "e2e-${SUFFIX}" \
             -e TYPO3_BASE_URL="${TYPO3_BASE_URL}" \
             -e CI="${CI:-}" \
             -e npm_config_cache="${ROOT_DIR}/.Build/.cache/npm" \
-            ${IMAGE_PLAYWRIGHT} /bin/bash -c "${COMMAND}"
+            "${IMAGE_PLAYWRIGHT}" /bin/bash -c "${SHELL_COMMAND}"
         SUITE_EXIT_CODE=$?
         ;;
     functional)
-        COMMAND=(php ${PHP_FUNCTIONAL_OPTS} -dxdebug.mode=off .Build/bin/phpunit -c Tests/Build/FunctionalTests.xml --exclude-group not-${DBMS} "$@")
+        COMMAND=(php "${PHP_FUNCTIONAL_OPTS[@]}" -dxdebug.mode=off .Build/bin/phpunit -c Tests/Build/FunctionalTests.xml --exclude-group "not-${DBMS}" "$@")
 
         case ${DBMS} in
             mariadb)
                 echo "Using driver: ${DATABASE_DRIVER}"
-                ${CONTAINER_BIN} run --rm ${CI_PARAMS} --name mariadb-func-${SUFFIX} --network ${NETWORK} -d -e MYSQL_ROOT_PASSWORD=funcp --tmpfs /var/lib/mysql/:rw,noexec,nosuid ${IMAGE_MARIADB} >/dev/null
-                waitFor mariadb-func-${SUFFIX} 3306
+                "${CONTAINER_BIN}" run --rm ${CI_PARAMS} --name "mariadb-func-${SUFFIX}" --network "${NETWORK}" -d -e MYSQL_ROOT_PASSWORD=funcp --tmpfs /var/lib/mysql/:rw,noexec,nosuid "${IMAGE_MARIADB}" >/dev/null
+                waitFor "mariadb-func-${SUFFIX}" 3306
                 CONTAINERPARAMS="-e typo3DatabaseDriver=${DATABASE_DRIVER} -e typo3DatabaseName=func_test -e typo3DatabaseUsername=root -e typo3DatabaseHost=mariadb-func-${SUFFIX} -e typo3DatabasePassword=funcp"
-                ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name functional-${SUFFIX} ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${CONTAINERPARAMS} ${IMAGE_PHP} "${COMMAND[@]}"
+                "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "functional-${SUFFIX}" ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${CONTAINERPARAMS} "${IMAGE_PHP}" "${COMMAND[@]}"
                 SUITE_EXIT_CODE=$?
                 ;;
             mysql)
                 echo "Using driver: ${DATABASE_DRIVER}"
-                ${CONTAINER_BIN} run --rm ${CI_PARAMS} --name mysql-func-${SUFFIX} --network ${NETWORK} -d -e MYSQL_ROOT_PASSWORD=funcp --tmpfs /var/lib/mysql/:rw,noexec,nosuid ${IMAGE_MYSQL} >/dev/null
-                waitFor mysql-func-${SUFFIX} 3306
+                "${CONTAINER_BIN}" run --rm ${CI_PARAMS} --name "mysql-func-${SUFFIX}" --network "${NETWORK}" -d -e MYSQL_ROOT_PASSWORD=funcp --tmpfs /var/lib/mysql/:rw,noexec,nosuid "${IMAGE_MYSQL}" >/dev/null
+                waitFor "mysql-func-${SUFFIX}" 3306
                 CONTAINERPARAMS="-e typo3DatabaseDriver=${DATABASE_DRIVER} -e typo3DatabaseName=func_test -e typo3DatabaseUsername=root -e typo3DatabaseHost=mysql-func-${SUFFIX} -e typo3DatabasePassword=funcp"
-                ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name functional-${SUFFIX} ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${CONTAINERPARAMS} ${IMAGE_PHP} "${COMMAND[@]}"
+                "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "functional-${SUFFIX}" ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${CONTAINERPARAMS} "${IMAGE_PHP}" "${COMMAND[@]}"
                 SUITE_EXIT_CODE=$?
                 ;;
             postgres)
-                ${CONTAINER_BIN} run --rm ${CI_PARAMS} --name postgres-func-${SUFFIX} --network ${NETWORK} -d -e POSTGRES_PASSWORD=funcp -e POSTGRES_USER=funcu --tmpfs /var/lib/postgresql/data:rw,noexec,nosuid ${IMAGE_POSTGRES} >/dev/null
-                waitFor postgres-func-${SUFFIX} 5432
+                "${CONTAINER_BIN}" run --rm ${CI_PARAMS} --name "postgres-func-${SUFFIX}" --network "${NETWORK}" -d -e POSTGRES_PASSWORD=funcp -e POSTGRES_USER=funcu --tmpfs /var/lib/postgresql/data:rw,noexec,nosuid "${IMAGE_POSTGRES}" >/dev/null
+                waitFor "postgres-func-${SUFFIX}" 5432
                 CONTAINERPARAMS="-e typo3DatabaseDriver=pdo_pgsql -e typo3DatabaseName=bamboo -e typo3DatabaseUsername=funcu -e typo3DatabaseHost=postgres-func-${SUFFIX} -e typo3DatabasePassword=funcp"
-                ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name functional-${SUFFIX} ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${CONTAINERPARAMS} ${IMAGE_PHP} "${COMMAND[@]}"
+                "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "functional-${SUFFIX}" ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${CONTAINERPARAMS} "${IMAGE_PHP}" "${COMMAND[@]}"
                 SUITE_EXIT_CODE=$?
                 ;;
             sqlite)
-                mkdir -p "${ROOT_DIR}/.Build/web/typo3temp/var/tests/functional-sqlite-dbs/"
-                CONTAINERPARAMS="-e typo3DatabaseDriver=pdo_sqlite --tmpfs ${ROOT_DIR}/.Build/web/typo3temp/var/tests/functional-sqlite-dbs/:rw,noexec,nosuid"
-                ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name functional-${SUFFIX} ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${CONTAINERPARAMS} ${IMAGE_PHP} "${COMMAND[@]}"
+                mkdir -p "${SQLITE_DB_DIR}"
+                CONTAINERPARAMS="-e typo3DatabaseDriver=pdo_sqlite"
+                "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "functional-${SUFFIX}" ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${CONTAINERPARAMS} --tmpfs "${SQLITE_DB_DIR}:rw,noexec,nosuid,mode=1777" "${IMAGE_PHP}" "${COMMAND[@]}"
                 SUITE_EXIT_CODE=$?
                 ;;
         esac
@@ -421,7 +527,7 @@ case ${TEST_SUITE} in
     functionalParallel)
         # Parallel functional tests using xargs
         # Each test file runs in isolation with its own SQLite database
-        mkdir -p "${ROOT_DIR}/.Build/web/typo3temp/var/tests/functional-sqlite-dbs/"
+        mkdir -p "${SQLITE_DB_DIR}"
 
         # CI: fixed jobs for predictable resource usage
         # Local: half of available CPUs
@@ -431,53 +537,53 @@ case ${TEST_SUITE} in
             PARALLEL_JOBS="\$(((\$(nproc) + 1) / 2))"
         fi
 
-        COMMAND="find Tests/Functional -name '*Test.php' | xargs -P${PARALLEL_JOBS} -I{} php ${PHP_FUNCTIONAL_OPTS} -dxdebug.mode=off .Build/bin/phpunit -c Tests/Build/FunctionalTests.xml {}"
-        CONTAINERPARAMS="-e typo3DatabaseDriver=pdo_sqlite --tmpfs ${ROOT_DIR}/.Build/web/typo3temp/var/tests/functional-sqlite-dbs/:rw,noexec,nosuid"
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name functional-parallel-${SUFFIX} ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${CONTAINERPARAMS} ${IMAGE_PHP} /bin/sh -c "${COMMAND}"
+        SHELL_COMMAND="find Tests/Functional -name '*Test.php' | xargs -P${PARALLEL_JOBS} -I{} php ${PHP_FUNCTIONAL_OPTS[*]} -dxdebug.mode=off .Build/bin/phpunit -c Tests/Build/FunctionalTests.xml {}"
+        CONTAINERPARAMS="-e typo3DatabaseDriver=pdo_sqlite"
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "functional-parallel-${SUFFIX}" ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${CONTAINERPARAMS} --tmpfs "${SQLITE_DB_DIR}:rw,noexec,nosuid,mode=1777" "${IMAGE_PHP}" /bin/sh -c "${SHELL_COMMAND}"
         SUITE_EXIT_CODE=$?
         ;;
     functionalCoverage)
         mkdir -p .Build/coverage
         COMMAND=(php -d opcache.enable_cli=1 .Build/bin/phpunit -c Tests/Build/FunctionalTests.xml --coverage-clover=.Build/coverage/functional.xml --coverage-html=.Build/coverage/html-functional --coverage-text "$@")
-        mkdir -p "${ROOT_DIR}/.Build/web/typo3temp/var/tests/functional-sqlite-dbs/"
-        CONTAINERPARAMS="-e typo3DatabaseDriver=pdo_sqlite --tmpfs ${ROOT_DIR}/.Build/web/typo3temp/var/tests/functional-sqlite-dbs/:rw,noexec,nosuid"
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name functional-coverage-${SUFFIX} -e XDEBUG_MODE=coverage ${CONTAINERPARAMS} ${IMAGE_PHP} "${COMMAND[@]}"
+        mkdir -p "${SQLITE_DB_DIR}"
+        CONTAINERPARAMS="-e typo3DatabaseDriver=pdo_sqlite"
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "functional-coverage-${SUFFIX}" -e XDEBUG_MODE=coverage ${CONTAINERPARAMS} --tmpfs "${SQLITE_DB_DIR}:rw,noexec,nosuid,mode=1777" "${IMAGE_PHP}" "${COMMAND[@]}"
         SUITE_EXIT_CODE=$?
         ;;
     lint)
-        COMMAND="find . -name \\*.php ! -path \"./.Build/\\*\" -print0 | xargs -0 -n1 -P\$(nproc) php ${PHP_OPCACHE_OPTS} -dxdebug.mode=off -l >/dev/null"
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name lint-${SUFFIX} ${IMAGE_PHP} /bin/sh -c "${COMMAND}"
+        SHELL_COMMAND="find . -name \\*.php ! -path \"./.Build/\\*\" -print0 | xargs -0 -n1 -P\$(nproc) php ${PHP_OPCACHE_OPTS[*]} -dxdebug.mode=off -l >/dev/null"
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "lint-${SUFFIX}" "${IMAGE_PHP}" /bin/sh -c "${SHELL_COMMAND}"
         SUITE_EXIT_CODE=$?
         ;;
     phpstan)
-        COMMAND="php ${PHP_OPCACHE_OPTS} -dxdebug.mode=off .Build/bin/phpstan analyse"
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name phpstan-${SUFFIX} -e COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION} ${IMAGE_PHP} /bin/sh -c "${COMMAND}"
+        SHELL_COMMAND="php ${PHP_OPCACHE_OPTS[*]} -dxdebug.mode=off .Build/bin/phpstan analyse"
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "phpstan-${SUFFIX}" -e "COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION}" "${IMAGE_PHP}" /bin/sh -c "${SHELL_COMMAND}"
         SUITE_EXIT_CODE=$?
         ;;
     unit)
-        COMMAND=(php ${PHP_OPCACHE_OPTS} -dxdebug.mode=off .Build/bin/phpunit -c Tests/Build/phpunit.xml --testsuite Unit "$@")
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name unit-${SUFFIX} ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${IMAGE_PHP} "${COMMAND[@]}"
+        COMMAND=(php "${PHP_OPCACHE_OPTS[@]}" -dxdebug.mode=off .Build/bin/phpunit -c Tests/Build/phpunit.xml --testsuite Unit "$@")
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "unit-${SUFFIX}" ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" "${IMAGE_PHP}" "${COMMAND[@]}"
         SUITE_EXIT_CODE=$?
         ;;
     unitCoverage)
         mkdir -p .Build/coverage
         COMMAND=(php -d opcache.enable_cli=1 .Build/bin/phpunit -c Tests/Build/phpunit.xml --testsuite Unit --coverage-clover=.Build/coverage/unit.xml --coverage-html=.Build/coverage/html-unit --coverage-text "$@")
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name unit-coverage-${SUFFIX} -e XDEBUG_MODE=coverage ${IMAGE_PHP} "${COMMAND[@]}"
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "unit-coverage-${SUFFIX}" -e XDEBUG_MODE=coverage "${IMAGE_PHP}" "${COMMAND[@]}"
         SUITE_EXIT_CODE=$?
         ;;
     fuzz)
-        COMMAND=(php ${PHP_OPCACHE_OPTS} -dxdebug.mode=off .Build/bin/phpunit -c Tests/Build/phpunit.xml --testsuite Fuzz "$@")
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name fuzz-${SUFFIX} ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" ${IMAGE_PHP} "${COMMAND[@]}"
+        COMMAND=(php "${PHP_OPCACHE_OPTS[@]}" -dxdebug.mode=off .Build/bin/phpunit -c Tests/Build/phpunit.xml --testsuite Fuzz "$@")
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "fuzz-${SUFFIX}" ${XDEBUG_MODE} -e XDEBUG_CONFIG="${XDEBUG_CONFIG}" "${IMAGE_PHP}" "${COMMAND[@]}"
         SUITE_EXIT_CODE=$?
         ;;
     mutation)
         COMMAND=(php -d opcache.enable_cli=1 .Build/bin/infection --configuration=infection.json5 --threads=4 "$@")
-        ${CONTAINER_BIN} run ${CONTAINER_COMMON_PARAMS} --name mutation-${SUFFIX} -e XDEBUG_MODE=coverage ${IMAGE_PHP} "${COMMAND[@]}"
+        "${CONTAINER_BIN}" run ${CONTAINER_COMMON_PARAMS} --name "mutation-${SUFFIX}" -e XDEBUG_MODE=coverage "${IMAGE_PHP}" "${COMMAND[@]}"
         SUITE_EXIT_CODE=$?
         ;;
     update)
         echo "> Updating ${TYPO3_IMAGE_PREFIX}core-testing-* images..."
-        ${CONTAINER_BIN} images "${TYPO3_IMAGE_PREFIX}core-testing-*" --format "{{.Repository}}:{{.Tag}}" | xargs -I {} ${CONTAINER_BIN} pull {}
+        "${CONTAINER_BIN}" images "${TYPO3_IMAGE_PREFIX}core-testing-*" --format "{{.Repository}}:{{.Tag}}" | xargs -I {} "${CONTAINER_BIN}" pull {}
         ;;
     *)
         loadHelp
@@ -511,4 +617,4 @@ fi
 echo "###########################################################################" >&2
 echo "" >&2
 
-exit $SUITE_EXIT_CODE
+exit "${SUITE_EXIT_CODE}"

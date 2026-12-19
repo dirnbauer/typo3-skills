@@ -1,4 +1,6 @@
 #!/bin/bash
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: Lufox Digital GmbH
 # Query TYPO3 Forge project metadata via Redmine REST API
 #
 # Usage:
@@ -39,8 +41,10 @@ QUERY_TYPE=${1:-all}
 echo -e "${YELLOW}Fetching TYPO3 Core project metadata...${NC}"
 echo ""
 
+# The key goes to curl as a header file (printf is a builtin), so it is on no
+# command line another process can read.
 RESPONSE=$(curl -s \
-    -H "X-Redmine-API-Key: $FORGE_API_KEY" \
+    -H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY") \
     https://forge.typo3.org/projects/typo3cms-core.json)
 
 # Check for errors
@@ -73,21 +77,24 @@ if [[ "$QUERY_TYPE" == "all" ]]; then
     echo -e "${BLUE}=== Usage Examples ===${NC}"
     echo ""
     echo "Create bug in Backend API category:"
-    echo '  curl -X POST \'
-    echo '    -H "Content-Type: application/json" \'
-    echo '    -H "X-Redmine-API-Key: $FORGE_API_KEY" \'
-    echo '    -d '"'"'{'
-    echo '      "issue": {'
-    echo '        "project_id": "typo3cms-core",'
-    echo '        "subject": "Issue title",'
-    echo '        "description": "Description",'
-    echo '        "tracker_id": 1,'
-    echo '        "category_id": 971,'
-    echo '        "priority_id": 4,'
-    echo '        "custom_fields": [{"id": 4, "value": "13"}]'
-    echo '      }'
-    echo '    }'"'"' \'
-    echo '    https://forge.typo3.org/issues.json'
+    # Quoted delimiter: the example is printed verbatim, $FORGE_API_KEY included.
+    cat <<'EXAMPLE'
+  curl -X POST \
+    -H "Content-Type: application/json" \
+    -H @<(printf 'X-Redmine-API-Key: %s\n' "$FORGE_API_KEY") \
+    -d '{
+      "issue": {
+        "project_id": "typo3cms-core",
+        "subject": "Issue title",
+        "description": "Description",
+        "tracker_id": 1,
+        "category_id": 971,
+        "priority_id": 4,
+        "custom_fields": [{"id": 4, "value": "13"}]
+      }
+    }' \
+    https://forge.typo3.org/issues.json
+EXAMPLE
     echo ""
     echo "Or use the interactive script:"
     echo "  ./scripts/create-forge-issue.sh"

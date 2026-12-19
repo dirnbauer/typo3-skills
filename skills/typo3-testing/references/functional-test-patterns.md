@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
+<!-- SPDX-FileCopyrightText: Lufox Digital GmbH -->
+
 # Functional Test Patterns for TYPO3 12/13
 
 > **Source**: Real-world patterns from testing a production TYPO3 extension (2024-12)
@@ -143,7 +146,7 @@ $mock->method('foo')
 
 PHPUnit 12 shows notices when mocks created with `createMock()` have no configured expectations.
 
-> **WARNING:** `#[AllowMockObjectsWithoutExpectations]` is a PHPUnit 12-only attribute. It does NOT exist in PHPUnit 11 (used on PHP 8.2 CI). Using it causes a fatal error on PHPUnit 11. **Do not use this attribute** in projects that must support PHPUnit 11.
+> **Note:** `#[AllowMockObjectsWithoutExpectations]` exists from PHPUnit 12.5.2 on. PHPUnit 11.5 (used on PHP 8.2 CI) skips it because the class does not exist, so there it has no effect; it is not a fatal error. Prefer `createStub()`.
 
 **Solution: Use `createStub()` instead of `createMock()`** when no expectations are needed:
 
@@ -211,7 +214,7 @@ final class MyTest extends TestCase
 | `#[Group('slow')]` | Test grouping |
 | `#[DataProvider('dataMethod')]` | Data provider |
 | `#[Depends('testFirst')]` | Test dependencies |
-| `#[AllowMockObjectsWithoutExpectations]` | Suppress mock notices (PHPUnit 12 ONLY -- use `createStub()` instead) |
+| `#[AllowMockObjectsWithoutExpectations]` | Suppress mock notices (PHPUnit >= 12.5.2, no effect on 11.5 -- prefer `createStub()`) |
 
 ## Database Credentials for DDEV
 
@@ -230,11 +233,15 @@ In `Build/phpunit/FunctionalTests.xml`:
 
 ## Test Framework Compatibility Matrix
 
-| PHPUnit | TYPO3 Testing Framework | TYPO3 Version |
-|---------|------------------------|---------------|
-| ^10.5   | ^8.0                   | 12.4 LTS      |
-| ^11.0   | ^8.2 \|\| ^9.0         | 12.4, 13.4    |
-| ^12.0   | ^9.0                   | 13.4 LTS      |
+| PHPUnit  | TYPO3 Testing Framework | TYPO3 Version    |
+|----------|-------------------------|------------------|
+| ^10.1    | ^8.0                    | 12.4, 13.4 (8.0.1+) |
+| ^11.0    | ^8.1                    | 12.4, 13.4       |
+| ^11.2.5  | ^9.0                    | 13.4, 14.3 (9.0.2+) |
+| ^12.1.2  | ^9.2                    | 13.4, 14.3       |
+| ^13.0.2  | ^9.4                    | 13.4, 14.3       |
+
+`scripts/setup-testing.sh` requires `typo3/testing-framework:^8.2 || ^9.0` and `phpunit/phpunit:^10.5 || ^11.2.5 || ^12.1.2 || ^13.0.2`, so Composer picks the framework branch for the TYPO3 version and the newest PHPUnit that it and the project's PHP version allow (PHPUnit 11 needs PHP 8.2, 12 needs 8.3, 13 needs 8.4.1).
 
 ## Functional Test with Request Attribute (v13)
 
