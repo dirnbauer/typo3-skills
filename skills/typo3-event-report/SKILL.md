@@ -1,7 +1,7 @@
 ---
 name: typo3-event-report
 description: "Writes retrospective TYPO3 event reports in an attendee’s voice. Use when turning an interview, trip notes or conference highlights into a first-person recap after a camp or conference."
-license: "CC-BY-SA-4.0"
+license: "CC-BY-4.0"
 metadata:
   skill_type: preference
   version: "1.0.0"
@@ -70,4 +70,4 @@ Original guide © TYPO3 Project Contributors, [CC BY 4.0](https://creativecommon
 
 Adapted by webconsulting.at for this skill collection: condensed and reorganized for agent use, with lab-specific guidance and evaluation cases.
 [Skill adaptation](https://github.com/dirnbauer/typo3-skills/tree/main/skills/typo3-event-report)
-© 2026 webconsulting.at / Kurt Dirnbauer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Shared under the original guide’s [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence.

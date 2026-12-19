@@ -3,6 +3,9 @@ This project uses split licensing:
 - Code (scripts, installers, configuration): MIT License (see LICENSE-MIT)
 - Content (skill definitions, documentation, SKILL.md files): CC-BY-SA-4.0 (see LICENSE-CC-BY-SA-4.0)
 
+Both apply to webconsulting.at's own work only. The third-party skills listed
+below keep their authors' copyright and licence.
+
 See the individual license files for full terms.
 
 ---
@@ -67,7 +70,8 @@ TYPO3 Association, TYPO3 Content and Marketing Guide (7 skills)
           typo3-unit-report
   Original prompts by Mathias Bolt Lesniak with Felicity Brand
   Original guide (c) TYPO3 Project Contributors, CC-BY-4.0
-  Adaptation (c) 2026 webconsulting.at / Kurt Dirnbauer, CC-BY-SA-4.0
+  Adapted by webconsulting.at; the adaptations keep the original CC-BY-4.0
+  licence, and webconsulting.at claims no copyright in them
   Source: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing
 
 Boris Cherny, Anthropic: Claude Code /batch skill

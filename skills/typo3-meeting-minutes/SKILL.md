@@ -1,7 +1,7 @@
 ---
 name: typo3-meeting-minutes
 description: "Prepares public TYPO3 meeting minutes from classified agendas and protocols. Use when redacting board minutes, summarizing resolutions or separating confidential agenda items from public outcomes."
-license: "CC-BY-SA-4.0"
+license: "CC-BY-4.0"
 metadata:
   skill_type: preference
   version: "1.0.0"
@@ -79,4 +79,4 @@ Original guide © TYPO3 Project Contributors, [CC BY 4.0](https://creativecommon
 
 Adapted by webconsulting.at for this skill collection: condensed and reorganized for agent use, with lab-specific guidance and evaluation cases.
 [Skill adaptation](https://github.com/dirnbauer/typo3-skills/tree/main/skills/typo3-meeting-minutes)
-© 2026 webconsulting.at / Kurt Dirnbauer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Shared under the original guide’s [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence.

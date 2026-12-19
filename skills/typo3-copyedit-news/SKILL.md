@@ -1,7 +1,7 @@
 ---
 name: typo3-copyedit-news
 description: "Reviews submitted TYPO3 News articles for publication suitability. Use when copyediting a news story, checking its headline, lead or byline, or assessing author eligibility and promotional claims."
-license: "CC-BY-SA-4.0"
+license: "CC-BY-4.0"
 metadata:
   skill_type: preference
   version: "1.0.0"
@@ -71,4 +71,4 @@ Original guide © TYPO3 Project Contributors, [CC BY 4.0](https://creativecommon
 
 Adapted by webconsulting.at for this skill collection: condensed and reorganized for agent use, with lab-specific guidance and evaluation cases.
 [Skill adaptation](https://github.com/dirnbauer/typo3-skills/tree/main/skills/typo3-copyedit-news)
-© 2026 webconsulting.at / Kurt Dirnbauer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Shared under the original guide’s [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence.

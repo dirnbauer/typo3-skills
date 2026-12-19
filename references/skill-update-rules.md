@@ -60,6 +60,10 @@ claude.ai upload and the Skills API, and other clients ignore them.
   `author: "webconsulting.at / Kurt Dirnbauer"`, plus `based_on` naming the author and work they
   adapt. Adapted skills set `origin` and `author` to the upstream owner and authors, with
   `source_url`, `source_license` and `adapted_by`. The README origins table reads these keys.
+- Copyright: only skills owned by webconsulting carry a webconsulting.at copyright line.
+  Vendored and adapted skills keep their upstream copyright notice and licence
+  (`license` equals `source_license`); `adapted_by` and an "Adapted by" sentence record the
+  changes without claiming copyright.
 - `compatibility`: at most 500 chars.
 
 ## 4. Description

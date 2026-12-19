@@ -1,7 +1,7 @@
 ---
 name: typo3-unit-report
 description: "Drafts TYPO3 unit reports and working group activity updates. Use when synthesizing a reporting period from commits, announcements and previous reports for coordinator review."
-license: "CC-BY-SA-4.0"
+license: "CC-BY-4.0"
 metadata:
   skill_type: preference
   version: "1.0.0"
@@ -75,4 +75,4 @@ Original guide © TYPO3 Project Contributors, [CC BY 4.0](https://creativecommon
 
 Adapted by webconsulting.at for this skill collection: condensed and reorganized for agent use, with lab-specific guidance and evaluation cases.
 [Skill adaptation](https://github.com/dirnbauer/typo3-skills/tree/main/skills/typo3-unit-report)
-© 2026 webconsulting.at / Kurt Dirnbauer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Shared under the original guide’s [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence.

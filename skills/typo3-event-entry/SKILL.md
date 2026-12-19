@@ -1,7 +1,7 @@
 ---
 name: typo3-event-entry
 description: "Drafts upcoming TYPO3 calendar listings. Use when announcing a user group meetup, camp or third-party event from an organizer URL, including registration, venue, dates and logo rights."
-license: "CC-BY-SA-4.0"
+license: "CC-BY-4.0"
 metadata:
   skill_type: preference
   version: "1.0.0"
@@ -74,4 +74,4 @@ Original guide © TYPO3 Project Contributors, [CC BY 4.0](https://creativecommon
 
 Adapted by webconsulting.at for this skill collection: condensed and reorganized for agent use, with lab-specific guidance and evaluation cases.
 [Skill adaptation](https://github.com/dirnbauer/typo3-skills/tree/main/skills/typo3-event-entry)
-© 2026 webconsulting.at / Kurt Dirnbauer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Shared under the original guide’s [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) licence.

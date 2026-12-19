@@ -269,4 +269,4 @@ from them; to **Philipp Schmid** for *Don't Ship Skills Without Evals*, which sh
 authoring and graph-architecture material credited in the [README](README.md#credits).
 
 ---
-*Code MIT · Content CC-BY-SA-4.0 · vendored skills retain their original licences.*
+*Code MIT · Content CC-BY-SA-4.0 for webconsulting’s own skills · vendored and adapted skills retain their authors’ copyright and licences.*

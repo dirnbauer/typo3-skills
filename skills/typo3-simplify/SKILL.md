@@ -9,7 +9,7 @@ description: >-
 compatibility: TYPO3 14.x
 metadata:
   version: "1.0.0"
-license: Apache-2.0 OR CC-BY-SA-4.0
+license: Apache-2.0
 ---
 
 # TYPO3 Code Simplifier

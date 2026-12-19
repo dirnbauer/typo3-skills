@@ -108,8 +108,7 @@ Marketing Team ([announcement](https://news.typo3.com/article/an-ai-assisted-wri
 adapted here as skills. The last is webconsulting’s own and connects the review to Desiderio.
 The [original guide](https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/)
 is © TYPO3 Project Contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-The condensed instructions, lab examples and evaluations are © 2026 webconsulting.at /
-Kurt Dirnbauer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The seven adaptations keep that licence; webconsulting.at claims no copyright in them.
 
 | Skill | Use it to | Guide chapter |
 |---|---|---|
