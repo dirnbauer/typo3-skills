@@ -261,10 +261,10 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-copyedit-document`
 
-- Source owner: webconsulting
-- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/CopyeditDocument.html
+- Source owner: TYPO3 Association
+- Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditDocument.rst
 - Frontmatter name: typo3-copyedit-document
-- SKILL.md lines: 70
+- SKILL.md lines: 74
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -277,10 +277,10 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-copyedit-news`
 
-- Source owner: webconsulting
-- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/CopyeditArticle.html
+- Source owner: TYPO3 Association
+- Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditArticle.rst
 - Frontmatter name: typo3-copyedit-news
-- SKILL.md lines: 70
+- SKILL.md lines: 74
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -293,10 +293,10 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-copyedit-website`
 
-- Source owner: webconsulting
-- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/CopyeditWebsiteContent.html
+- Source owner: TYPO3 Association
+- Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditWebsiteContent.rst
 - Frontmatter name: typo3-copyedit-website
-- SKILL.md lines: 72
+- SKILL.md lines: 76
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -405,10 +405,10 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-event-entry`
 
-- Source owner: webconsulting
-- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/EventEntries.html
+- Source owner: TYPO3 Association
+- Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/EventEntries.rst
 - Frontmatter name: typo3-event-entry
-- SKILL.md lines: 73
+- SKILL.md lines: 77
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -421,10 +421,10 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-event-report`
 
-- Source owner: webconsulting
-- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/EventReport.html
+- Source owner: TYPO3 Association
+- Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/EventReport.rst
 - Frontmatter name: typo3-event-report
-- SKILL.md lines: 69
+- SKILL.md lines: 73
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -536,10 +536,10 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-meeting-minutes`
 
-- Source owner: webconsulting
-- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/MeetingMinutes.html
+- Source owner: TYPO3 Association
+- Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/MeetingMinutes.rst
 - Frontmatter name: typo3-meeting-minutes
-- SKILL.md lines: 78
+- SKILL.md lines: 82
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -828,10 +828,10 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 
 ## `typo3-unit-report`
 
-- Source owner: webconsulting
-- Source URL: https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/UnitReport.html
+- Source owner: TYPO3 Association
+- Source URL: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/UnitReport.rst
 - Frontmatter name: typo3-unit-report
-- SKILL.md lines: 74
+- SKILL.md lines: 78
 
 **Pass 1: Structure**
 - No pass 1 issues found.

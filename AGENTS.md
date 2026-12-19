@@ -122,13 +122,13 @@ overlay; see [VENDORED.md](VENDORED.md).
 
 | Skill | Owner | Use it for |
 |---|---|---|
-| `typo3-copyedit-news` | webconsulting | Review a TYPO3 News submission and flag questions for the author. |
-| `typo3-copyedit-document` | webconsulting | Fit a brochure, presentation or proposal to its audience and space. |
-| `typo3-copyedit-website` | webconsulting | Edit website copy and check that each page serves its readers. |
-| `typo3-event-entry` | webconsulting | Turn an organizer’s page into a calendar entry with verified details. |
-| `typo3-event-report` | webconsulting | Write a first-person event report from an attendee’s notes. |
-| `typo3-meeting-minutes` | webconsulting | Prepare public minutes while protecting confidential agenda items. |
-| `typo3-unit-report` | webconsulting | Explain a unit’s progress and trace each outcome to a source. |
+| `typo3-copyedit-news` | **TYPO3 Association** (adapted) | Review a TYPO3 News submission and flag questions for the author. |
+| `typo3-copyedit-document` | **TYPO3 Association** (adapted) | Fit a brochure, presentation or proposal to its audience and space. |
+| `typo3-copyedit-website` | **TYPO3 Association** (adapted) | Edit website copy and check that each page serves its readers. |
+| `typo3-event-entry` | **TYPO3 Association** (adapted) | Turn an organizer’s page into a calendar entry with verified details. |
+| `typo3-event-report` | **TYPO3 Association** (adapted) | Write a first-person event report from an attendee’s notes. |
+| `typo3-meeting-minutes` | **TYPO3 Association** (adapted) | Prepare public minutes while protecting confidential agenda items. |
+| `typo3-unit-report` | **TYPO3 Association** (adapted) | Explain a unit’s progress and trace each outcome to a source. |
 | `typo3-desiderio-content` | webconsulting | Create a Desiderio page and restore its translations after seeding. |
 
 ### Quality, testing and release

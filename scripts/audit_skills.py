@@ -24,7 +24,7 @@ CATALOG_DIR = ROOT / "catalog"
 
 # Optional per-skill overrides for owner labels or source URLs when auto-discovery
 # from explicit attribution text in SKILL.md is not enough on its own.
-SOURCE_MAP: dict[str, dict[str, str | None]] = {
+SOURCE_MAP: dict[str, dict[str, str | bool | None]] = {
     "ab-testing": {
         "owner": "AITYTech",
         "url": "https://github.com/aitytech/agentkits-marketing",
@@ -417,6 +417,41 @@ SOURCE_MAP: dict[str, dict[str, str | None]] = {
         "owner": "Lufox",
         "url": "https://github.com/lufox-digital/typo3-core-contributions-skill",
     },
+    "typo3-copyedit-document": {
+        "owner": "TYPO3 Association",
+        "url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditDocument.rst",
+        "adapted": True,
+    },
+    "typo3-copyedit-news": {
+        "owner": "TYPO3 Association",
+        "url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditArticle.rst",
+        "adapted": True,
+    },
+    "typo3-copyedit-website": {
+        "owner": "TYPO3 Association",
+        "url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditWebsiteContent.rst",
+        "adapted": True,
+    },
+    "typo3-event-entry": {
+        "owner": "TYPO3 Association",
+        "url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/EventEntries.rst",
+        "adapted": True,
+    },
+    "typo3-event-report": {
+        "owner": "TYPO3 Association",
+        "url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/EventReport.rst",
+        "adapted": True,
+    },
+    "typo3-meeting-minutes": {
+        "owner": "TYPO3 Association",
+        "url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/MeetingMinutes.rst",
+        "adapted": True,
+    },
+    "typo3-unit-report": {
+        "owner": "TYPO3 Association",
+        "url": "https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/UnitReport.rst",
+        "adapted": True,
+    },
     "typo3-datahandler": {"owner": "webconsulting", "url": None},
     "typo3-ddev": {
         "owner": "Lufox",
@@ -551,6 +586,7 @@ class SkillAudit:
     skill_name: str | None
     description: str | None
     source_owner: str
+    maintained: bool
     source_url: str | None
     file_path: str
     line_count: int
@@ -739,7 +775,8 @@ def audit_skill(skill_dir: Path, duplicate_names: dict[str, list[str]]) -> Skill
         pass_1.append("metadata must map string keys to string values")
 
     owner, source_url, markers = discover_source_info(skill_dir.name, text)
-    if line_count > 500 and owner == "webconsulting":
+    maintained = owner == "webconsulting" or bool(SOURCE_MAP.get(skill_dir.name, {}).get("adapted"))
+    if line_count > 500 and maintained:
         pass_1.append(f"SKILL.md is {line_count} lines; skill-creator recommends keeping it under 500")
 
     if source_url:
@@ -762,6 +799,7 @@ def audit_skill(skill_dir: Path, duplicate_names: dict[str, list[str]]) -> Skill
         skill_name=skill_name,
         description=description,
         source_owner=owner,
+        maintained=maintained,
         source_url=source_url,
         # Repo-relative: an absolute path bakes the author's home directory into a
         # committed artefact, which then ships to anyone who clones the repository.
@@ -870,7 +908,7 @@ def main() -> int:
     write_markdown(audits)
     print(f"Wrote {CATALOG_DIR / 'skill-sources.json'}")
     print(f"Wrote {CATALOG_DIR / 'skill-audit.md'}")
-    blocking = [a for a in audits if a.source_owner == 'webconsulting' and (a.pass_1 or any('1024' in p for p in a.pass_3))]
+    blocking = [a for a in audits if a.maintained and (a.pass_1 or any('1024' in p for p in a.pass_3))]
     for a in blocking:
         print(f"FAIL {a.directory}: {a.pass_1 + a.pass_3}")
     return 1 if blocking else 0

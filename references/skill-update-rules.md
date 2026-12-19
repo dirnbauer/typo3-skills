@@ -24,6 +24,9 @@ this file is the working checklist. The research behind the October revision is 
 
 - **Edit only skills owned by webconsulting** (`source_owner: webconsulting` in
   `catalog/skill-sources.json`). Owner and author is webconsulting.at / Kurt Dirnbauer.
+  Adapted skills (`"adapted": True` in `SOURCE_MAP` of `scripts/audit_skills.py`, such as the
+  seven TYPO3 Association writing prompts) name their upstream owner but are maintained here
+  like owned skills; keep their `## Credits & Attribution` block intact.
 - **Never edit vendored files**: Lufox, formerly Netresearch (16 skills), Anthropic (`typo3-simplify`), Supabase,
   Vercel, ehmo and Cursor. Their bytes are pinned in `vendor-lock.json` and checked by
   `scripts/check_attribution_guardrails.py`. Improvements go into

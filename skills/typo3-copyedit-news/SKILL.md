@@ -56,14 +56,18 @@ Preserve attribution, internal links and rights notices. If implementation is re
 only cleared copy and its target slug to `typo3-desiderio-content`. Keep private material
 out of seeds, translations and fixtures.
 
-## Credits and copyright
+## Credits & Attribution
 
-Adapted from [AI-Assisted Copyediting of News Articles](https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/CopyeditArticle.html)
-in the *TYPO3 Content and Marketing Guide*. Thank you to **Mathias Bolt Lesniak**
-for the [original prompt](https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/058a85e3372998f590a80fa3caf68654a135cbb7/Documentation/Content/AiAssistedWriting/CopyeditArticle.rst)
+This skill is based on the excellent work by the **TYPO3 Association** and the TYPO3 Project
+Contributors: [AI-Assisted Copyediting of News Articles](https://docs.typo3.org/m/typo3/guide-contentandmarketing/main/en-us/Content/AiAssistedWriting/CopyeditArticle.html) in the *TYPO3 Content and Marketing Guide*, introduced in
+[An AI-Assisted Writing Toolkit for the TYPO3 Community](https://news.typo3.com/article/an-ai-assisted-writing-toolkit-for-the-typo3-community).
+Original repository: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/main/Documentation/Content/AiAssistedWriting/CopyeditArticle.rst
+
+Special thanks to **Mathias Bolt Lesniak** for the [original prompt](https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing/blob/058a85e3372998f590a80fa3caf68654a135cbb7/Documentation/Content/AiAssistedWriting/CopyeditArticle.rst),
+to **Felicity Brand** (Open Strategy Partners) for developing and testing the prompts with him,
 and to the TYPO3 Content Group and Marketing Team for their editorial work.
 Original guide © TYPO3 Project Contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-Condensed and reorganized for agent use, with lab-specific guidance and evaluation cases.
+Adapted by webconsulting.at for this skill collection: condensed and reorganized for agent use, with lab-specific guidance and evaluation cases.
 [Skill adaptation](https://github.com/dirnbauer/typo3-skills/tree/main/skills/typo3-copyedit-news)
 © 2026 webconsulting.at / Kurt Dirnbauer, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
