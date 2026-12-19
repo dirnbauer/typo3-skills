@@ -17,7 +17,7 @@ accounts, and does not mean giving every editor administrator powers.
    local compatibility/security changes. It is **not evidence of a public stable v14 package**.
 3. If upstream still cannot satisfy the target, present a reviewed reproducible fork/patch plan,
    exact source revision/hash, licence/provenance, compatibility tests, maintainer and removal
-   condition. Preserve upstream LGPL notices and thanks to Koninklijke Collective and contributors.
+   condition. Preserve upstream LGPL-3.0-or-later notices and thanks to Koninklijke Collective, Benjamin Serfhos and contributors.
    No unrecorded `vendor/` edits, fake constraints or copied credentials/customer configuration.
    Publication, if separately authorized, follows the collection's GitLab/dirnbauer-only policy.
 

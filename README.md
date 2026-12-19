@@ -348,11 +348,11 @@ Every skill, who owns it, who wrote it and whose work it builds on. The owner an
 | `postgres-best-practices` | Postgres performance optimization and best practices from Supabase. Use this skill when… | Supabase | Supabase |
 | `security-audit` | Use when conducting security assessments — OWASP Top 10 / API / LLM, CWE Top 25, CVSS… | Lufox | Lufox Digital GmbH |
 | `security-incident-reporting` | Builds security incident reports, DDoS post-mortems, timelines, IoC sections, CVE… | webconsulting | Kurt Dirnbauer, based on Handbuch für Advanced Security Incident Reporting, NIST SP 800-61 and SANS |
-| `thermo-nuclear-code-quality-review` | Run an exceptionally strict, review-only maintainability audit of a branch diff, focused… | Cursor | Cursor |
+| `thermo-nuclear-code-quality-review` | Run an exceptionally strict, review-only maintainability audit of a branch diff, focused… | Cursor | Eric Zakariasson (Cursor Team Kit); adapted by webconsulting |
 | `typo3-a11y` | Use when building accessible navigation, forms, filters, tables, skip links, disclosure… | Lufox | Lufox Digital GmbH |
 | `typo3-accessibility` | Writes and fixes accessible markup patterns for TYPO3 v14: skip links, landmark regions… | webconsulting | Kurt Dirnbauer |
 | `typo3-backend-rights` | Builds and audits TYPO3 backend editor rights after an explicit choice between one… | webconsulting | Kurt Dirnbauer |
-| `typo3-batch` | Rolls out one repeated change over multiple TYPO3 extensions in a monorepo or packages/… | webconsulting | Kurt Dirnbauer, based on Claude Code /batch skill by Boris Cherny (Anthropic), MIT |
+| `typo3-batch` | Rolls out one repeated change over multiple TYPO3 extensions in a monorepo or packages/… | webconsulting | Kurt Dirnbauer, based on Claude Code's bundled /batch skill, introduced by Boris Cherny (Anthropic) |
 | `typo3-ckeditor5` | Use when developing CKEditor 5 custom plugins for TYPO3 v12+ (v14.3 LTS bundles CKE5 v47… | Lufox | Lufox Digital GmbH |
 | `typo3-conformance` | Use when checking which TYPO3 versions an extension says it supports, when composer.json… | Lufox | Lufox Digital GmbH |
 | `typo3-content-blocks` | Defines what a TYPO3 block is: its field definitions in config.yaml, and how fields nest… | webconsulting | Kurt Dirnbauer |
@@ -362,7 +362,7 @@ Every skill, who owns it, who wrote it and whose work it builds on. The owner an
 | `typo3-core-contributions` | Use when contributing to TYPO3 Core — Forge issues, Gerrit patches, cherry-picks, CI… | Lufox | Lufox Digital GmbH |
 | `typo3-datahandler` | Creates, updates, moves, localizes and deletes TYPO3 records programmatically from PHP … | webconsulting | Kurt Dirnbauer |
 | `typo3-ddev` | Use whenever a running TYPO3 instance is wanted, started or reached: ddev commands… | Lufox | Lufox Digital GmbH |
-| `typo3-desiderio-content` | Creates and updates Desiderio lab pages from durable content sources. Use when adding… | webconsulting | Kurt Dirnbauer, based on TYPO3 AI-assisted writing workflows by Mathias Bolt Lesniak (CC BY 4.0) |
+| `typo3-desiderio-content` | Creates and updates Desiderio lab pages from durable content sources. Use when adding… | webconsulting | Kurt Dirnbauer, based on TYPO3 AI-assisted writing workflows by Mathias Bolt Lesniak with Felicity Brand (TYPO3 Association, CC BY 4.0) |
 | `typo3-design-system-page` | Builds and maintains an accessible design-system overview inside a chosen TYPO3… | webconsulting | Kurt Dirnbauer |
 | `typo3-docs` | Use when TYPO3 extension documentation has to render on docs.typo3.org, which builds a… | Lufox | Lufox Digital GmbH |
 | `typo3-event-entry` | Drafts upcoming TYPO3 calendar listings. Use when announcing a user group meetup, camp or… | TYPO3 Association | Mathias Bolt Lesniak with Felicity Brand; adapted by webconsulting |
@@ -384,7 +384,7 @@ Every skill, who owns it, who wrote it and whose work it builds on. The owner an
 | `typo3-security` | Hardens TYPO3 v14 installations and extensions: secure configuration, trusted hosts, file… | webconsulting | Kurt Dirnbauer |
 | `typo3-seo` | Makes TYPO3 pages show up correctly in search engines like Google through XML sitemaps… | webconsulting | Kurt Dirnbauer |
 | `typo3-shadcn-content-elements` | Produces, audits, and overhauls TYPO3 Content Blocks content elements styled with… | webconsulting | Kurt Dirnbauer |
-| `typo3-simplify` | Simplify and refine TYPO3 extension code for clarity, consistency, and maintainability… | Anthropic | Anthropic |
+| `typo3-simplify` | Simplify and refine TYPO3 extension code for clarity, consistency, and maintainability… | Anthropic | Boris Cherny (Anthropic); adapted by webconsulting |
 | `typo3-site-conformance` | Use when assessing or hardening a deployable TYPO3 SITE/PROJECT repo (composer… | Lufox | Lufox Digital GmbH |
 | `typo3-solr` | Runs and debugs the site's own search with Apache Solr in TYPO3 (EXT:solr): what gets… | webconsulting | Kurt Dirnbauer |
 | `typo3-structured-data` | Audits, preserves, implements, and verifies schema.org structured data and… | webconsulting | Kurt Dirnbauer, based on schema skill by Corey Haines (MIT); brotkrueml/schema by Chris Müller |
@@ -403,8 +403,8 @@ Every skill, who owns it, who wrote it and whose work it builds on. The owner an
 | `typo3-visual-editor` | Lets TYPO3 editors click into a page and type directly on the frontend instead of opening… | webconsulting | Kurt Dirnbauer |
 | `typo3-vite` | Use when configuring Vite 7 for TYPO3 v13/v14 LTS projects, setting up SCSS architecture… | Lufox | Lufox Digital GmbH |
 | `typo3-wcag22-aa-agentic` | Runs automated accessibility audits against a live TYPO3 URL with Playwright and… | webconsulting | Kurt Dirnbauer |
-| `typo3-webcomponents` | Builds, reviews, or migrates TYPO3 v14 backend Web Components with Lit, ES module import… | webconsulting | Kurt Dirnbauer, based on Camp Vienna talk and lit_demo by ochorocho |
-| `typo3-webmcp` | Designs, implements, secures, and verifies browser-side WebMCP tools for TYPO3 14.3… | webconsulting | Kurt Dirnbauer, based on webmcp-skill by the webmcp contributors (MIT) |
+| `typo3-webcomponents` | Builds, reviews, or migrates TYPO3 v14 backend Web Components with Lit, ES module import… | webconsulting | Kurt Dirnbauer, based on Camp Vienna talk Lit it Up! and lit_demo by Jochen Roediger (ochorocho) |
+| `typo3-webmcp` | Designs, implements, secures, and verifies browser-side WebMCP tools for TYPO3 14.3… | webconsulting | Kurt Dirnbauer, based on webmcp-skill by Felix Jumason (Blackie360) and the webmcp contributors (MIT) |
 | `typo3-workspaces` | Lets TYPO3 editors prepare and hold finished content before it goes live, then stage… | webconsulting | Kurt Dirnbauer |
 | `web-design-guidelines` | Review UI code for Web Interface Guidelines compliance. Use when asked to \"review my… | Vercel | Vercel |
 | `web-platform-design` | Web platform design and accessibility guidelines. Use when building web interfaces… | ehmo | ehmo |
@@ -456,13 +456,13 @@ AI-assisted writing prompts behind the seven writing skills, and to the TYPO3 Co
 Marketing Team who publish them.
 
 Several of our own skills adapt other people's work, credited in each skill and in
-[LICENSE](LICENSE): `typo3-batch` builds on **Boris Cherny**'s Claude Code `/batch` skill,
+[LICENSE](LICENSE): `typo3-batch` follows the workflow of **Boris Cherny**'s Claude Code `/batch` skill (written independently; `/batch` is part of Claude Code),
 `typo3-structured-data` on **Corey Haines**' `schema` skill and **Chris Müller**'s
-`brotkrueml/schema`, `typo3-webmcp` on the **webmcp contributors**' webmcp-skill, and
-`typo3-webcomponents` on **ochorocho**'s Camp Vienna talk and `lit_demo`.
+`brotkrueml/schema`, `typo3-webmcp` on **Felix Jumason**'s webmcp-skill, and
+`typo3-webcomponents` on **Jochen Roediger** (ochorocho)'s Camp Vienna talk and `lit_demo`.
 
-Thanks to **Anthropic** for `typo3-simplify` and the skill-authoring conventions this collection
-follows; to **Supabase**, **Vercel**, **ehmo** and **Cursor** for their skills; to **Matt Pocock**
+Thanks to **Boris Cherny** and **Anthropic** for `typo3-simplify` and to Anthropic for the skill-authoring conventions this collection
+follows; to **Supabase**, **Vercel**, **Rasty Turek** (ehmo) and **Eric Zakariasson** (Cursor) for their skills; to **Matt Pocock**
 for the [writing-for-agents](https://github.com/mattpocock/skills/blob/main/skills/productivity/writing-for-agents/SKILL.md)
 guidance; and to **Lev Selector** and **Alex Sprogis** for the material on architecture and step
 graphs. Our [research notes](skills/typo3-upgrade-run/references/graph-architecture.md) separate

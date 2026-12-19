@@ -9,6 +9,11 @@ description: >-
 compatibility: TYPO3 14.x
 metadata:
   version: "1.0.0"
+  origin: "Anthropic"
+  author: "Boris Cherny (Anthropic)"
+  source_url: "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier"
+  source_license: "Apache-2.0"
+  adapted_by: "webconsulting.at / Kurt Dirnbauer"
 license: Apache-2.0
 ---
 
@@ -241,8 +246,9 @@ When the **same codebase** must run on **TYPO3 v13 and v14** (dual-version exten
 
 ## Credits & Attribution
 
-This skill is based on the excellent work by
-**[Anthropic](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier)**.
+This skill is based on the excellent work by **Boris Cherny** and
+**[Anthropic](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier)**:
+the `code-simplifier` agent he added to Anthropic's official plugins in January 2026 (© Anthropic, Apache-2.0).
 
 Original repository: https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier
 

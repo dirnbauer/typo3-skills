@@ -8,6 +8,11 @@ description: >-
   Ordinary TYPO3 cleanup is owned by typo3-simplify.
 metadata:
   skill_type: preference
+  origin: "Cursor"
+  author: "Eric Zakariasson (Cursor Team Kit)"
+  source_url: "https://github.com/cursor/plugins/tree/main/cursor-team-kit/skills/thermo-nuclear-code-quality-review"
+  source_license: "MIT"
+  adapted_by: "webconsulting.at / Kurt Dirnbauer"
 license: MIT
 ---
 
@@ -203,7 +208,8 @@ If those conditions are not met, leave explicit, actionable feedback and push fo
 ## Credits & Attribution
 
 This skill is based on the excellent work by
-**[Cursor](https://github.com/cursor/plugins/tree/main/cursor-team-kit/skills/thermo-nuclear-code-quality-review)**.
+**[Cursor](https://github.com/cursor/plugins/tree/main/cursor-team-kit/skills/thermo-nuclear-code-quality-review)**:
+the Cursor Team Kit plugin by **Eric Zakariasson**, © 2026 Cursor, MIT License.
 
 Original repository: https://github.com/cursor/plugins
 

@@ -33,33 +33,37 @@ Lufox Digital GmbH, formerly Netresearch DTT GmbH (16 skills)
 
 Anthropic (1 skill)
   Skill: typo3-simplify
+  Original: code-simplifier agent by Boris Cherny (Anthropic)
   Copyright (c) Anthropic
   License: Apache-2.0
   Source: https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier
 
 Supabase (1 skill)
   Skill: postgres-best-practices
-  Copyright (c) Supabase
+  Copyright (c) 2026 Supabase
   License: MIT
   Source: https://github.com/supabase/agent-skills
 
 Vercel, Inc. (1 skill)
   Skill: web-design-guidelines
+  Author: Vercel (skill metadata `author: vercel`)
   Copyright (c) Vercel, Inc.
   License: as published upstream; the repository has no licence file
   Source: https://github.com/vercel-labs/agent-skills
 
-ehmo, platform-design-skills (1 skill)
+Rasty Turek (ehmo), platform-design-skills (1 skill)
   Skill: web-platform-design
-  Copyright (c) platform-design-skills
+  Copyright (c) 2026; the upstream licence names no holder, the repository
+  belongs to Rasty Turek (ehmo)
   License: MIT
   Source: https://github.com/ehmo/platform-design-skills
 
 Cursor (1 skill)
   Skill: thermo-nuclear-code-quality-review
-  Copyright (c) Cursor
+  Original: Cursor Team Kit plugin by Eric Zakariasson
+  Copyright (c) 2026 Cursor
   License: MIT
-  Source: https://github.com/cursor/plugins
+  Source: https://github.com/cursor/plugins/tree/main/cursor-team-kit
 
 Adapted and maintained in this collection
 -----------------------------------------
@@ -75,9 +79,9 @@ TYPO3 Association, TYPO3 Content and Marketing Guide (7 skills)
   Source: https://github.com/TYPO3-Documentation/TYPO3CMS-Guide-ContentAndMarketing
 
 Boris Cherny, Anthropic: Claude Code /batch skill
-  Adapted in: typo3-batch
-  Copyright (c) Anthropic
-  License: MIT
+  Inspires: typo3-batch, written independently; no text copied
+  Copyright (c) Anthropic PBC; part of Claude Code, not published under an
+  open-source licence
 
 Corey Haines: schema skill
   Adapted in: typo3-structured-data
@@ -85,8 +89,12 @@ Corey Haines: schema skill
   License: MIT
   Source: https://github.com/coreyhaines31/marketingskills/tree/main/skills/schema
 
-webmcp contributors: webmcp-skill
+Felix Jumason (Blackie360) and the webmcp contributors: webmcp-skill
   Adapted in: typo3-webmcp
   Copyright (c) 2026 webmcp contributors
   License: MIT
   Source: https://github.com/Blackie360/webmcp-skill
+
+Jochen Roediger (ochorocho): Camp Vienna talk "Lit it Up!" and lit_demo
+  Informs: typo3-webcomponents, written independently
+  Source: https://dev.ochorocho.dev/camp-vienna, https://github.com/ochorocho/lit_demo

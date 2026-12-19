@@ -7,7 +7,7 @@ metadata:
   version: "1.0.0"
   origin: "webconsulting"
   author: "webconsulting.at / Kurt Dirnbauer"
-  based_on: "TYPO3 AI-assisted writing workflows by Mathias Bolt Lesniak (CC BY 4.0)"
+  based_on: "TYPO3 AI-assisted writing workflows by Mathias Bolt Lesniak with Felicity Brand (TYPO3 Association, CC BY 4.0)"
 ---
 
 # Create content in the TYPO3 lab with Desiderio

@@ -258,8 +258,8 @@ every one of their skills carries a credit block in its overlay.
 
 Thank you to the **TYPO3 Association** and to **Mathias Bolt Lesniak** with **Felicity Brand**, whose
 AI-assisted writing prompts are the seven `typo3-copyedit-*`, `typo3-event-*`, `typo3-meeting-minutes`
-and `typo3-unit-report` skills. Thanks also to **Boris Cherny**, **Corey Haines**, **Chris Müller**, the
-**webmcp contributors** and **ochorocho**, whose work `typo3-batch`, `typo3-structured-data`,
+and `typo3-unit-report` skills. Thanks also to **Boris Cherny**, **Corey Haines**, **Chris Müller**,
+**Felix Jumason** and **Jochen Roediger** (ochorocho), whose work `typo3-batch`, `typo3-structured-data`,
 `typo3-webmcp` and `typo3-webcomponents` adapt.
 
 Thanks also to **Anthropic** for `typo3-simplify` and the Agent Skills format and authoring guidance

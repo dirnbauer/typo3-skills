@@ -4,7 +4,7 @@ metadata:
   skill_type: preference
   origin: "webconsulting"
   author: "webconsulting.at / Kurt Dirnbauer"
-  based_on: "Camp Vienna talk and lit_demo by ochorocho"
+  based_on: "Camp Vienna talk Lit it Up! and lit_demo by Jochen Roediger (ochorocho)"
 description: "Builds, reviews, or migrates TYPO3 v14 backend Web Components with Lit, ES module import maps, AssetCollector/f:asset.module, backend modules, FormEngine/Form Editor integrations, AJAX routes, and reusable TYPO3 backend components. Use whenever the user mentions TYPO3 backend JavaScript, Web Components, Lit, LitElement, custom elements, @typo3/* modules, JavaScriptModules.php, backend module UI, Form Editor stage components, Camp Vienna Lit examples, component performance, or whether TYPO3 backend Web Components should be used in the frontend."
 ---
 
@@ -83,4 +83,4 @@ Use these sources when refreshing facts:
 - Lit docs: `https://lit.dev/`.
 - MDN Web Components reference: `https://developer.mozilla.org/en-US/docs/Web/API/Web_components`.
 
-Special thanks to ochorocho for the Camp Vienna material and `lit_demo` examples that informed the practical TYPO3 backend Lit patterns in this skill.
+Special thanks to Jochen Roediger (ochorocho) for the Camp Vienna talk “Lit it Up!” and `lit_demo` examples that informed the practical TYPO3 backend Lit patterns in this skill.

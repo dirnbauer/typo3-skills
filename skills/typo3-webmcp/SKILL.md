@@ -11,7 +11,7 @@ metadata:
   skill_type: preference
   origin: "webconsulting"
   author: "webconsulting.at / Kurt Dirnbauer"
-  based_on: "webmcp-skill by the webmcp contributors (MIT)"
+  based_on: "webmcp-skill by Felix Jumason (Blackie360) and the webmcp contributors (MIT)"
 license: "MIT / CC-BY-SA-4.0; adapted sources retain their original licences"
 ---
 
@@ -161,7 +161,7 @@ unresolved risks.
 
 ## Credits and licences
 
-This skill adapts implementation and security concepts from **webmcp-skill**, Copyright (c) 2026
+This skill adapts implementation and security concepts from **webmcp-skill** by **Felix Jumason** (Blackie360), Copyright (c) 2026
 webmcp contributors, MIT License:
 https://github.com/Blackie360/webmcp-skill (source snapshot `5f76ab5e53906ddea832d67fde6198585e35c5ea`).
 

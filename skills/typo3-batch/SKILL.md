@@ -7,14 +7,14 @@ metadata:
   version: "1.1.0"
   origin: "webconsulting"
   author: "webconsulting.at / Kurt Dirnbauer"
-  based_on: "Claude Code /batch skill by Boris Cherny (Anthropic), MIT"
+  based_on: "Claude Code's bundled /batch skill, introduced by Boris Cherny (Anthropic)"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # TYPO3 Batch Operations
 
 > Source: https://github.com/dirnbauer/typo3-skills
 
-> Adapted from Boris Cherny's (Anthropic) Claude Code `/batch` skill for TYPO3 contexts.
+> Inspired by Claude Code's bundled `/batch` skill (Boris Cherny, Anthropic), written independently for TYPO3.
 > **Target:** TYPO3 14.3+ (`^14.3`).
 
 Orchestrate cross-package changes in reviewable, independently testable units. Split by root cause
@@ -335,9 +335,9 @@ Stop the batch and report if:
 
 ## Credits & Attribution
 
-Adapted from Boris Cherny's (Anthropic) Claude Code bundled `/batch` skill for TYPO3 contexts.
-
-**Copyright (c) Anthropic** — Batch operation patterns (MIT License)
+Inspired by the research, decompose, plan and execute workflow of Claude Code's bundled `/batch` skill,
+introduced by **Boris Cherny** (Anthropic). `/batch` is part of Claude Code, © Anthropic PBC, and is not
+published under an open-source licence. This skill is written independently for TYPO3 and copies none of its text.
 
 
 Source: https://github.com/dirnbauer/typo3-skills
