@@ -35,7 +35,7 @@ $GLOBALS['TYPO3_CONF_VARS']['BE']['loginRateLimit'] = 5;  // max attempts per `l
 
 - [ ] Update TYPO3 core monthly
 - [ ] Update extensions monthly
-- [ ] Review security bulletins (https://typo3.org/security)
+- [ ] Review [security bulletins](https://news.typo3.com/security) as they are published
 - [ ] Audit backend user accounts
 - [ ] Review access logs
 - [ ] Test backup restoration
@@ -46,6 +46,24 @@ $GLOBALS['TYPO3_CONF_VARS']['BE']['loginRateLimit'] = 5;  // max attempts per `l
 - [ ] Configure error alerting
 - [ ] Monitor authentication failures
 - [ ] Track file integrity (optional)
+
+## Read-only report evidence
+
+| Skill section | An application report can inspect | Additional evidence |
+| --- | --- | --- |
+| 1. Critical configuration | Effective debug and error settings, key length and proxy policy class | Key uniqueness, trust chain, environment identity and log delivery |
+| 2. Trusted hosts | Effective policy and representative matching through Core | Expected origins from the site's inventory and how the proxy forwards the host |
+| 3. Files and permissions | Public-root inventory, writable paths as PHP and upload policy flags | Effective access rules, ownership across deployments and safe upload and cache workflows |
+| 4. Install Tool | Enable markers, configured password hash presence and relevant settings | Edge access policy, approved maintainers and shared session storage where applicable |
+| 5. Backend accounts | Aggregate MFA, rate limit, hashing, password policy and inactive-account observations | Passkey and recovery behavior, least privilege and notification delivery |
+| 6. CSP | Core feature flags and rollout state | Exact headers and representative page, form, consent, embed and backend journeys |
+| 7–9. SQL, escaping and CSRF | References to retained source-review results | Review supported APIs and the current code at the deployed revision |
+| Appendix and maintenance | Core version, relevant settings and aggregate credential migration evidence when available | Current advisories, successful restore, uptime, alert delivery and operator confirmations |
+
+Verify the authenticated admin can render the report and that an editor and an unauthenticated
+client cannot access it. Keep the response private and uncached. Return categories and counts
+without secret values or raw account data. On 12.4/13.4, leave v14-only criteria unverified
+unless another version-specific check supplies equivalent evidence.
 
 ## Security Resources
 

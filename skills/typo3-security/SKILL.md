@@ -4,7 +4,7 @@ description: "Hardens TYPO3 v14 installations and extensions: secure configurati
 compatibility: "TYPO3 14.x"
 metadata:
   skill_type: preference
-  version: "2.0.0"
+  version: "2.1.0"
   origin: "webconsulting"
   author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
@@ -15,13 +15,22 @@ license: "MIT / CC-BY-SA-4.0"
 
 > **Compatibility:** TYPO3 v14.x. Configuration keys and defaults below were checked against the
 > installed TYPO3 14.3.9 source (`DefaultConfiguration.php`, `DefaultConfigurationDescription.yaml`)
-> on 2026-10-31. Values remain examples: adapt them to the deployment's trust and proxy model.
+> on 2026-10-31. The November security release is covered in the appendix. Adapt the
+> examples to the deployment's trust and proxy model.
 
 For an assessment, inspect and report without changing configuration, accounts or permissions.
 Implement hardening only when requested. Inside an upgrade graph, address the assigned finding and
 return evidence; unrelated hardening belongs to separately authorized scope, not an automatic loop.
 
 > **TYPO3 API first:** use TYPO3's built-in APIs, Core features and conventions before writing a custom implementation. Verify every class, method and configuration key you use against the installed v14 source; v14 removed and renamed enough that memory is often wrong.
+
+For a TYPO3 backend report, use an administrator-only module with an access check on the route
+and in the controller. Reuse effective values of Core configuration after bootstrap. Show which
+observations came from the running application and which need edge, repository or operator
+evidence. Return an unverified result when a required input is absent. Keep source checks for
+bound parameters, escaping and CSRF in the review workflow. An administrator module can link
+to their evidence without declaring those checks passed. See the
+[report evidence checklist](references/checklists.md#read-only-report-evidence).
 
 ## 1. Critical Configuration Settings
 

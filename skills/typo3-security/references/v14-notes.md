@@ -55,6 +55,23 @@ User Settings save; 14.2 stored the **submitted plaintext** there; 14.3 no longe
   database copies taken before the scrub (DDEV snapshots, rollback dumps, staging) as holding
   secrets.
 
+## TYPO3 14.3.12 security release
+
+Check the running patch level and supported release line before assessing configuration.
+14.3.12 contains security fixes for the installer, forms and upload handling, backend media
+authorization, imports, page caching, redirects and Dashboard RSS, among others. Check the
+official advisory for the fixes available on other release lines. Configuration checks alone
+cannot establish that the required Core fixes are installed.
+
+When retaining Dashboard RSS on 14.3.12 or newer, verify the installed
+`RssWidget::fetchFeedContent()` and the matching HTTP client API. The widget uses the
+`dashboard_rss` HTTP context. Set `HTTP.allowed_hosts.dashboard_rss` to the approved
+feed and redirect host names if RSS is needed. Test the configured feeds after updating.
+When the RSS widget is unused, remove it from the relevant dashboard preset and grants.
+
+Sources: [14.3.12 release notes](https://get.typo3.org/release-notes/14.3.12) and
+[TYPO3 security advisories](https://news.typo3.com/security).
+
 ## Related Skills
 
 - [security-incident-reporting/TYPO3](../../security-incident-reporting/SKILL-TYPO3.md) - TYPO3 forensics, vulnerability classification, Security Team communication with PGP templates
