@@ -347,7 +347,7 @@ Every skill, who owns it, who wrote it and whose work it builds on. The owner an
 | `php-modernization` | Use when modernizing PHP code: PHP 8.1-8.5 features, PSR/PHP-FIG/PER-CS compliance… | Lufox | Lufox Digital GmbH |
 | `postgres-best-practices` | Postgres performance optimization and best practices from Supabase. Use this skill when… | Supabase | Supabase |
 | `security-audit` | Use when conducting security assessments — OWASP Top 10 / API / LLM, CWE Top 25, CVSS… | Lufox | Lufox Digital GmbH |
-| `security-incident-reporting` | Builds security incident reports, DDoS post-mortems, timelines, IoC sections, CVE… | webconsulting | Kurt Dirnbauer, based on Handbuch für Advanced Security Incident Reporting, NIST SP 800-61 and SANS |
+| `security-incident-reporting` | Builds security incident reports, DDoS post-mortems, timelines, IoC sections, CVE… | webconsulting | Kurt Dirnbauer, based on public guidance from NIST (SP 800-61), SANS Institute, CISA (NCISS), MITRE (ATT&CK) and the DDoS Resiliency Score |
 | `thermo-nuclear-code-quality-review` | Run an exceptionally strict, review-only maintainability audit of a branch diff, focused… | Cursor | Eric Zakariasson (Cursor Team Kit); adapted by webconsulting |
 | `typo3-a11y` | Use when building accessible navigation, forms, filters, tables, skip links, disclosure… | Lufox | Lufox Digital GmbH |
 | `typo3-accessibility` | Writes and fixes accessible markup patterns for TYPO3 v14: skip links, landmark regions… | webconsulting | Kurt Dirnbauer |

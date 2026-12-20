@@ -473,7 +473,6 @@ Use the official TYPO3 lifecycle and security advisories as the source of truth 
 
 ## Credits & Attribution
 
-This skill is based on the "Handbuch für Advanced Security Incident Reporting" methodology
-and TYPO3 Security Team guidelines.
-
-Developed by webconsulting.at for the Claude skill collection.
+Written by webconsulting.at / Kurt Dirnbauer, following webconsulting's internal working handbook
+"Handbuch für Advanced Security Incident Reporting" (not published) and the public guidelines of
+the TYPO3 Security Team. The main [skill](SKILL.md#credits--attribution) names the other sources.

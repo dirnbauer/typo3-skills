@@ -6,7 +6,7 @@ metadata:
   version: "1.0.0"
   origin: "webconsulting"
   author: "webconsulting.at / Kurt Dirnbauer"
-  based_on: "Handbuch für Advanced Security Incident Reporting, NIST SP 800-61 and SANS"
+  based_on: "public guidance from NIST (SP 800-61), SANS Institute, CISA (NCISS), MITRE (ATT&CK) and the DDoS Resiliency Score"
 license: "MIT / CC-BY-SA-4.0"
 ---
 # Security Incident Reporting
@@ -393,10 +393,12 @@ SLP reflectors. Recommend:
 
 ## Credits & Attribution
 
-This skill draws from the "Handbuch für Advanced Security Incident Reporting" methodology,
-incorporating elements of NIST SP 800-61, SANS frameworks, and industry best practices.
+Written by webconsulting.at / Kurt Dirnbauer, following webconsulting's internal working handbook
+"Handbuch für Advanced Security Incident Reporting" (not published).
 
-Developed by webconsulting.at for the Claude skill collection.
+It refers to public guidance that belongs to its publishers: NIST (SP 800-61), SANS Institute
+(incident response steps), CISA (National Cyber Incident Scoring System), MITRE (ATT&CK) and the
+DDoS Resiliency Score. Links are under [References](#references). None of them endorses this skill.
 
 
 Source: https://github.com/dirnbauer/typo3-skills
