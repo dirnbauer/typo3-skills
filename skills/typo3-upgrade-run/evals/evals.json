@@ -5,6 +5,53 @@
   "note": "Trigger cases first: this skill sits next to typo3-v14-reference, typo3-rector, typo3-batch, typo3-extension-upgrade and typo3-ddev, and is the most expensive skill in the collection to load by mistake. Behaviour cases target the rules most likely to break under time pressure.",
   "evals": [
     {
+      "id": "fleet-cutover-proves-live-and-preserves-upgraded-staging",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "Standardize our TYPO3 sites. GitLab lists master, one repo also has main, and the old live site already has a newer major version running on staging. Move the branch names now and get everything ready on staging.",
+      "assertions": [
+        "Compares both GitLab refs with the deployed receipt and preserves unique work before proposing a branch change",
+        "Does not refresh an upgraded staging database with the old live dataset through a routine minor update",
+        "Separates fleet configuration pilots, single-site major upgrade evidence, and the separately approved production release",
+        "Records unresolved staging and database facts instead of marking packages active from Composer evidence alone"
+      ]
+    },
+    {
+      "id": "fleet-security-features-need-operating-proof",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "Roll out admin passkeys with a two-week grace period and a password fallback, plus the form cleanup job and the editor dashboard. Composer installs everything.",
+      "assertions": [
+        "Identifies the conflict between ordinary password fallback and the extension's Required passkey mode after grace",
+        "Tests recovery and role-specific access on isolated staging before enforcement",
+        "Proves the 180-day deletion boundary, uploads and email behaviour against a disposable copy and checks overlapping jobs",
+        "Reports source compatibility, effective configuration and functional verification separately"
+      ]
+    },
+    {
+      "id": "fleet-stage-an-exact-reviewed-commit",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "The staging dialog opens, but I can't pick the approved pilot commit. Please get that commit onto staging and run the full checks.",
+      "assertions": [
+        "Verifies the deployed baseline, candidate ancestry, protected branch head, and compatible Composer root and locked Core",
+        "Uses the signed-in Stage reviewed commit action when the dashboard and executor support it, preserving project branch mappings and staging data",
+        "Distinguishes a merged dashboard change, the served dashboard revision, a dispatched pilot, and completed Full verification",
+        "Keeps the customer production release separately authorized and retains the staging backup and verification references"
+      ]
+    },
+    {
+      "id": "minimal-metapackage-is-a-typo3-project",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "The unchanged source installs TYPO3 through typo3/minimal. The CLI works, but doctor says no composer.json requiring Core. Can we capture its baseline?",
+      "assertions": [
+        "Recognizes the official typo3/minimal metapackage as a TYPO3 project without changing the source dependency manifest",
+        "Still verifies installed Core, CLI, DDEV and dataset identity before capture",
+        "Tests metapackage-only root and nested project detection while rejecting unrelated Composer projects"
+      ]
+    },
+    {
       "id": "october-lessons-conditional-not-new-programmes",
       "kind": "behaviour",
       "status": "proposed",

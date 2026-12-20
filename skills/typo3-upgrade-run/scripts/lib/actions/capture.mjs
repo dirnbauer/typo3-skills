@@ -13,6 +13,7 @@ import { sample } from '../util/rng.mjs';
 import { EXIT, HarnessError, PreconditionError } from '../cli/exit-codes.mjs';
 import { UrlGuard } from '../net/url-guard.mjs';
 import { safeFetch } from '../net/safe-fetch.mjs';
+import { loadCacheLifecycle } from '../compare/http-cache-lifecycle.mjs';
 import { extractRecord, metaImageUrls } from '../compare/http-meta.mjs';
 import { createImageDigester } from '../compare/image-digest.mjs';
 import { domHash, templateSignature } from '../compare/dom-normalize.mjs';
@@ -69,6 +70,7 @@ export async function capture({ values, paths, log, journal }) {
 
   const result = await captureAll({
     manifest, guard, outRoot, stages, log, journal,
+    cacheLifecycle: await loadCacheLifecycle(paths),
     deadlineAt: await capacityDeadlineAt(paths, await readJson(paths.statePath)),
     resume: values.resume, warmup: values.warmup !== false,
     scope,
@@ -333,6 +335,7 @@ export async function captureAll({
   visualWorkers = DEFAULT_VISUAL_WORKERS,
   provenWorkers = null,
   httpWorkers = DEFAULT_HTTP_WORKERS,
+  cacheLifecycle = null,
   deadlineAt,
 }) {
   if (!Number.isInteger(httpWorkers) || httpWorkers < 1 || httpWorkers > MAX_HTTP_WORKERS) {
@@ -397,7 +400,8 @@ export async function captureAll({
   // single stable pass in `urls` order afterwards, so the capture index and journal are
   // byte-identical whatever order the pool finished in.
   if (stages.has('http') || stages.has('dom')) {
-    index.httpWorkers = httpWorkers;
+    index.httpWorkers = cacheLifecycle ? 1 : httpWorkers;
+    if (cacheLifecycle) index.httpCacheLifecycleHash = cacheLifecycle.hash;
     const imageDigest = createImageDigester(guard);
     const fetchOne = async (url) => {
       await guard.assertUrl(url, { purpose: 'capture-http' });
@@ -406,11 +410,13 @@ export async function captureAll({
       // unchanged second run look different. Match the browser lifecycle: warm once, then
       // record a fresh guarded response.
       let warmed = false;
-      if (warmup) {
+      if (warmup && !cacheLifecycle) {
         await safeFetch(guard, url, { purpose: 'capture-http-warmup', accept: 'any' });
         warmed = true;
       }
-      const res = await safeFetch(guard, url, { purpose: 'capture-http', accept: 'any' });
+      const lifecycle = cacheLifecycle ? await cacheLifecycle.capture(guard, url) : null;
+      const res = lifecycle?.res ?? await safeFetch(guard, url, { purpose: 'capture-http', accept: 'any' });
+      if (lifecycle) warmed = true;
       const html = ['text/html', 'application/xhtml+xml'].includes(res.contentType);
       const modalTrigger = html && modalNeedles
         ? modalNeedles.some((needle) => res.body.includes(needle))
@@ -423,6 +429,7 @@ export async function captureAll({
           requestedUrl: url, url: res.url, status: res.status, headers: res.headers,
           body: res.body, redirects: res.redirects,
         });
+        if (lifecycle) record.cacheLifecycle = lifecycle.evidence;
         // The content of every image the metadata names, so a processed-file rename can be
         // proven (or refuted) by the comparison instead of trusted.
         const named = metaImageUrls(record);
@@ -455,7 +462,7 @@ export async function captureAll({
 
     const outcomes = await withMachineResources({ owner: 'http-dom', log, deadlineAt }, async lease => {
       const started = Date.now();
-      const result = await mapPool(urls, httpWorkers, fetchOne);
+      const result = await mapPool(urls, index.httpWorkers, fetchOne);
       index.httpTiming = { durationMs: Date.now() - started, machineWaitMs: lease.waitMs };
       return result;
     });

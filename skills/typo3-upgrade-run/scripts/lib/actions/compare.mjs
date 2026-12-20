@@ -15,6 +15,7 @@ import { EXIT, HarnessError, PreconditionError, InvalidRunError } from '../cli/e
 // stays serial — see compareVisual.
 export const DEFAULT_COMPARE_WORKERS = 8;
 export const MAX_COMPARE_WORKERS = 16;
+import { loadCacheLifecycle } from '../compare/http-cache-lifecycle.mjs';
 import { compareRecords } from '../compare/http-meta.mjs';
 import { compareDom } from '../compare/dom-normalize.mjs';
 import {
@@ -30,7 +31,7 @@ import { sealBaseline, verifyBaseline, renderSeal } from '../run/lockfile.mjs';
 import { assertProductionCapture } from '../run/dev-server-guard.mjs';
 import { StateStore } from '../run/state.mjs';
 import { intOpt } from '../cli/args.mjs';
-import { sha256 } from '../run/paths.mjs';
+import { sha256, captureId } from '../run/paths.mjs';
 import { readJson } from './core.mjs';
 import { capacityDeadlineAt } from '../run/runtime.mjs';
 import { mapPool } from '../util/pool.mjs';
@@ -535,11 +536,12 @@ export async function selftestDeterminism({ values, paths, log, journal }) {
   const { UrlGuard } = await import('../net/url-guard.mjs');
   const {
     captureAll,
-    selftestVisualWorkers,
+    selftestVisualWorkers, selectUrls,
     DEFAULT_HTTP_WORKERS,
   } = await import('./capture.mjs');
   const guard = await UrlGuard.create({ allowedOrigins: manifest.allowedOrigins });
   const stages = new Set(['http', 'dom', 'visual']);
+  const cacheLifecycle = await loadCacheLifecycle(paths);
 
   const rootA = path.join(paths.root, 'captures', 'selftest-a');
   const rootB = path.join(paths.root, 'captures', 'selftest-b');
@@ -580,7 +582,7 @@ export async function selftestDeterminism({ values, paths, log, journal }) {
     log.step('self-test pass A');
     captureA = await captureAll({
       manifest, guard, outRoot: rootA, stages, log, journal,
-      warmup: true, visualWorkers, scope, provenWorkers: visualWorkers, httpWorkers,
+      warmup: true, visualWorkers, scope, provenWorkers: visualWorkers, httpWorkers, cacheLifecycle,
       deadlineAt,
     });
     log.step('self-test pass B (fresh browser)');
@@ -588,7 +590,7 @@ export async function selftestDeterminism({ values, paths, log, journal }) {
     // cold pass compares different consent/focus/carousel states even on identical code.
     captureB = await captureAll({
       manifest, guard, outRoot: rootB, stages, log, journal,
-      warmup: true, visualWorkers, scope, provenWorkers: visualWorkers, httpWorkers,
+      warmup: true, visualWorkers, scope, provenWorkers: visualWorkers, httpWorkers, cacheLifecycle,
       deadlineAt,
     });
   } finally {
@@ -606,7 +608,7 @@ export async function selftestDeterminism({ values, paths, log, journal }) {
     }, null, 2)}\n`, 'utf8'),
   ]);
 
-  const unstable = [];
+  const unstable = await selftestHttpProblems(path.join(rootA, 'http'), path.join(rootB, 'http'), { expectedCount: captureA.index.selection.captured, expectedUrls: selectUrls(manifest.allUrls, {scope, seed: manifest.seed ?? 'sample'}).urls.map((entry) => entry.url), adapterHash: cacheLifecycle?.hash });
   const captureErrors = [
     ...captureA.index.errors.map((error) => ({ ...error, pass: 'A' })),
     ...captureB.index.errors.map((error) => ({ ...error, pass: 'B' })),
@@ -784,6 +786,29 @@ export async function selftestDeterminism({ values, paths, log, journal }) {
     promotedToBaseline, reports: [reportPath], message: 'determinism proven',
     ...(refreshed ? { selftestRefresh: refreshed } : {}),
   };
+}
+
+/** Strict HTTP checks belong to loop 000, without declared-change exemptions. */
+export async function selftestHttpProblems(before, after, { expectedCount = 1, expectedUrls = null, adapterHash = null } = {}) {
+  const [a, b] = await Promise.all([safeList(before, '.json'), safeList(after, '.json')]);
+  if (!a.length && !b.length) return expectedCount === 0 ? [] : [{ capture: 'http/', reason: 'http-set-empty' }];
+  const problems = [];
+  if (a.length !== expectedCount || b.length !== expectedCount) problems.push({ capture: 'http/', reason: 'http-coverage-incomplete', expectedCount, before: a.length, after: b.length });
+  for (const file of [...new Set([...a, ...b])].sort()) {
+    if (!a.includes(file) || !b.includes(file)) { problems.push({ capture: file, reason: 'http-set-differs' }); continue; }
+    try {
+      const records = await Promise.all([before, after].map(async (dir) => JSON.parse(await readFile(path.join(dir, file), 'utf8'))));
+      for (const record of records) {
+        if (!record || !Number.isInteger(record.status) || record.status < 100 || record.status > 599
+            || ![record.url, record.requestedUrl].every((url) => typeof url === 'string' && /^https?:\/\//.test(url))) throw new Error('Incomplete HTTP record identity/status');
+      }
+      if (expectedUrls && records.some((r) => !expectedUrls.includes(r.requestedUrl) || file !== `${captureId({url:r.requestedUrl,viewport:'http',state:'record'})}.json`)) throw new Error('HTTP record is not the selected URL');
+      if (adapterHash && records.some((r) => r.cacheLifecycle?.adapterHash !== adapterHash)) throw new Error('Required lifecycle evidence missing');
+      const result = compareRecords(...records);
+      if (!result.identical) problems.push({ capture: file, reason: 'http-differs', differences: result.differences });
+    } catch (error) { problems.push({ capture: file, reason: 'http-evidence-invalid', error: error.message }); }
+  }
+  return problems;
 }
 
 /**

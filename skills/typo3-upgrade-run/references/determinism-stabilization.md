@@ -10,6 +10,7 @@ a real regression from its own noise.
 
 ## Contents
 
+- [Native page-cache countdowns](#native-page-cache-countdowns)
 - [The context](#the-context)
 - [The init script — run before any page code](#the-init-script--run-before-any-page-code)
 - [The style patch](#the-style-patch)
@@ -20,6 +21,22 @@ a real regression from its own noise.
 - [Consent banners: verify by hand, then seed and remove](#consent-banners-verify-by-hand-then-seed-and-remove)
 - [Native video controls: hide during pixels, cover behavior separately](#native-video-controls-hide-during-pixels-cover-behavior-separately)
 - [Carousels: pinned to slide 1, and slide 2+ is declared untested](#carousels-pinned-to-slide-1-and-slide-2-is-declared-untested)
+
+## Native page-cache countdowns
+
+When Cache-Control alone counts down, retain actual Date/Expires/Age; never backfill old records.
+With an ADR and owner-approved instrument reseal, opt in using
+`config/http-cache-lifecycle.json`: `{"schema":"typo3-page-cache@1","adr":"nodes/.../ADR.md"}`.
+Only isolated `.ddev.site` instances qualify. Stop concurrent requests to the application.
+The adapter serializes HTTP before pixels: native `cache:flush --group pages` per URL, fresh GET,
+1100 ms delay, warm GET. Every reset command/exit/output hash and both raw header samples are recorded.
+Comparison requires exact initial TTL/policy equality across epochs and validates each sample:
+Expires minus Date equals max-age, Age absent/zero, then either constant TTL or fixed-expiry countdown.
+The two modes remain distinct; all other directives and HTTP fields stay significant.
+Missing/inconsistent evidence fails closed. Expiry timestamps are never compared across reset epochs.
+Selftest checks HTTP coverage, sets and records alongside unchanged strict DOM/pixels.
+Old captures retain literal comparison. The new instrument requires a new exhaustive proof;
+never reuse its new rules to bless incomplete historical evidence.
 
 ## The context
 

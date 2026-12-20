@@ -3,12 +3,14 @@ name: typo3-upgrade-run
 description: >-
   Plans and executes the entire DDEV-based TYPO3 project/site update from 12 or 13 to
   supported 14.3 LTS and proves nothing broke, with exact visitor-facing visual and behavioral
-  parity. Use for the end-to-end core migration, visual-regression proof that nothing changed
+  parity. Use for the end-to-end core migration, visual proof that the site looks exactly
+  the same, visual-regression proof that nothing changed
   after v13/v14 work, resuming or diagnosing the evidence graph, judging whether a few
   shifted pixels after an upgrade are acceptable, or
   determining the project PHP target and ext_emconf.php removal policy. Orchestrates
   preflight, immutable baseline, migration, specialists, closure, and retrospective through
-  outcome edges, resource locks, and bounded retries. Never deploys to staging or live.
+  outcome edges, resource locks, and bounded retries. Staging publication is a separate,
+  authorized handoff after closure. Production releases are outside this skill.
 metadata:
   skill_type: preference
   origin: "webconsulting"
@@ -29,6 +31,10 @@ For a T3 Ops assistant work order, first read
 [T3 Ops integration](references/t3ops-integration.md): distinguish routine minor
 batches from the full major graph, verify the project identity and preserve native
 admission, evidence and deployment boundaries.
+
+When a fleet request combines upgrade work with shared configuration or extension rollout,
+read [fleet standardization](references/fleet-standardization.md) before planning or changing
+branches. Run the major graph only for the sites crossing a Core release line.
 
 Install/test the harness once per changed harness source or lock, not once per node. Run the
 harness on the host; run application PHP, Composer, TYPO3, database and image commands inside DDEV.
@@ -187,8 +193,8 @@ The controller owns project identity, contracts, approvals, budgets, routing and
 for one local DDEV clone. A user-authorized pull from live uses `scripts/pull-live-dataset.mjs`
 (read-only on the server; **the local fileadmin is deleted before any fileadmin sync**). Publication
 goes to staging only, through `scripts/deploy-staging.mjs`, which also refuses a staging platform
-below the target (exit 6); live deployment is never part of a run. "Never deploys" in this skill's
-description means live: staging is the one authorized publication target.
+below the target (exit 6). Use it only after local closure and with recorded authorization
+for that site's staging target. Live deployment is a separate release operation.
 See [live dataset and staging](references/live-dataset-and-staging.md). Record the approval/ADR and
 measured content timestamps for any accepted dated dataset.
 

@@ -120,7 +120,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: security-incident-reporting
-- SKILL.md lines: 403
+- SKILL.md lines: 405
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -136,7 +136,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: Cursor
 - Source URL: https://github.com/cursor/plugins
 - Frontmatter name: thermo-nuclear-code-quality-review
-- SKILL.md lines: 212
+- SKILL.md lines: 218
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -665,7 +665,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-security
-- SKILL.md lines: 443
+- SKILL.md lines: 452
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -713,7 +713,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: Anthropic
 - Source URL: https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier
 - Frontmatter name: typo3-simplify
-- SKILL.md lines: 251
+- SKILL.md lines: 257
 
 **Pass 1: Structure**
 - No pass 1 issues found.
@@ -938,7 +938,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-upgrade-run
-- SKILL.md lines: 398
+- SKILL.md lines: 404
 
 **Pass 1: Structure**
 - No pass 1 issues found.

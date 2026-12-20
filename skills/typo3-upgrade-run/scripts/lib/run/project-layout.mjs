@@ -144,7 +144,8 @@ function typo3ComposerSubdirectories(root) {
 
 function requiresTypo3(composer) {
   const require = composer?.require ?? {};
-  return Object.prototype.hasOwnProperty.call(require, 'typo3/cms-core') || Object.prototype.hasOwnProperty.call(require, 'typo3/cms');
+  return ['typo3/cms-core', 'typo3/cms', 'typo3/minimal']
+    .some((name) => Object.prototype.hasOwnProperty.call(require, name));
 }
 
 function assertInside(root, relative, what) {

@@ -58,6 +58,25 @@ test('a standard layout keeps the defaults: project root, public/, vendor/bin/ty
   }
 });
 
+test('the official minimal metapackage identifies root and nested TYPO3 projects', async () => {
+  const root = await tempDir('t3u-layout-minimal-');
+  try {
+    await writeFile(path.join(root, 'composer.json'), JSON.stringify({ require: { 'typo3/minimal': '^12.4' } }));
+    assert.equal(resolveProjectLayout(root).requiresTypo3, true);
+    await rm(path.join(root, 'composer.json'));
+    await mkdir(path.join(root, 'app'));
+    await writeFile(path.join(root, 'app', 'composer.json'), JSON.stringify({ require: { 'typo3/minimal': '^12.4' } }));
+    await mkdir(path.join(root, 'tools'));
+    await writeFile(path.join(root, 'tools', 'composer.json'), JSON.stringify({ require: { 'phpstan/phpstan': '^2' } }));
+    const nested = resolveProjectLayout(root);
+    assert.equal(nested.composerRootRel, 'app');
+    assert.equal(nested.requiresTypo3, true);
+    assert.equal(resolveProjectLayout(path.join(root, 'tools')).requiresTypo3, false);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
 test('without .ddev the one subdirectory whose composer.json requires TYPO3 is the Composer root', async () => {
   const root = await tempDir('t3u-layout-detect-');
   try {

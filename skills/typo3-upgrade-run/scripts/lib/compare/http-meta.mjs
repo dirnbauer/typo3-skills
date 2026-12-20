@@ -10,6 +10,7 @@
  * finding (privacy, caching, and consent all change) even though its value is noise.
  */
 
+import { cachePolicy, responseTiming } from './http-cache-lifecycle.mjs';
 import { sha256 } from '../run/paths.mjs';
 import { RULES as DOM_RULES } from './dom-normalize.mjs';
 
@@ -98,6 +99,7 @@ export function extractRecord({ requestedUrl = null, url, status, headers, body,
   const html = documentKind === 'html' ? body : '';
   return {
     url,
+    responseTiming: responseTiming(headers),
     requestedUrl: requestedUrl ?? url,
     status,
     finalUrl: url,
@@ -165,6 +167,16 @@ export function compareRecords(before, after) {
   diffMetaGroup('twitter', before, after, differences, metaImageRenames);
   diff('jsonLd', before.jsonLd, after.jsonLd);
   diff('htmlLang', before.htmlLang, after.htmlLang);
+  let cacheBefore = null, cacheAfter = null;
+  if (before.cacheLifecycle || after.cacheLifecycle) {
+    try {
+      cacheBefore = cachePolicy(before); cacheAfter = cachePolicy(after);
+      if (!cacheBefore || !cacheAfter) throw new Error('Lifecycle evidence missing on one side');
+      diff('http-cache-lifecycle', cacheBefore, cacheAfter);
+    } catch (error) {
+      differences.push({ field: 'http-cache-lifecycle-evidence', error: error.message });
+    }
+  }
   const headerNames = new Set([
     ...Object.keys(before.headers ?? {}),
     ...Object.keys(after.headers ?? {}),
@@ -172,8 +184,8 @@ export function compareRecords(before, after) {
   for (const name of [...headerNames].sort()) {
     diff(
       `header:${name}`,
-      normalizeHeaderValue(name, before.headers?.[name]),
-      normalizeHeaderValue(name, after.headers?.[name]),
+      normalizeHeaderValue(name, name === 'cache-control' && cacheBefore ? cacheBefore.warm : before.headers?.[name]),
+      normalizeHeaderValue(name, name === 'cache-control' && cacheAfter ? cacheAfter.warm : after.headers?.[name]),
     );
   }
   diff('cookieNames', comparableCookieNames(before.cookieNames), comparableCookieNames(after.cookieNames));
