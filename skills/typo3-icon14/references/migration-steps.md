@@ -53,6 +53,8 @@ Use this checklist when updating existing extension icons.
 
 - [ ] Confirm the SVG file path matches the registered source
 - [ ] Confirm the icon has the intended viewBox
+- [ ] Compare the painted size and weight with neighbouring Core icons, including stroke extents
+- [ ] For vendor modules, verify the resolved identifier after the module creation event
 - [ ] Confirm the icon is readable in its real backend context
 - [ ] Switch the backend color scheme and confirm the icon works in **both**
       light and dark mode (top-right user dropdown or User Settings)

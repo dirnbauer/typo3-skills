@@ -1,5 +1,15 @@
 # TYPO3 v14 Icon Design Notes
 
+## Table of contents
+
+- [Core visual rules](#core-visual-rules)
+- [Light and dark mode](#light-and-dark-mode)
+- [Match the Core icon family](#match-the-core-icon-family)
+- [Module icon rules](#module-icon-rules)
+- [Measure sidebar icons](#measure-sidebar-icons)
+- [Small icon rules](#small-icon-rules)
+- [Common mistakes](#common-mistakes)
+
 ## Core visual rules
 
 - No background rectangle or full-canvas fill.
@@ -69,6 +79,27 @@ Accent strategies that work well:
 1. background companion shape
 2. inner detail
 3. outer ring or border
+
+## Measure sidebar icons
+
+1. Resolve the identifier used in the active backend. Inspect the SVG that TYPO3 renders.
+2. Run the optional local measurement from a project with Playwright and Chromium installed.
+   Set `ICON_SKILL` to the directory containing this skill's `SKILL.md`.
+
+   ```sh
+   node "$ICON_SKILL/scripts/measure-module-icons.mjs" \
+     vendor/typo3/cms-core/Resources/Public/Icons/T3Icons/svgs/module/module-viewpage.svg \
+     path/to/module-example.svg
+   ```
+
+3. Inspect the long side on a normalized 64-unit canvas. In TYPO3 14.3.14, Preview
+   paints 36 × 40 units and Page paints 32 × 40. The script flags spans outside 36–44
+   for visual review. This range is a heuristic. A 44-unit rectangle with a 5-unit stroke
+   paints 49 units. A gauge spanning 22 units needs enlarging even with the right viewBox.
+4. Center the artwork, accounting for half the stroke on each edge. At 32 CSS pixels,
+   a 40-unit span paints 20 pixels. Compare weight and alignment in both backend themes.
+   If measurement tools are unavailable, compare menu screenshots at equal zoom.
+   Keep the separate extension logo and toolbar controls intact.
 
 ## Small icon rules
 

@@ -1,10 +1,10 @@
 ---
 name: "typo3-icon14"
-description: "Designs and migrates TYPO3 extension icons to the v14 line-art style, including source SVG cleanup, light/dark behavior, IconRegistry naming, backend module icons, and verification. Use when the user asks for TYPO3 v14 icons, backend module icon migration, extension icon modernization, SVG icon rules, or icon registration."
+description: "Designs and migrates TYPO3 extension icons to the v14 line-art style, including source SVG cleanup, light/dark behavior, IconRegistry naming, backend module icons, and verification. Use when the user asks for TYPO3 v14 icons, backend module icon migration, oversized or tiny sidebar icons, extension icon modernization, SVG icon rules, or icon registration."
 compatibility: "TYPO3 14.3+"
 metadata:
   skill_type: capability
-  version: "1.5.0"
+  version: "1.6.0"
   origin: "webconsulting"
   author: "webconsulting.at / Kurt Dirnbauer"
 license: "MIT / CC-BY-SA-4.0"
@@ -148,6 +148,15 @@ the script only asks for a square viewBox.
 Always match the render size and visual density of the icon type you are editing. Do not
 force a 64x64 module composition into a 16x16 record or action icon.
 
+### Sidebar size
+
+Compare the **painted bounds including strokes** with neighbouring Core modules. A correct
+viewBox alone does not ensure the right size. Aim for roughly 40 visible units on the long
+side of the 64-unit canvas, with strokes around 4 units. Keep the menu slot and hit area
+unchanged. Check for both oversized action glyphs and undersized extension logos. Prefer an
+existing matching `module-*` identifier over an `actions-*` identifier in navigation.
+See [the measurement procedure](references/design-notes.md#measure-sidebar-icons).
+
 ## Minimal TYPO3 v14 SVG Rules
 
 - transparent background only
@@ -240,6 +249,15 @@ Font Awesome icons are the exception to drawing your own SVGs: take them from
 another icon package. Keep it installed when Mask is removed; migrated elements still use its
 identifiers.
 
+### Override a third-party module in the site package
+
+Register a dedicated identifier, then listen to
+[BeforeModuleCreationEvent](https://docs.typo3.org/m/typo3/reference-coreapi/14.3/en-us/ApiOverview/Events/Events/Backend/BeforeModuleCreationEvent.html).
+Change only the named module. Preserve its routes, permissions and workspace settings.
+Remove the legacy `icon` path before setting `iconIdentifier`. In Core 14.3.14,
+`ModuleFactory::sanitizeConfiguration()` runs after the event and a nonempty `icon`
+overrides the identifier. Avoid vendor patches and global CSS changes.
+
 ## Migration Behavior
 
 When legacy SVGs already exist:
@@ -263,7 +281,7 @@ Before finishing:
 - verify the icon type uses the correct viewBox
 - verify there is no solid background layer
 - verify all consumers point to the intended identifier
-- verify the icon remains readable at its real render size
+- compare the visible bounds with Core neighbours at the real render size, including strokes
 - verify the icon works in **both** light and dark backend schemes — switch via the
   user dropdown at the top right or User Settings, and check the icon in its real
   render context (module menu, content wizard, list module, TCA icons)

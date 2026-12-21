@@ -544,11 +544,11 @@
   {
     "directory": "typo3-icon14",
     "skill_name": "typo3-icon14",
-    "description": "Designs and migrates TYPO3 extension icons to the v14 line-art style, including source SVG cleanup, light/dark behavior, IconRegistry naming, backend module icons, and verification. Use when the user asks for TYPO3 v14 icons, backend module icon migration, extension icon modernization, SVG icon rules, or icon registration.",
+    "description": "Designs and migrates TYPO3 extension icons to the v14 line-art style, including source SVG cleanup, light/dark behavior, IconRegistry naming, backend module icons, and verification. Use when the user asks for TYPO3 v14 icons, backend module icon migration, oversized or tiny sidebar icons, extension icon modernization, SVG icon rules, or icon registration.",
     "source_owner": "webconsulting",
     "source_url": "https://github.com/dirnbauer/typo3-skills",
     "file_path": "skills/typo3-icon14/SKILL.md",
-    "line_count": 286,
+    "line_count": 304,
     "frontmatter_keys": [
       "name",
       "description",

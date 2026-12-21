@@ -473,7 +473,7 @@ This is a three-pass audit inspired by Anthropic's `skill-creator` skill:
 - Source owner: webconsulting
 - Source URL: https://github.com/dirnbauer/typo3-skills
 - Frontmatter name: typo3-icon14
-- SKILL.md lines: 286
+- SKILL.md lines: 304
 
 **Pass 1: Structure**
 - No pass 1 issues found.

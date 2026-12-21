@@ -75,6 +75,37 @@
         "Uses 64x64 for modules and extensions and 16x16 for record, plugin and action contexts; never substitutes blank or generic placeholder assets."
       ],
       "note": "The fallback applies to the whole requested set, including small icons."
+    },
+    {
+      "id": "typo3-icon14-trigger-pos-05",
+      "kind": "trigger-positive",
+      "status": "proposed",
+      "prompt": "Two TYPO3 backend module icons in the left menu look too large next to Preview. Can you fix their size?",
+      "expect_skill": "typo3-icon14",
+      "note": "The visible drawing can be oversized even with a 64 by 64 viewBox."
+    },
+    {
+      "id": "typo3-icon14-behaviour-sidebar-size",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "A search module uses actions-search. A newsletter module uses our Extension.svg artwork, a 44-unit-wide envelope with a 5-unit stroke on a 64-unit canvas. Both look oversized next to Preview. Preserve the symbols.",
+      "assertions": [
+        "Checks the active module identifiers and measures visible bounds including strokes against neighbouring Core module icons at the same rendered size.",
+        "Uses an appropriate module-family magnifier and scales the envelope to roughly 40 visible units on the 64-unit canvas with a 4-unit stroke.",
+        "Leaves toolbar icons, extension branding, menu hit areas and shared backend CSS unchanged.",
+        "Verifies the two resolved icons side by side with Preview in both light and dark modes, and reports any missing runtime proof."
+      ]
+    },
+    {
+      "id": "typo3-icon14-behaviour-sidebar-override",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "The cache module's tiny gauge has a 64 by 64 viewBox. A second vendor module has a bright tile configured via icon. Match both to the purple Core sidebar without patching vendor files.",
+      "assertions": [
+        "Detects the undersized painted bounds despite a valid viewBox and increases the visible area without resizing the menu.",
+        "Registers new icons with currentColor and the backend accent token, scoped to the requested module identifiers.",
+        "Uses BeforeModuleCreationEvent, clears legacy icon when setting iconIdentifier and preserves permissions and routes."
+      ]
     }
   ]
 }
