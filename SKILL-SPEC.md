@@ -254,6 +254,27 @@ Before trusting the gate, confirm it can go red. Weaken a description and watch 
 fail; add "is recommended" to a skill and watch `validate_structure` fail. A gate that has
 never failed may be measuring nothing — see `rules/security-no-claim-without-evidence`.
 
+## S14 — Follow the Bitter Lesson: flat files, isolated contexts, and deterministic checks
+
+As models improve, they subsume scaffolding built for older generations. Keep skills simple
+and empirical (see [references/anthropic-skills-update-2026-12.md](references/anthropic-skills-update-2026-12.md)):
+
+- **Prune absorbed scaffolding.** Strip generic tutorials, verbose micro-steps and outdated
+  workarounds whenever a newer model passes without them. Do not ship static role sub-agent
+  personas (`.claude/agents/git-expert.md`, `frontend-engineer.md`); let agents delegate
+  dynamically.
+- **Prefer flat, greppable text files.** Plain markdown references — one topic per file, loaded
+  on demand — outperform complex retrieval layers and multi-hop hierarchies.
+- **Use skills as focused domain contexts.** Default to one agent for sequential work; split
+  agents only for parallel throughput or isolated context windows carrying distinct domain
+  skills. When spending extra tokens on quality, assign distinct jobs (**Executor**,
+  **Grader/Verifier**, **Advisor**) rather than brute-force retries.
+- **Promote repeated review comments into deterministic checks.** Any issue caught twice in
+  reviews belongs in a validator, linter rule, PHPStan/Rector check or eval — not another
+  paragraph of prose.
+- **Avoid overcooking.** Over-prescriptive rules push agents toward laziness or over-eagerness.
+  Constrain outcomes, invariants and security choke points cleanly, then verify empirically.
+
 ---
 
 ## Enforcement

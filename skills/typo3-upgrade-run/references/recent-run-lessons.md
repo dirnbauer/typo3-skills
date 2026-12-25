@@ -19,7 +19,7 @@ detections of the [TYPO3 14 fix pack](typo3-14-fix-pack.md) and put the approval
 - [Where a day and a half went](#where-a-day-and-a-half-went) · [Small shop site minutes](#where-the-minutes-went-on-a-small-shop-site-2026-10-07) · [Why a small site took so long](#why-a-small-site-took-so-long-2026-10-08)
 - [Sentinel opened the mail client](#a-component-sentinel-opened-the-operators-mail-client-2026-10-09) · [Composer in a subdirectory](#composer-in-a-subdirectory-discovery-read-the-wrong-configsites-2026-10-09) · [Processed images darker](#processed-images-darker-locally-than-live-2026-10-07)
 - [Bootstrap 5 review rejected](#a-bootstrap-5-review-rejected-renames-are-not-a-migration-2026-10-07) · [Closure, deploy and backend-proof traps](#closure-deploy-and-backend-proof-traps-from-a-fleet-run-2026-10-07) · [What failed](#what-failed-and-what-now-prevents-a-repeat)
-- [Closure deadlocks, crashing previews and search drift](#closure-deadlocks-crashing-previews-and-search-drift-2026-10-11) · [Environment context, shared hosting and a shared Solr core](#environment-context-shared-hosting-and-a-shared-solr-core-2026-10-12) · [Inline styles and scripts outside the bundle](#inline-styles-and-scripts-outside-the-vite-bundle-2026-10-12)
+- [Closure deadlocks, crashing previews and search drift](#closure-deadlocks-crashing-previews-and-search-drift-2026-10-11) · [Environment context, shared hosting and a shared Solr core](#environment-context-shared-hosting-and-a-shared-solr-core-2026-10-12) · [Inline styles and scripts outside the bundle](#inline-styles-and-scripts-outside-the-vite-bundle-2026-10-12) · [Fleet rollout lessons (Nov–Dec 2026)](#fleet-rollout-lessons-novdec-2026)
 - [Fast representative matrix](#the-fast-representative-matrix) · [Secure dependency diagnosis](#secure-dependency-diagnosis) · [Safe Solr mutation](#safe-solr-mutation) · [Quality profile](#vite-html-lighthouse-and-axe-quality-profile)
 
 ## Where a day and a half went
@@ -396,6 +396,23 @@ gives the problem, how to detect it and how to fix it.
      block. Separate animation timing, such as a typewriter hero, from real differences.
    - Third-party form apps that load their own CSS and JS from `fileadmin` via `+ext` templates
      belong to those apps; list them in the handover, do not merge them into the theme bundle.
+
+## Fleet rollout lessons (Nov–Dec 2026)
+
+Eight operational failure modes observed across fifteen live TYPO3 14.3 / PHP 8.5 fleet sites in
+November and December 2026. Check each applicable condition before closure and deployment:
+
+| Problem / symptom | Root cause | Durable control |
+| --- | --- | --- |
+| Emoji URL (`/%F0%9F%A7%90`) throws `Illegal mix of collations for operation 'in'` | Connection uses `utf8mb4` while legacy `pages.slug` / text columns remained `utf8mb3` (`defaultTableOptions` only changes table defaults, not existing columns) | Detect `utf8`/`utf8mb3` columns via `information_schema.COLUMNS`; convert with dry-run, unique-key duplicate preflight, binary/ASCII preservation and emoji-404 proof ([utf8mb4 conversion](utf8mb4-conversion.md)) |
+| Enforcing strict CSP broke reporting forms, editorial iframes, third-party widgets, FriendlyCaptcha or backend uploads | Narrow `connect-src`/`form-action`/`frame-src`/`script-src`, missing `worker-src blob:`, or `.htaccess` CSP applied to `/typo3` | Ship the **Balanced default policy** (exclude `/typo3`, unset duplicates, allow verified form/captcha/embed flows, preserve WebMCP `tools=(self)`) and emit a concrete **Hardening TODO checklist** for iframes, inline CSS, inline JS and third-party scripts ([security headers policy](security-headers-policy.md)) |
+| `in2code/powermail_cleaner` 14.0.1 threw fatal PHP 8.5 `E_WARNING` on forms when TypoScript/Site Set was not included | XCLASS `FormController` read undefined `$this->settings['powermail_cleaner_enabled']` on sites with `E_WARNING` in `SYS.exceptionalErrors` | Guard array accesses and test form rendering under PHP 8.5; keep `forceCleanup`/`cleanup` Scheduler tasks strictly `disable = 1` with `informReceiversBeforeDeletion = 0` until the customer confirms retention and data exports |
+| Staging `cache:flush` died on `commit-files` on Plesk/shared hosts | Shared CLI PHP hit a `128 MiB` memory limit during TYPO3 14 cache flush | Set explicit staging CLI memory (`cacheFlushMemoryMiB: 512`) and verify `cache:flush` on the host binary before cutover |
+| Host Scheduler cron silently failed after upgrading web to PHP 8.5 | Crontab still called `/usr/bin/php81`, `/usr/bin/php82` or `/opt/plesk/php/8.4` | Audit every host cron entry (Scheduler, linkchecker, Solr) and record the updated PHP 8.5 binary path + backup in handover |
+| Clean staging refresh flagged 1 px page-height diffs on image-heavy pages | Regenerated FAL derivatives differed by 1 px from cached live derivatives (e.g. `540×365` vs `540×366` or `1493×1096` vs `1492×1096`) | Compare original file bytes and `GFX` config first; refresh only affected derivatives with a hash-verified backup rather than raising global pixel thresholds |
+| Minor update batch tried to pull Powermail 14.3 with unreviewed schema changes or dropped a patch silently | Core+extension scope changed minor/major schema and drifted patch context on clean Linux install | Keep unreviewed extension schema changes out of routine Core patches; verify patches from a clean vendor install |
+| Legacy `fe_users` plaintext passwords survived from pre-v10 imports, or an upgraded staging redesign risked being overwritten by a 1:1 live upgrade | Unhashed historical user rows and two parallel upgrade tracks (1:1 live vs staging redesign) | Migrate legacy plaintext `fe_users` passwords via an idempotent upgrade wizard on `upgrade:run`; isolate 1:1 live upgrade branches and DDEV projects from independent staging redesigns |
+| Distributed crawlers flooded Solr faceted filter URLs and overloaded PHP/Solr | Arbitrary multi-parameter filter permutations bypassed caching and hit Solr directly | Rate-limit or reject external multi-filter crawl permutations before PHP/Solr and pair with automated TYPO3/web/Solr log checks |
 
 ## What failed and what now prevents a repeat
 

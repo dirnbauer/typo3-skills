@@ -439,6 +439,19 @@ uses a dummy implementation without an authenticated frontend/backend user. For 
 forms, use the application's supported session-bound protection and prove rejection with
 a forged cross-origin submission; do not present `dummyToken` as protection.
 
+## Architectural Invariant: Single Choke Points & Defense in Depth
+
+Do not rely on scattered Whac-A-Mole checks across controllers or templates:
+
+- **Single choke point:** route every privileged write, authorization decision, file persistence
+  step, and error sanitization through one central service or guard so security invariants are
+  enforced once and audited in one place.
+- **Defense in depth:** never depend on a single layer (prompts, client validation, or one route
+  flag). Combine route access (`inheritAccessFromModule`), controller/record permission checks,
+  parameterized queries, output escaping, strict upload boundaries, and runtime monitoring.
+- **Automate recurring findings:** whenever a security review catches the same flaw twice, add
+  a deterministic PHPStan/Rector rule, unit/functional regression test, or CI gate.
+
 ## Appendix
 
 Everything that changed in v14 (MFA failure notifications, Install Tool password CLI, Redis Install Tool sessions, the stronger HMAC algorithm, `CipherService`, the `be_users` credential residue) and the related-skill links are in [references/v14-notes.md](references/v14-notes.md). The go-live and maintenance checklists and login rate limiting are in [references/checklists.md](references/checklists.md).

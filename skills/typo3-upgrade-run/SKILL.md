@@ -233,6 +233,13 @@ and [extension strategy](references/extension-strategy.md).
   symptoms appear: its probe runs at intake and again when `rung-14` starts, and the rung applies
   every applicable item before its first proof loop and records per item what applied. Earlier items
   (fsc's parseFunc copied on 13.4, compress keys kept until 14.3, powermail 13) go to the nodes it names.
+- Check for legacy `utf8mb3` text columns (`information_schema.COLUMNS`) at intake/migration and
+  convert them safely rather than relying on `defaultTableOptions` alone
+  ([utf8mb4 conversion](references/utf8mb4-conversion.md)).
+- Roll out security headers with the [balanced default policy](references/security-headers-policy.md)
+  (verified zero-violation frontend CSP excluding `/typo3`, preserving forms, embeds and WebMCP) and
+  include its **Hardening TODO checklist** (iframes, inline CSS, inline JS, external scripts and fonts)
+  in `report/handover-deployment.md` for follow-up tightening.
 
 Use the **latest stable compatible version** of every in-scope dependency and tool; read the
 [version policy](references/latest-version-policy.md). Move hard-coded credentials into env files
@@ -339,6 +346,8 @@ for the normative graph and [the architecture note](references/graph-architectur
 - [Graph nodes](references/graph-nodes.md) — generated contract of every node
 - [Live dataset and staging](references/live-dataset-and-staging.md) — read-only pull, delete-first fileadmin, staging-only deploy guard
 - [Database health](references/database-health.md) — lolli/dbdoctor at intake and on the target: pins, probe, classification, fix strategy
+- [UTF-8mb4 conversion](references/utf8mb4-conversion.md) — converting legacy `utf8mb3` text columns for emoji URLs, unique-key preflight, backup and rollback
+- [Security headers policy](references/security-headers-policy.md) — balanced non-breaking CSP/headers after upgrade and follow-up hardening TODOs (iframes, inline CSS/JS, external scripts)
 - [Graph architecture](references/graph-architecture.md) — design rationale and the sources it was checked against
 - [`rules/10-graph-protocol.md`](rules/10-graph-protocol.md) · [`rules/10-loop-protocol.md`](rules/10-loop-protocol.md)
 - [`references/run-directory.md`](references/run-directory.md) · [`references/state-file.md`](references/state-file.md)
@@ -370,7 +379,7 @@ Load each one only in the situation named.
   [P09 rung 14.3](references/phases/p09-rung-14-3.md),
   [P10 feature parity](references/phases/p10-feature-parity.md),
   [P11 invariance closure](references/phases/p11-invariance-closure.md),
-  [P12 backend and operations](references/phases/p12-backend-operations-quality.md),
+  [P12 backend and operations, including Scheduler history growth](references/phases/p12-backend-operations-quality.md),
   [P13 Contract A closure](references/phases/p13-contract-a-closure.md),
   [P14 elevation](references/phases/p14-elevation.md),
   [P15 report and handover](references/phases/p15-report-and-handover.md)

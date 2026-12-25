@@ -93,6 +93,21 @@ ddev mysql -N -e "SELECT COUNT(*) FROM be_users WHERE username='_t3u_upgrade_pro
   imports, emails, payments or remote jobs. On a fresh clone almost nothing is due, so "run due tasks"
   passes vacuously; tasks whose class came from a removed or renamed extension are unrunnable rows
   that fail silently after deploy — nightly imports, newsletters, cache warmers.
+  - **Check history growth for frequent tasks.** On TYPO3 14.3.14,
+    `SchedulerTaskRepository::updateExecution()` disables DataHandler logging, yet
+    `DataHandler::updateDB()` can still write `sys_history`. A minute worker can add 1,440
+    rows a day. Compare two runs of the same task. Match `tablename = 'tx_scheduler_task'`,
+    `recuid` and the authenticated CLI user, then inspect the keys in both `oldRecord` and
+    `newRecord` of `history_data`. Resolve IDs from this installation.
+  - If confirmed, report the rate and propose a narrow project fix. Only suppress a CLI
+    modification when both sides contain just `nextexecution`. Preserve manual edits,
+    schedule changes, task disabling, editorial history, logins, warnings and errors.
+    Never truncate audit tables or filter every change by the CLI user. Recheck any override
+    of the internal `RecordHistoryStore` against the installed Core on each upgrade.
+  - In an isolated fixture, prove two reschedules advance the next run without adding
+    history and a disable change still adds a row. For an authorized deployment, observe
+    two normal cron cycles. Check last and next execution times, failure state and new
+    history rows together. A stopped worker also produces zero rows.
 - Redirects: require `typo3/cms-redirects:^14.3`; when it was absent, set it up from the operation
   snapshot before testing. Resolve module id `redirects` from the runtime registry and use
   `typo3-backend-rights` to grant the trusted main editor group `sys_redirect` listing/modify plus

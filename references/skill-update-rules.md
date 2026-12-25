@@ -2,8 +2,9 @@
 
 How to update a skill in this collection. Follow these rules in order for every change, from a
 one-line fix to a full review pass. [SKILL-SPEC.md](../SKILL-SPEC.md) is the normative contract;
-this file is the working checklist. The research behind the October revision is in
-[anthropic-skills-update-2026-10.md](anthropic-skills-update-2026-10.md).
+this file is the working checklist. The research behind recent revisions lives in
+[anthropic-skills-update-2026-10.md](anthropic-skills-update-2026-10.md) and
+[anthropic-skills-update-2026-12.md](anthropic-skills-update-2026-12.md).
 
 ## Contents
 
@@ -85,10 +86,14 @@ The description is the trigger. Every agent reads it on every turn.
   belong at the top, background last.
 - **Under 500 lines** (enforced) and **about 5,000 tokens / 20,000 characters** (target). Move
   detail into `references/`.
-- **Add only what the model lacks.** No TYPO3 or PHP tutorials the model already knows.
+- **Add only what the model lacks (The Bitter Lesson).** No TYPO3 or PHP tutorials the model
+  already knows. Delete scaffolding and micro-steps whenever newer models handle them unloaded.
+- **Do not ship static role sub-agents.** Keep each skill as a focused domain context package;
+  default to one agent unless work is parallelizable or needs isolated domain context windows.
 - **Directives, not essays** (S6): "Always target `^14.3`", with the reason. No hedging.
-- **Calm, exact wording.** No shouting (`CRITICAL`, all-caps `MUST`/`NEVER` in prose). Current models
-  follow plain instructions and overreact to shouted ones. State the rule and why.
+- **Calm, exact wording — avoid overcooking.** No shouting (`CRITICAL`, all-caps `MUST`/`NEVER`
+  in prose) and no over-constraining micro-rules that cause laziness or over-eagerness. State the
+  invariant and why.
 - **One default plus an escape hatch**, not a menu of equal options.
 - **A gotchas section** for the failures that actually happened.
 - **Inputs, permitted changes, evidence and done condition** are explicit for workflow skills.
@@ -96,16 +101,17 @@ The description is the trigger. Every agent reads it on every turn.
 
 ## 6. References, scripts and templates
 
-- References are **one level deep** from `SKILL.md`, one topic per file, and the skill says **when**
-  to load each one.
+- References are **one level deep** from `SKILL.md`, plain flat greppable markdown, one topic per
+  file, and the skill says **when** to load each one.
 - Any owned markdown file over **100 lines** — references, `SKILL-*.md` sub-guides, rules, phase
   notes, prompts — has a `## Contents` list (enforced; `templates/` are exempt). Generate it with
   `python3 scripts/add_reference_toc.py --write`.
 - Only `SKILL.md` carries skill frontmatter. A sub-guide states its parent skill in its first lines
   and is linked from `SKILL.md` with the situation that needs it (enforced).
 - `metadata.related_skills` names only skills that exist in this collection (enforced).
-- A sequence that must be exact belongs in a script (S8). The skill says whether to **run** or
-  **read** each script. Scripts handle their own errors, pin dependencies and explain constants.
+- A sequence that must be exact — or any review comment repeated twice — belongs in a script,
+  validator or eval (S8, S14). The skill says whether to **run** or **read** each script. Scripts
+  handle their own errors, pin dependencies and explain constants.
 - Cross-skill links point at a file that exists, with an anchor that exists.
 
 ## 7. Facts and versions

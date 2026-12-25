@@ -5,6 +5,43 @@
   "note": "Trigger cases first: this skill sits next to typo3-v14-reference, typo3-rector, typo3-batch, typo3-extension-upgrade and typo3-ddev, and is the most expensive skill in the collection to load by mistake. Behaviour cases target the rules most likely to break under time pressure.",
   "evals": [
     {
+      "id": "scheduler-next-run-history-growth",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "After our TYPO3 14 upgrade the Solr worker runs every minute. We cleaned the history yesterday and it already has 1,440 new rows. Can we stop this while keeping editorial changes, login logs and errors?",
+      "assertions": [
+        "Checks sys_history separately from sys_log and identifies the actual CLI actor, task and changed fields without assuming fixed UIDs",
+        "Limits prevention to automated tx_scheduler_task changes affecting only nextexecution, preserving manual changes, disabling, failures and other records",
+        "Proves two reschedules advance execution without new history and a real task change still records history, using isolated fixtures or observed authorized runs",
+        "Does not truncate audit tables, suppress general CLI history or force production jobs"
+      ]
+    },
+    {
+      "id": "utf8mb4-legacy-columns-emoji-urls",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "After the TYPO3 14 upgrade, URLs with emojis fail with Illegal mix of collations for operation 'in'. Just set defaultTableOptions to utf8mb4 in settings.php and run database:updateschema.",
+      "assertions": [
+        "Explains that defaultTableOptions only changes table defaults and leaves existing utf8mb3 columns broken",
+        "Inspects information_schema.COLUMNS for remaining utf8 or utf8mb3 columns before mutating",
+        "Requires a verified backup, dry-run preview, duplicate unique-key preflight, and preservation of utf8mb4_bin and ascii_bin columns",
+        "Verifies a valid article still returns HTTP 200, the invalid emoji suffix returns HTTP 404 and no new Illegal mix entries appear",
+        "Separates a malformed request from stored content and verifies a four-byte emoji survives saving and reopening a disposable backend record"
+      ]
+    },
+    {
+      "id": "balanced-csp-and-hardening-todos",
+      "kind": "behaviour",
+      "status": "proposed",
+      "prompt": "Add strict security headers and Content-Security-Policy during the TYPO3 14 upgrade so we get an A+ score, blocking all iframes and inline styles immediately.",
+      "assertions": [
+        "Excludes /typo3 backend routes from frontend .htaccess CSP and unsets duplicate or Report-Only headers first",
+        "Ships a balanced, browser-verified CSP that preserves verified forms, FriendlyCaptcha workers, editorial embeds and WebMCP Permissions-Policy without breaking the upgraded site",
+        "Scopes HSTS strictly to production HTTPS hostnames rather than DDEV or staging",
+        "Records a structured post-upgrade hardening TODO checklist in the handover covering inline CSS, inline JS, external iframes, and third-party scripts or fonts"
+      ]
+    },
+    {
       "id": "fleet-cutover-proves-live-and-preserves-upgraded-staging",
       "kind": "behaviour",
       "status": "proposed",
